@@ -7,7 +7,13 @@ import sys
 import tomllib
 
 ROOT=Path(__file__).resolve().parents[1]
-version=tomllib.loads((ROOT/'pyproject.toml').read_text('utf8'))['project']['version']
+project=tomllib.loads((ROOT/'pyproject.toml').read_text('utf8'))['project']
+version=project['version']
+package=project['name']
+for page in ('README.md', 'README.zh-CN.md', 'docs/guide.html'):
+    text=(ROOT/page).read_text('utf8')
+    if f'https://pypi.org/project/{package}/' not in text or f'python -m pip install {package}\nomniagent doctor' not in text:
+        raise ValueError(f'Missing PyPI quick start for {package} in {page}')
 for name in ('README.md','README.zh-CN.md','docs/report-sdk.md','docs/cookbook.md'):
     content=(ROOT/name).read_text('utf8')
     blocks=re.findall(r'^```python\s*\n(.*?)^```',content,re.M|re.S)
@@ -17,8 +23,8 @@ for name in ('README.md','README.zh-CN.md','docs/report-sdk.md','docs/cookbook.m
         print(name,n,flush=True)
         subprocess.run([sys.executable,'-X','utf8','-B','-c',block],cwd=ROOT,check=True,timeout=45)
     for cmd in re.findall(r'python -m (?:pip|omniagent)[^\n`]+',content):
-        if ' install omniagent-evidence' in cmd and 'github.com' not in cmd:
-            raise ValueError(f'Unverified install command in {name}')
+        if cmd.startswith('python -m pip install omniagent') and cmd != f'python -m pip install {package}':
+            raise ValueError(f'Unexpected package install command in {name}')
 for f in [ROOT/'README.md',ROOT/'README.zh-CN.md',ROOT/'CONTRIBUTING.md',ROOT/'examples/README.md',*(ROOT/'docs').glob('*.md')]:
     content=re.sub(r'```.*?```','',f.read_text('utf8'),flags=re.S)
     for link in re.findall(r'\]\(([^)]+)\)',content):

@@ -7,7 +7,7 @@
 <p>OmniAgent binds claims to source rows. Keep the task and delivery channel in the host, use feedback during drafting, and verify the complete final report.</p>
 <video controls preload="metadata" poster="preview-en.png" src="final-check.mp4" aria-label="30 second local Studio demo with English captions"></video>
 <p>Controlled demonstration. The draft cites R1, the rewrite changes it to R2, and a real local SDK check blocks delivery. The example uses no live model.</p>
-<h2 id="install">Install and verify</h2><pre>python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.1/omniagent_evidence-0.8.1-py3-none-any.whl
+<h2 id="install">Install and verify</h2><p>Python 3.11+ · <a href="https://pypi.org/project/omniagent-evidence/">SDK and CLI on PyPI</a> · <a href="https://github.com/marketplace/actions/omniagent-evidence-check">GitHub Marketplace Action</a></p><pre>python -m pip install omniagent-evidence
 omniagent doctor</pre><p>For Studio and the examples, <a href="https://github.com/longevitywxz/OmniAgent/releases/latest">unpack the Studio ZIP</a> and run the following in its root.</p><pre>python -m pip install ".[studio,policy,mcp]"
 python -m studio --open</pre>
 <h2 id="gate">Final gate</h2><p>The sample joins benchmark values, hardware, model configuration and environment by run ID. It checks the required identities, units, numeric values and references. The first command deliberately fails. The second uses corrected records.</p>

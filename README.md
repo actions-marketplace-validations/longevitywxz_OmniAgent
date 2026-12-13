@@ -54,8 +54,10 @@ LangGraph handles orchestration. MCP exposes tools. RAG can supply a reference. 
 
 ### Install the SDK without cloning
 
+Use Python 3.11 or newer. [PyPI package](https://pypi.org/project/omniagent-evidence/) · [Offline wheel for 0.8.1](https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.1/omniagent_evidence-0.8.1-py3-none-any.whl)
+
 ```sh
-python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.1/omniagent_evidence-0.8.1-py3-none-any.whl
+python -m pip install omniagent-evidence
 omniagent doctor
 ```
 
@@ -100,6 +102,8 @@ assert decision["output"] is None
 Only send the returned output after `allowed` is true. Keep the publishing channel under host control. [Final-report example](examples/report_gate.py) · [MCP, REST and CI](docs/connectors.md).
 
 ### MCP, LangGraph and GitHub Actions
+
+[OmniAgent Evidence Check on GitHub Marketplace](https://github.com/marketplace/actions/omniagent-evidence-check)
 
 From the checkout, run `python -m pip install ".[mcp,agents,policy]"`. Use separate shells for long-running servers.
 

@@ -25,12 +25,14 @@ python -m studio --open
 
 ## 开发者
 
-免克隆安装与环境检查
+使用 Python 3.11 或更高版本。可从 [PyPI](https://pypi.org/project/omniagent-evidence/) 安装独立 SDK 和命令行工具，也可下载 [0.8.1 安装包](https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.1/omniagent_evidence-0.8.1-py3-none-any.whl) 离线安装。可视化工作台的安装步骤见上文。
 
 ```sh
-python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.1/omniagent_evidence-0.8.1-py3-none-any.whl
+python -m pip install omniagent-evidence
 omniagent doctor
 ```
+
+在 GitHub 上检查 PR 中的引用，可使用 [OmniAgent Evidence Check](https://github.com/marketplace/actions/omniagent-evidence-check)。
 
 [多来源策略与最终交付](docs/gate.md) · [开发者指南](docs/cookbook.md) · [性能与局限](docs/measurements.md) · [贡献入口](CONTRIBUTING.md)
 

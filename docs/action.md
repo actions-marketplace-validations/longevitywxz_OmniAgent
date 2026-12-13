@@ -1,5 +1,7 @@
 # OmniAgent Evidence Check
 
+[Use the Action on GitHub Marketplace](https://github.com/marketplace/actions/omniagent-evidence-check)
+
 Use the root action after checking out your repository. It checks structured Markdown, CSV or TSV tables and annotates the original claim line. [Working repository](https://github.com/longevitywxz/OmniAgent-Action-Example) · [Intentional failing PR](https://github.com/longevitywxz/OmniAgent-Action-Example/pull/1).
 
 ```yaml
