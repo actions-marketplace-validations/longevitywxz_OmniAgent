@@ -1,0 +1,15 @@
+services:
+  studio:
+    build: .
+    read_only: true
+    init: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:${OMNIAGENT_PORT:-8765}:${OMNIAGENT_PORT:-8765}"
+    command: ["studio", "--container", "--no-browser", "--port", "${OMNIAGENT_PORT:-8765}"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:${OMNIAGENT_PORT:-8765}/api/ready',timeout=3))['ok']"]
+      interval: 5s
+      timeout: 4s
+      retries: 8

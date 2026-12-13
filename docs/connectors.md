@@ -2,7 +2,9 @@
 
 SDK 及工作台版本独立于桥接协议。桥接协议、OpenAPI 和插件合同仍为 0.6.0。
 
-本章覆盖体验评审第六、七章的21种平台路径。核心核验仍为标准库；所有适配器都调用现有Table／audit／EvidenceVerifier，不调用模型。`verify_report`只使用服务启动时宿主冻结的来源、字段及expected；候选请求不能更改它们。工具预览不能代替宿主对实际最终输出的再次核验。
+按需求选择 [Agent 框架和 MCP](connection-lab.md)、[工作流与协作工具](../integrations/) 和 [扩展安装指南](ecosystem.md)、[GitHub Actions](action.md) 或 [开发者控制台](developer-console.md)。
+
+核心核验仍为标准库；所有适配器都调用现有Table／audit／EvidenceVerifier，不调用模型。`verify_report`只使用服务启动时宿主冻结的来源、字段及expected；候选请求不能更改它们。工具预览不能代替宿主对实际最终输出的再次核验。
 
 ## 快速运行与依赖
 
@@ -91,7 +93,7 @@ CI样例`.github/workflows/evidence.yml`真正运行CLI并断言退出码、READ
     citation: ref
 ```
 
-异仓库使用时把`uses: ./`替换成审核过的本仓库版本或提交。Action引用本项目目录作为PYTHONPATH，不安装系统软件；只生成日志注解，不写PR评论。工作流文件已提供，本轮未推送、未触发GitHub线上执行。
+异仓库使用时把`uses: ./`替换成审核过的本仓库版本或提交。Action引用本项目目录作为PYTHONPATH，不安装系统软件；只生成日志注解，不写PR评论。[公开示例](https://github.com/longevitywxz/OmniAgent-Action-Example/pull/1) 展示了实际 PR 失败批注。
 
 ## MCP客户端配置
 
@@ -103,7 +105,7 @@ CI样例`.github/workflows/evidence.yml`真正运行CLI并断言退出码、READ
 - VS Code：`connectors/mcp/vscode.json`作为项目.vscode/mcp.json配置参考。
 - OpenClaw：`connectors/openclaw/SKILL.md`提供CLI技能，也可接同一MCP服务。
 
-以上客户端只提供配置与可用协议路径，本轮未在各客户端UI逐个实机连接。真实协议验证通过`python -B -m connectors.smoke_mcp`使用官方ClientSession启动stdio子进程，列举并调用六工具；这不等于客户端UI均已兼容验收。
+以上客户端只提供配置与可用协议路径，未在各客户端UI逐个实机连接。真实协议验证通过`python -B -m connectors.smoke_mcp`使用官方ClientSession启动stdio子进程，列举并调用六工具；这不等于客户端UI均已兼容验收。
 
 ## Python Agent框架
 
@@ -120,21 +122,21 @@ python -B -m connectors.sdk_demo langchain
 
 分别使用OpenAI Agents的function_tool、CrewAI自定义Tool、AutoGen Core FunctionTool、AG2 Tool、LlamaIndex FunctionTool、LangChain StructuredTool。每个示例在本地调用工具检查正确／错引报告，并演示成功工具调用后最终内容改变时由宿主再次核验拒绝。框架对象可注册到既有Agent，但模型是否会调用它不构成强制门禁。参考[OpenAI工具文档](https://openai.github.io/openai-agents-python/tools/)、[CrewAI工具](https://docs.crewai.com/en/learn/create-custom-tools)、[AutoGen工具](https://microsoft.github.io/autogen/stable/user-guide/core-user-guide/components/tools.html)、[LlamaIndex工具](https://developers.llamaindex.ai/python/framework/module_guides/deploying/agents/tools/)。
 
-当前AG2 1.4使用ag2.tools.tool及ToolCallEvent；同时保留旧autogen.tools.Tool入口的适配分支，旧版本分支未在本轮另装验证。`connectors/langgraph_demo.py`还提供真实StateGraph最终状态条件路由，正确报告进入deliver，改引用后进入review，无模型节点。Deep Agents可沿用既有宿主接入，也可挂同一LangChain工具后由宿主执行最终verify。
+当前AG2 1.4使用ag2.tools.tool及ToolCallEvent；同时保留旧autogen.tools.Tool入口的适配分支，旧版本分支未在另装验证。`connectors/langgraph_demo.py`还提供真实StateGraph最终状态条件路由，正确报告进入deliver，改引用后进入review，无模型节点。Deep Agents可沿用既有宿主接入，也可挂同一LangChain工具后由宿主执行最终verify。
 
 ## Dify插件与低代码工作流
 
 `connectors/dify/`包含manifest、provider配置、真实ToolProvider／Tool实现、图标、入口及requirements。管理员provider配置policy_json是宿主策略；工具参数仅records_json，不能改变策略。参考[Dify官方插件规范](https://docs.dify.ai/en/develop-plugin/dev-guides-and-walkthroughs/tool-plugin)。
 
-为避免依赖尚未发布的PyPI0.6.0版本，提供本地构建脚本，把当前SDK复制到插件vendor：
+可使用构建脚本把同版本 SDK 放入插件 vendor 目录。
 
 ```text
 python -B -m connectors.dify.build /ABS/NEW/EMPTY/BUILD-DIRECTORY
 ```
 
-目标必须不存在，避免覆盖；生成目录包含自足SDK。可在Dify插件开发环境安装requirements后由官方plugin CLI打包并在自己实例侧载；本轮仅本地构建和真实Dify SDK Tool.invoke烟测，不连接daemon、不发布Marketplace或上传插件。
+目标必须不存在，避免覆盖；生成目录包含自足SDK。可在Dify插件开发环境安装requirements后由官方plugin CLI打包并在自己实例侧载；仅本地构建和真实Dify SDK Tool.invoke烟测，不连接daemon、不发布Marketplace或上传插件。
 
-构建目录已额外通过真实Dify PluginRegistration加载，检查manifest、provider、工具声明、Python子类及图标路径。该本地注册测试不等于Dify平台导入验收。
+构建目录已额外通过真实Dify PluginRegistration加载，检查manifest、provider、工具声明、Python子类及图标路径。部署后仍需在目标 Dify 实例上试运行。
 
 `connectors/workflows/dify.yml`提供可导入工作流：输入records_json→HTTP核验→解析→allowed分支→输出或复核。`connectors/workflows/n8n.json`提供Manual Trigger→候选→HTTP核验→拒绝未通过结果的节点。两者不含模型节点和外部消息动作。部署容器时必须由管理员把API URL改为能到达本机服务的地址／受控转发；127.0.0.1不会自动指向另一容器，示例host.docker.internal不是所有部署的保证。未实机导入Dify／n8n平台，按配置交付。
 
@@ -142,7 +144,7 @@ python -B -m connectors.dify.build /ABS/NEW/EMPTY/BUILD-DIRECTORY
 
 “可调用”表示对应代码入口存在；实测记录见交付清单。客户端／平台UI未部署时明确标作仅配置，不称原生插件全部验证。
 
-| 平台 | 至少一条可用路径 | 本轮验证边界 |
+| 平台 | 至少一条可用路径 | 验证边界 |
 | --- | --- | --- |
 | Claude Code | MCP stdio六工具／CLI | 客户端仅配置；协议独立烟测 |
 | OpenAI Codex | MCP TOML／CLI | codex-cli 0.177.1 的 app-server 已实测发现六项工具，未测桌面交互 |
@@ -188,4 +190,4 @@ python -B -m connectors.dify.build /ABS/NEW/EMPTY/BUILD-DIRECTORY
 | OpenAPI | 3.1及3.0.3静态契约均经openapi-spec-validator0.9.0校验。 |
 | REST／CLI | 本地真实HTTP六路由、临时任务淘汰及超过8MiB的合法存储结果读取；README第7行错引及第1条原记录建议验证通过。 |
 
-可选SDK使用独立环境；标准库测试环境不会装齐所有框架，跳过项在测试输出中明确标记。SDK日志、依赖锁及文件摘要在OA-08 Worker交付清单中；耗时与构造用例不构成真实模型错误率或所有平台UI兼容性的证明。
+可选SDK使用独立环境；标准库测试环境不会装齐所有框架，跳过项在测试输出中明确标记。耗时与构造用例不构成真实模型错误率或所有平台UI兼容性的证明。

@@ -1,6 +1,6 @@
 # Roadmap and adoption
 
-The 0.8 series delivers local report verification, reusable final gates, bounded repair and developer tools. [Changes](../CHANGELOG.md) · [How to contribute](../CONTRIBUTING.md).
+The 0.9 series adds report revision, explicit calculations, portable installation and adapters to the final-output checks. General agent orchestration remains with the host. [Changes](../CHANGELOG.md) · [How to contribute](../CONTRIBUTING.md).
 
 ## Evidence we still need
 

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OmniAgent local check</title><link rel="stylesheet" href="panel.css"></head><body>
+<h1>OmniAgent · Local evidence</h1><p class="scope">Only selected CSV/TSV or one Markdown table is checked. Other prose is unverified. No page or file upload. / 仅本地核验选定字段。</p>
+<button id="capture">Use current page selection as report</button>
+<label>Source CSV/TSV<input id="source-file" type="file" accept=".csv,.tsv"><textarea id="source">model,version,accuracy
+Model A,v1,91
+Model A,v2,91</textarea></label>
+<label>Report CSV/TSV/Markdown<input id="claims-file" type="file" accept=".csv,.tsv,.md"><textarea id="claims">model,version,accuracy,ref
+Model A,v1,91,R2</textarea></label>
+<label>Key mappings (source, report)<input id="keys" value='[["model","model"],["version","version"]]'></label><label>Value mapping<input id="value" value='["accuracy","accuracy"]'></label><label>Unit mapping or null<input id="unit" value="null"></label><label>Reference column (blank for auto match)<input id="citation" value="ref"></label><label><input type="checkbox" id="complete"> Require all source identity groups</label>
+<button id="verify">Verify locally / 本地核验</button><button id="download">Download audit JSON</button><p id="status" class="status" role="status"></p><pre id="result"></pre>
+<script src="oa-browser.js"></script><script src="ui-core.js"></script><script src="panel.js"></script><script src="popup.js"></script></body></html>

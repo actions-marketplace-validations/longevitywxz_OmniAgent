@@ -9,8 +9,8 @@ button,select{border:1px solid #c9d0ef;border-radius:8px;padding:9px 14px;font:i
 .output{padding:14px;border-left:3px solid #d97706;background:#fff7ed;color:#9a3412;margin:19px 0}.pass{background:#ecfdf5;color:#065f46;border-color:#059669}
 mark{background:#ffedd5;color:#9a3412;padding:3px 6px;border-radius:4px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;font-size:14px}.scroll{overflow:auto}pre,code{font:14px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{padding:13px;background:#f4f7fd;border-radius:6px}#track{background:#14213f;color:white;min-height:126px}#track b{color:#67e8c4}#track i{color:#ffb895;font-style:normal}#flow button{padding:5px 10px;font-size:14px}.link{display:inline-block;color:#4338ca;font-weight:600}footer{margin:22px 0}
 @media(max-width:780px){.pair{display:block}header nav{gap:8px;font-size:13px}h1{margin-top:26px}section{padding:17px}h2{font-size:21px}button,select{font-size:14px}}
-</style></head><body><main><header><strong class="logo">OmniAgent</strong><nav><a href="guide.html" id="docs">Docs</a><a href="https://github.com/longevitywxz/OmniAgent">GitHub ↗</a><button id="lang">中文</button></nav></header>
-<div id="demo"></div></main>
+#local .well{display:grid;gap:10px;margin:8px 0;padding:22px;background:#f8fafc;border:1px dashed #818cf8;border-radius:12px;min-width:0}#local input,#local select{max-width:100%}#local label{display:block;overflow-wrap:anywhere}#csv-fields{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}#csv-result{max-height:440px;overflow:auto;margin:16px 0}#csv-result td{overflow-wrap:anywhere}#local{scroll-margin-top:15px}</style></head><body><main><header><strong class="logo">OmniAgent</strong><nav><a href="guide.html" id="docs">Docs</a><a href="https://github.com/longevitywxz/OmniAgent">GitHub ↗</a><button id="lang">中文</button></nav></header>
+<div id="demo"></div><section id="local"></section></main>
 <script>
 const $=id=>document.getElementById(id);
 let zh=(localStorage.getItem('oa-demo-lang')||navigator.language).toLowerCase().startsWith('zh');
@@ -18,7 +18,8 @@ const t=(a,b)=>zh?b:a;
 function init(){
  document.documentElement.lang=zh?'zh-CN':'en';$('lang').textContent=t('中文','EN');$('docs').textContent=t('Docs','文档');
  $('demo').innerHTML=`<h1>${t('The score is right. Is the citation?','同样是 91%，引用对了吗？')}</h1>
- <small>${t('Interactive sample only. No uploads, models or external delivery. Use local Studio for your own files.','仅使用内置构造数据，不上传文件、不调用模型、不实际发布。请在本机工作台处理自己的材料。')}</small>
+ <small>${t('Try the samples or check your own CSV locally.','先体验内置示例，或在浏览器中直接检查自己的 CSV。')}</small>
+ <a href="#local">${t('Check my CSV ↓','核验我的 CSV ↓')}</a>
  <div class="pair"><section><h2>${t('Same number, wrong version','同分不等于同一版本')}</h2>
  <p>${t('Claim','报告')}　Model A <mark>v1</mark> · 91% <b id="ref">[R2]</b></p>
  <p>${t('Source','证据')}　Model A <mark id="version">v2</mark> · 91%</p>
@@ -65,4 +66,4 @@ function init(){
  document.querySelector('[data-step="2"]').click()
 }
 $('lang').onclick=()=>{zh=!zh;localStorage.setItem('oa-demo-lang',zh?'zh':'en');init()};init();
-</script></body></html>
+</script><script src="oa-browser.js"></script><script src="local-csv.js"></script></body></html>

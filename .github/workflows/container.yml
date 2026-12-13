@@ -1,0 +1,18 @@
+name: Studio container smoke test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose up --build --wait --wait-timeout 90
+      - run: |
+          curl -fsS http://127.0.0.1:8765/api/ready
+          curl -fsS http://127.0.0.1:8765/ -o /dev/null
+          curl -fsS http://127.0.0.1:8765/console -o /dev/null
+          docker compose exec -T studio omniagent doctor
+          docker compose exec -T studio omniagent demo
+      - if: always()
+        run: docker compose down

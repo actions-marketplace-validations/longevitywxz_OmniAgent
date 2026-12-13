@@ -1,6 +1,8 @@
-# 0.8.1 工作台操作与数据范围
+# OmniAgent Studio · 工作台
 
-[在线构造样例](https://longevitywxz.github.io/OmniAgent/) 没有上传接口。它只重放固定例子。处理个人文件请从 [源码](../README.zh-CN.md) 启动本机工作台，按浏览器实际打开的端口访问。确认首页页脚和 `/api/ready` 均为 0.8.1。
+[安装与启动](installation.md) · [在线双表](https://longevitywxz.github.io/OmniAgent/#local) · [新工作空间](workspace.md)
+
+在线页可读取两张 UTF-8 CSV 或 TSV（每张 1 MiB 以内），在当前浏览器计算，关闭页面后不保存。请在本机 Studio 核验自然语言和 Word。新首页提供项目与证据、历史和模板。下文详述仍可通过帮助进入的经典项目库 /workspace。新工作空间与经典库分开存储。
 
 ## 从 Excel 到可交付报告
 

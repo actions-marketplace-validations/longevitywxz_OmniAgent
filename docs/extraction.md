@@ -36,10 +36,8 @@ E2另记录逐字段首次词面命中：Kutorglo数值首次候选是第2页的
 
 ## W2.1 拆词表头修订（2026-12-13）
 
-Reviewer原创简化PDF的单行Sacrificial / agent表头暴露列起点错误：旧版取agent第二词的x，漏掉实际列首None/Ethanol并混入sample。现在把同一视觉行相邻的完整Sacrificial agent短语识别为一个表头，使用第一词左边界；若第二层只有agent则继续用其实际左边界。单词合并形式也保留。
+简化 PDF 样例的单行Sacrificial / agent表头暴露列起点错误：旧版取agent第二词的x，漏掉实际列首None/Ethanol并混入sample。现在把同一视觉行相邻的完整Sacrificial agent短语识别为一个表头，使用第一词左边界；若第二层只有agent则继续用其实际左边界。单词合并形式也保留。
 
 牺牲剂单元格取该列起点至下一明确Pt/Light/H2/Production列边界之间的本行词，不要求与左边界恰好相差6点。可以保留缩进或多词ascorbic acid，但不会读取Pt列的No，空单元格仍unknown。sample严格止于牺牲剂列之前。
 
-新增5项原创回归，涵盖拆词、缩进、第二层agent、多词条件及1e3拒绝；新增前先运行红灯，19项中3个失败断言保留，再修复。进一步将False断言收紧为身份比较，避免None通过assertFalse。19项均通过。Reviewer before/after/swap/missing/equiv/scientific PDF实际复核通过：数值跟随28/335到41/392变化；swap给true/false，missing给None/true，equiv保留0.028 mmol/g/h；scientific的1e3行没有候选，另一有效335行保留。没有按文件路径回填。
-
-三个原始PDF候选含全部字段、锚点和notes逐项与W2结果相同，第二层表头及Batch/Flow脚注无回退。所有候选仍需人工确认，原单位、段落布局和跨文档等限制不变。
+提取候选由用户确认后才能作为已核验的依据。

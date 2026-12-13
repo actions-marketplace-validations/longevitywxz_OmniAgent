@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 from . import Table, audit
 
 UNIT = re.compile(r'^(?:unit|units|单位|币种|currency)$', re.I)
-VALUE = re.compile(r'准确率|accuracy|金额|amount|数值|分数|收入|产量|销量|速率|速度|延迟|value|score|p95|latency|throughput|revenue|rate|结果|指标值', re.I)
+VALUE = re.compile(r'准确率|accuracy|销售额|amount|sales|金额|数值|分数|收入|产量|销量|速率|速度|延迟|value|score|p95|latency|throughput|revenue|rate|结果|指标值', re.I)
 NUMBER = re.compile(r'(?<![a-zA-Z0-9.,+\-])([+-]?\d+(?:\.\d+)?)(?![a-zA-Z0-9]|[.,]\d)')
 CITE = re.compile(r'\[\s*([^\]]*)\]|【([^】]*)】|(?<![A-Za-z0-9])(R\d+)\b')
 
@@ -153,7 +153,7 @@ def review(src, rule, candidates):
             if needs_review(c, cols[value]):
                 r.update(status='INCOMPLETE', code='SEMANTIC_REVIEW', suggestion=None,
                          reason='原文含否定、比较、限定词或其他指标。单点数值无法判断这句话，请人工核对原文。')
-            elif r['status']=='COMPLETE' and (not explicit or not c.get('confirmed')) and not exact_statement(c, cols[value]):
+            elif r['status']=='COMPLETE' and not exact_statement(c, cols[value]):
                 r.update(status='INCOMPLETE', code='SEMANTIC_REVIEW', suggestion=None,
                          reason='句子还有未解析的限定内容。请对照原文，确认所选字段是否表达原意。')
             elif c.get('model_proposal') and not c.get('confirmed') and r['status']=='COMPLETE':

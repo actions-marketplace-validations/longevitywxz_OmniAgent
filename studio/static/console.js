@@ -20,12 +20,13 @@ let probeState={mode:'idle'},configCopies={};
 function appError(key){const e=Error(key);e.i18nKey=key;return e}
 function problem(e){errorState={raw:String(e.message||e),key:e.i18nKey||(e instanceof SyntaxError?'invalidJson':'errorRequest')};renderProblem()}
 function renderProblem(){if(!errorState)return;$('error').hidden=false;$('error').innerHTML=`<span>${esc(t(errorState.key))}</span><details><summary>${esc(t('originalMessage'))}</summary><pre>${esc(errorState.raw)}</pre></details>`}
-async function request(operation,body={}){const resp=await fetch('/api/developer',{method:'POST',headers:{'X-Workspace':'local'},body:JSON.stringify({...body,operation})});const value=await resp.json();if(!resp.ok)throw Error(value.error);return value}
+async function request(operation,body={}){const resp=await fetch('/api/developer',{method:'POST',headers:{'X-Workspace':'local'},body:JSON.stringify({...body,operation})});const value=await resp.json();if(!resp.ok)throw Error(value.error||resp.status);return value}
 function download(name,x){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([pretty(x)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-function invalid(){seq++;data=null;phaseIndex=null;noteState=null;diffActive=false;resultState='edited';$('snippets').hidden=true;$('correct').hidden=true;$('result').textContent=t(resultState);$('diff').textContent='';$('error').hidden=true;errorState=null}
-function load(x){invalid();const {source,...policy}=x.policy;$('task').value=x.task;$('src').value=typeof source==='string'?source:Array.isArray(source)?pretty(source):source.text;$('policy').value=pretty(policy);$('draft').value=pretty(x.draft);$('final').value=pretty(x.final)}
+function invalid(){seq++;$('events').replaceChildren();$('copy').disabled=true;data=null;phaseIndex=null;noteState=null;diffActive=false;resultState='edited';$('snippets').hidden=true;$('correct').hidden=true;$('code').textContent='';$('result').textContent=t(resultState);$('diff').textContent='';$('error').hidden=true;errorState=null}
+function load(x){invalid();formId++;formState(false);for(const k of ['conflict','failure'])$(k).value=x.options?.[k]==='review'?'review':'block';const {source,...policy}=x.policy;$('task').value=x.task;$('src').value=typeof source==='string'?source:Array.isArray(source)?pretty(source):source.text;$('policy').value=pretty(policy);$('draft').value=pretty(x.draft);$('final').value=pretty(x.final)}
 function compare(){const a=JSON.parse($('draft').value),b=JSON.parse($('final').value);if(!Array.isArray(a)||!Array.isArray(b))return t('missingArrays');const parts=[];for(let i=0;i<Math.max(a.length,b.length);i++)for(const k of new Set([...Object.keys(a[i]||{}),...Object.keys(b[i]||{})]))if(a[i]?.[k]!==b[i]?.[k])parts.push('#'+(i+1)+' '+k+'   '+(a[i]?.[k]??'∅')+' → '+(b[i]?.[k]??'∅'));return parts.join('\n')||t('sameInputs')}
 function displayReason(result){
+ if(result.allowed&&data?.policy?.unit===null)return t('noUnitCheck');
  if(language==='zh')return result.reason||t(result.code||'unknownDecision');
  if(result.code==='CITATION_KEY_MISMATCH'){
   const audit=result.audit,row=audit?.rows?.find(x=>x.code==='CITATION_KEY_MISMATCH');
@@ -37,50 +38,49 @@ function displayReason(result){
  return t(Object.hasOwn(messages.en,result.code)?result.code:'unknownDecision')
 }
 function renderResult(){
- if(!data){$('result').textContent=t(resultState);return}
+ showTimeline('events',data);if(!data){$('result').textContent=t(resultState);return}
  const open=$('result').querySelector('details')?.open||false,r=data.decision,rows=r.audit?.rows||[],ids=new Set(rows.flatMap(item=>item.evidence_rows||[]));
- $('result').innerHTML=`<div class="badge ${r.allowed?'ok':''}">${esc(t(r.allowed?'allow':'block'))} · ${esc(r.code)}</div><p>${esc(displayReason(r))}</p><small>${esc(t('runLabel'))} ${esc(data.run_id)} · ${esc(data.steps?.at(-1)?.elapsed_ms??'—')} ms</small>${(data.steps||[]).map((s,i)=>`<button data-phase="${i}">${esc(t(s.name==='draft'?'draftCheck':'finalCheck'))} · ${esc(s.code)}</button>`).join('')}<pre id="step" hidden></pre>${rows.slice(0,10).map(item=>`<p>#${item.index+1}　${esc(item.code)}　${item.source==null?esc(t('noSource')):'R'+(item.source+1)} ${item.suggestion==null||item.status==='COMPLETE'?'':'→ '+esc(t('suggestion'))+' R'+(item.suggestion+1)}</p>`).join('')}${[...ids].slice(0,8).map(i=>`<pre>R${i+1}　${esc((r.audit.evidence[i]||[]).map(c=>r.audit.source.columns[c.col]+'='+c.raw).join(' · '))}</pre>`).join('')}<details ${open?'open':''}><summary>${esc(t('fullEvidence'))}</summary><pre>${esc(pretty(r))}</pre></details>`;
+ $('result').innerHTML=`<div class="badge ${r.allowed?'ok':''}">${esc(t(r.allowed?'allow':'block'))} · ${esc(r.code)}</div><p>${esc(displayReason(r))}</p>${data.next==='review'?' <strong>'+esc(t('actionStatus'))+' · '+esc(t('review'))+'</strong><br>':''}<small>${esc(t('runLabel'))} ${esc(data.run_id)} · ${esc(data.steps?.at(-1)?.elapsed_ms??'—')} ms</small>${(data.steps||[]).map((s,i)=>`<button data-phase="${i}">${esc(t(s.name==='draft'?'draftCheck':'finalCheck'))} · ${esc(s.code)}</button>`).join('')}<pre id="step" hidden></pre>${rows.slice(0,10).map(item=>`<p>#${item.index+1}　${esc(item.code)}　${item.source==null?esc(t('noSource')):'R'+(item.source+1)} ${item.suggestion==null||item.status==='COMPLETE'?'':'→ '+esc(t('suggestion'))+' R'+(item.suggestion+1)}</p>`).join('')}${[...ids].slice(0,8).map(i=>`<pre>R${i+1}　${esc((r.audit.evidence[i]||[]).map(c=>r.audit.source.columns[c.col]+'='+c.raw).join(' · '))}</pre>`).join('')}<details ${open?'open':''}><summary>${esc(t('fullEvidence'))}</summary><pre>${esc(pretty(r))}</pre></details>`;
  if(phaseIndex!==null&&data.steps?.[phaseIndex]&&$('step')){$('step').hidden=false;$('step').textContent=pretty(data.steps[phaseIndex])}
 }
-async function run(){
+async function run(priorRun){
  invalid();resultState='checking';renderResult();const token=seq;
  try{const raw=$('src').value,input={task:$('task').value,policy:{...JSON.parse($('policy').value),source:raw.trimStart().startsWith('[')?JSON.parse(raw):raw},draft:JSON.parse($('draft').value),final:JSON.parse($('final').value)};
-  const x=await request('replay',input);if(seq!==token)return;data=x;local.unshift(x);if(local.length>30)local.pop();renderResult();const rows=x.decision.audit?.rows||[];
-  $('snippets').hidden=false;$('correct').hidden=!rows.some(item=>item.status!=='COMPLETE'&&item.suggestion!=null);$('diff').textContent=compare();diffActive=true;snippets()
- }catch(e){if(seq===token)problem(e)}
+  input.options={conflict:$('conflict').value,failure:$('failure').value};
+  const x=await request('replay',{...input,recipes:true});if(seq!==token)return;
+  const {templates,encoded,...trace}=x;
+  if(priorRun?.applied){trace.priorRun=priorRun;x.priorRun=priorRun}
+  data=x;local.unshift(trace);if(local.length>30)local.pop();renderResult();const rows=x.decision.audit?.rows||[];
+  $('snippets').hidden=false;$('correct').hidden=!rows.some(item=>item.status!=='COMPLETE'&&item.suggestion!=null);$('diff').textContent=compare();diffActive=true;codeTabs()
+ }catch(e){if(seq===token){resultState='staleRun';renderResult();problem(e)}}
 }
 $('result').onclick=e=>{if(e.target.dataset.phase!==undefined&&data){phaseIndex=+e.target.dataset.phase;$('step').hidden=false;$('step').textContent=pretty(data.steps[phaseIndex])}};
-$('correct').onclick=()=>{if(!data)return;const next=clone(data.final);for(const r of data.decision.audit.rows)if(r.suggestion!=null&&r.status!=='COMPLETE')next[r.index][data.policy.citation||'ref']='R'+(r.suggestion+1);$('final').value=pretty(next);run()};
-function snippets(){
- if(!data)return;
- const p=JSON.stringify(JSON.stringify(data.policy)),r=JSON.stringify(JSON.stringify({records:data.final})),want=JSON.stringify(data.decision.code);
- const prefix=`import json\nfrom omniagent.bridge import Bridge\npolicy = json.loads(${p})\nrequest = json.loads(${r})\n`;
- const code={Python:prefix+`decision = Bridge(policy).dispatch("verify_report", request)\nprint(decision["code"])\nassert decision["code"] == ${want}`,MCP:`oa-mcp --config policy.json\n\n`+pretty({name:'verify_report',arguments:{request:{records:data.final}}}),REST:'oa-rest --config policy.json --port 8787\n\ncurl -H "Content-Type: application/json" --data-binary @request.json http://127.0.0.1:8787/v1/verify/report',LangGraph:prefix+`from tempfile import TemporaryDirectory\nfrom pathlib import Path\nfrom omniagent.integrations import make_gate\nwith TemporaryDirectory() as d:\n    graph = make_gate(Bridge(policy).verifier, str(Path(d)/"ledger.db"), "repro")\n    result = graph.invoke({"text": json.dumps(request["records"])})\n    print(result["code"])\n    assert result["code"] == ${want}`,CLI:'oa-check call verify_report --config policy.json --request request.json'};
- $('tabs').innerHTML=Object.keys(code).map(k=>`<button class="${tab===k?'current':''}">${k}</button>`).join('');$('code').textContent=code[tab];$('note').textContent=t(noteState||(['Python','LangGraph'].includes(tab)?'notePython':'noteTransport'))
-}
-$('tabs').onclick=e=>{if(e.target.tagName==='BUTTON'){tab=e.target.textContent;noteState=null;snippets()}};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);noteState='copyOk'}catch{getSelection().selectAllChildren($('code'));noteState='copyFallback'}$('note').textContent=t(noteState)};
-$('save').onclick=()=>download('repro.json',data);$('config').onclick=()=>download('policy.json',data.policy);$('request').onclick=()=>download('request.json',{records:data.final});
+$('correct').onclick=()=>{if(!data)return;const next=clone(data.final);for(const r of data.decision.audit.rows)if(r.suggestion!=null&&r.status!=='COMPLETE')next[r.index][data.policy.citation||'ref']='R'+(r.suggestion+1);$('final').value=pretty(next);run({applied:true,code:data.decision.code,duration:data.timeline.at(-2).duration_ms,run_id:data.run_id})};
+$('tabs').onclick=e=>{if(e.target.tagName==='BUTTON'){tab=e.target.textContent;noteState=null;codeTabs()}};
+$('copy').onclick=async()=>{if(!data||$('copy').disabled)return;try{await navigator.clipboard.writeText($('code').textContent);noteState='copyOk'}catch{getSelection().selectAllChildren($('code'));noteState='copyFallback'}$('note').textContent=t(noteState)};
+$('save').onclick=()=>{const {templates,encoded,...trace}=data;download('repro.json',trace)};$('config').onclick=()=>download('policy.json',data.policy);$('request').onclick=()=>download('request.json',{records:data.final});
 $('compare').onclick=()=>{try{$('diff').textContent=compare();diffActive=true}catch(e){problem(e)}};
-for(const k of ['task','src','policy','draft','final'])$(k).oninput=invalid;
+for(const k of ['task','src','policy','draft','final','conflict','failure'])$(k).oninput=()=>{
+ if(k==='src'||k==='policy'){formId++;formState(false)}invalid()
+};
 $('start').onclick=run;$('sample').onclick=()=>{load(initial);run()};
 function traces(preserve=false){
- const all=[...local,...fixtures],field=$('filter'),old=field.value;
+ const all=location.hash==='#samples'?fixtures:location.hash==='#history'?local:[...local,...fixtures],field=$('filter'),old=field.value;
  field.replaceChildren(new Option(t('allDecisions'),''),...[...new Set(all.map(x=>x.decision.code))].map(c=>new Option(c,c)));field.value=old||'';
  const rows=all.filter(x=>x.task.toLowerCase().includes($('search').value.toLowerCase())&&(!field.value||field.value===x.decision.code));
  $('count').textContent=t('traceCount',{rows:rows.length,local:local.length,fixtures:fixtures.length});
  const picked=preserve===true&&rows.includes(active)?active:rows[0];
  const buttons=rows.map(x=>{const b=document.createElement('button');b.textContent=x.task+' · '+x.decision.code;b.onclick=()=>choose(x,b);return b});$('list').replaceChildren(...buttons);
- function choose(x,b){active=x;for(const it of $('list').children)it.classList.toggle('current',it===b);$('replay').disabled=!x;$('picked').textContent=x?.task||t('noMatch');$('summary').textContent=x?(x.run_id?t('localTrace')+x.run_id:t('fixtureTrace')):'';$('details').textContent=x?pretty(x):''}
+ function choose(x,b){active=x;showTimeline('historyEvents',x);for(const it of $('list').children)it.classList.toggle('current',it===b);$('replay').disabled=!x;$('picked').textContent=x?.task||t('noMatch');$('summary').textContent=x?(x.run_id?t('localTrace')+x.run_id:t('fixtureTrace')):'';$('details').textContent=x?pretty(x):''}
  choose(picked,buttons[rows.indexOf(picked)])
 }
 $('search').oninput=traces;$('filter').onchange=traces;$('wipe').onclick=()=>{local=[];traces()};$('replay').onclick=()=>{if(active){load(active);location.hash='play';run()}};$('restore').onclick=()=>$('load').click();
-$('load').onchange=async()=>{try{const f=$('load').files[0];if(!f||f.size>6*1024*1024)throw appError('caseSize');const x=JSON.parse(await f.text());if(!x?.policy?.source||!Array.isArray(x.final))throw appError('caseFormat');load(x);location.hash='play';await run()}catch(e){problem(e)}};
+$('load').onchange=async()=>{invalid();try{const f=$('load').files[0];if(!f||f.size>6*1024*1024)throw appError('caseSize');const x=JSON.parse(await f.text());if(!x?.policy?.source||!Array.isArray(x.final))throw appError('caseFormat');load(x);location.hash='play';await run()}catch(e){problem(e)}};
 const guides=[
  {name:'Python SDK · 3.11+',use:['运行最终报告核验','Verify a final report'],install:'pip install .',cmd:'python examples/report_gate.py',op:'doctor',scope:['核心可用。若导入失败，请确认虚拟环境。','Core verification is available. Check the active virtual environment if import fails.'],path:'examples/report_gate.py'},
  {name:'MCP · SDK 1.30',use:['发现工具并校验一正一负两份报告','Discover tools and check an accepted and a rejected report'],install:'pip install ".[mcp]"',cmd:'oa-mcp --config connectors/host-policy.json',op:'mcp',scope:['本机 stdio 实测。客户端需绝对路径和独立重启。','Local stdio has been tested. Client configuration needs absolute paths and a client restart.'],path:'connectors/smoke_mcp.py'},
  {name:'LangGraph · 1.3.3',use:['最终检查、条件路由、本地去重','Final checks, conditional routing and local deduplication'],install:'pip install ".[agents]"',cmd:'python -m connectors.langgraph_demo',op:'langgraph',scope:['真实图，不调用远程模型。依赖缺失时安装 agents。','A real graph with no remote model calls. Install the agents extra if dependencies are missing.'],path:'examples/agent_gate/langgraph_demo.py'},
- {name:'Agent flow · 0.8',use:['联合文件核验并重查、修正、交付','Join evidence files, retrieve, repair and verify local delivery'],install:'pip install ".[policy]"',cmd:'python -m examples.agent_gate.flow_demo --store run.sqlite',op:'flow',scope:['受控回调和本地 SQLite。更换文件前检查策略。','Controlled callbacks and local SQLite. Review the Gate Policy before changing evidence files.'],path:'examples/agent_gate/flow_demo.py'},
+ {name:'Agent flow',use:['联合文件核验并重查、修正、交付','Join evidence files, retrieve, repair and verify local delivery'],install:'pip install ".[policy]"',cmd:'python -m examples.agent_gate.flow_demo --store run.sqlite',op:'flow',scope:['受控回调和本地 SQLite。更换文件前检查策略。','Controlled callbacks and local SQLite. Review the Gate Policy before changing evidence files.'],path:'examples/agent_gate/flow_demo.py'},
  {name:'OpenAI Agents · 0.27',use:['在实际 Runner 中挂载输出检查','Attach an output guardrail to a real Runner'],install:'pip install ".[openai,policy]"',cmd:'python -m examples.agent_gate.openai_demo',op:'openai',scope:['离线受控模型，不调用服务商。验证草稿通过后改动的最终答案仍被拦截。','Controlled offline model, with no provider calls. A changed final answer is blocked even after its draft passed.'],path:'examples/agent_gate/openai_demo.py'},
  {name:'REST · API 0.6',use:['与其他语言共享宿主约束','Share host-owned rules with other languages'],install:'pip install .',cmd:'oa-rest --config connectors/host-policy.json --port 8787',scope:['HTTP 六路由实测。仅回环，端口占用请另选。','Six HTTP routes have been tested. Loopback only; choose another port if occupied.'],path:'connectors/http_client.py'},
  {name:'GitHub Actions · CI',use:['在 PR 上标注错误引用','Annotate incorrect benchmark references in a PR'],install:['使用示例 workflow','Use the example workflow'],cmd:'README.md:7 · CITATION_KEY_MISMATCH',scope:['示例 PR 预期失败。修改 R2 为 R1 复核。','The incorrect-reference example is expected to fail. Change R2 to R1 and recheck.'],path:'action.yml'},
@@ -88,22 +88,172 @@ const guides=[
 ];
 function dual(value){return Array.isArray(value)?value[language==='zh'?0:1]:value}
 function renderGuides(){$('cards').innerHTML=guides.map(g=>`<article><h2>${esc(g.name)}</h2><p>${esc(dual(g.use))}</p><pre>${esc(dual(g.install))}\n${esc(g.cmd)}</pre><small>${esc(dual(g.scope))}</small><div class="toolbar">${g.op?`<button data-test="${g.op}">${esc(t(g.op==='mcp'?'testTools':g.op==='openai'?'testOpenAI':'testExample'))}</button>`:''}${g.op==='mcp'?`<button data-test="config">${esc(t('configure'))}</button>`:''}<a href="https://github.com/longevitywxz/OmniAgent/blob/main/${g.path}">${esc(t('fullCase'))}</a><a href="https://longevitywxz.github.io/OmniAgent/guide.html">${esc(t('instructions'))}</a></div></article>`).join('')}
+function drawFlow(){
+ const ev=probeState.value?.events;
+ showTimeline('flowEvents',ev?{flow:true,timeline:ev.map(s=>({...s,name:s.event}))}:null)
+}
 function renderProbe(){
+ drawFlow();
  $('probe-explanation').textContent=probeState.mode==='raw'&&probeState.value?.changed_final_blocked===true?t('changedFinalBlocked'):['raw','config'].includes(probeState.mode)?t('probeRaw'):probeState.mode==='error'?t('probeError'):'';
  if(probeState.mode==='config'){
   $('probe').replaceChildren();for(const [name,code] of Object.entries(probeState.value)){const b=document.createElement('button');b.textContent=configCopies[name]?t(configCopies[name]):t('probeCopy',{name});b.onclick=async()=>{try{await navigator.clipboard.writeText(code);configCopies[name]='copied'}catch{configCopies[name]='copyConfigFallback'}b.textContent=t(configCopies[name])};$('probe').append(b,document.createTextNode('\n'+code+'\n'))}
  }else $('probe').textContent=probeState.mode==='raw'?pretty(probeState.value):probeState.mode==='error'?probeState.value:t(probeState.mode==='loading'?'probeLoading':'probeIdle')
 }
-$('connect').onclick=async e=>{const op=e.target.dataset.test;if(!op)return;probeState={mode:'loading'};renderProbe();$('probe').scrollIntoView({block:'nearest'});try{const x=await request(op);probeState={mode:op==='config'?'config':'raw',value:x};configCopies={};renderProbe()}catch(err){probeState={mode:'error',value:String(err.message||err)};renderProbe()}};
-function route(){const key=['runs','connect'].includes(location.hash.slice(1))?location.hash.slice(1):'play';for(const k of ['play','runs','connect'])$(k).hidden=k!==key;document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+key));if(key==='runs')traces()}
-function applyShell(){
- const set=(node,text)=>{if(node&&node.textContent!==text)node.textContent=text};
- const labels={'/workspace#dashboard':'workspace','/workspace#check':'verify','/workspace#library':'library','/workspace#reports':'reports','/workspace#integrate':'integrationCenter'};
- for(const a of document.querySelectorAll('.oaNav nav a'))if(labels[a.getAttribute('href')])set(a,t(labels[a.getAttribute('href')]));
- set(document.querySelector('.oaMenu'),t('menu'));set(document.querySelector('.oaSettings'),t(document.body.classList.contains('developer')?'developerSettings':'standardSettings'));
- const alert=document.querySelector('.oaMismatch');
- if(alert){if(!alert.dataset.original)alert.dataset.original=alert.textContent;const match=alert.dataset.original.match(/当前服务为 (.+)，页面需要 ([^。]+)。/);if(match)set(alert,t('versionMismatch',{actual:match[1],expected:match[2]}))}
+$('connect').onclick=async e=>{const op=e.target.dataset.test;if(!op)return;const id=++probeId;if(op==='doctor')refreshHealth();probeState={mode:'loading'};renderProbe();$('probe').scrollIntoView({block:'nearest'});try{const x=await request(op);if(probeId!==id)return;if(op==='mcp'){healthSeq++;health['MCP Server']={...health['MCP Server'],status:x.decisions?.join(',')==='MATCH,CITATION_KEY_MISMATCH'?'verified':'failed'};drawHealth()}probeState={mode:op==='config'?'config':'raw',value:x};configCopies={};renderProbe()}catch(err){if(probeId!==id)return;if(op==='mcp'){healthSeq++;health['MCP Server']={status:'failed'};drawHealth()}probeState={mode:'error',value:String(err.message||err)};renderProbe()}};
+const dictionary={
+ noUnitCheck:['已核验所选条件、数值与引用，未选择单位列，单位未核验。','Selected conditions, values and references match. Units were not checked.'],
+ actionStatus:['本地模拟处置','Local route'],
+ ordinary:['普通模式 ↗','Standard workspace ↗'], visual:['可视化配置','Form'],jsonMode:['JSON 编辑器','JSON editor'],
+ identity:['身份字段','Identity fields'],metric:['数值字段','Value'],unitField:['单位字段','Unit'],reference:['引用字段','Reference field'],
+ requiredRows:['必须覆盖的记录','Required records'],conflict:['来源冲突','Conflicts'],failure:['其他失败','Other errors'],
+ routingHint:['两种处置均阻止交付。仅在本地模拟人工队列，不发送数据。','Both routes stop delivery. Review is a local simulation. Nothing is forwarded.'],
+ none:['无','None'],emptyKeys:['请至少选择一个身份字段。','Choose at least one identity field.'],
+ formError:['先修正 JSON 格式、来源和字段。未识别的策略请继续用 JSON 编辑。','Check your source and policy. Use JSON mode for unsupported fields.'],
+ fieldHint:['切换身份字段后需重选记录。主键和值、单位、引用列必须互不重复。','Reselect records after changing keys. Column roles must be distinct.'],
+ reloadFields:['来源已变动。请重新打开可视化配置刷新字段。','Source changed. Reopen the form to refresh the fields.'],
+ staleRun:['本次运行失败，无法交付。','Run failed. Delivery blocked.'], blockRoute:['拦截','Block'], review:['转人工','Review'],allowRoute:['允许交付','Allow'],
+ startEvent:['开始核验','Start check'],sourceEvent:['读取证据和规则','Load evidence and policy'],counter:['核验 {n} 次 · 引用修正 {r} 次','Checks {n} · Reference edits {r}'],
+ retryEvent:['人工采用引用建议','Apply reference suggestions'],draftEvent:['草稿核验','Verify draft'],finalEvent:['最终核验','Check final output'],
+ feed:['本次运行','Run timeline'],rawFixture:['构造轨迹未记录耗时。回放后显示本地实测。','The fixture has no timings. Replay it to measure this run.'],
+ privacy:['代码内含完整原始数据和报告。复制到外部前请脱敏。','Code embeds the full evidence and report. Redact private data before sharing.'],
+ recipe:['保存为 .py 文件后运行。{install}','Save as a .py file and run it. {install}'],
+ workflow:['保存为 .github/workflows/check.yml，手动运行。拒绝交付时 CI 失败。仅适合可公开的小型样例。','Save as .github/workflows/check.yml and run manually. Rejections fail CI. Use small, shareable examples only.'],
+ healthCheck:['环境检查','Health checks'],installed:['已安装','Installed'],verified:['实测通过','Verified'],missing:['缺少依赖','Missing'],failed:['未通过','Failed'],
+ disconnected:['控制台未连接','Disconnected here'],workflowFound:['发现工作流文件','Workflow found'],unchecked:['未探测','Not checked'],
+ engineering:['工程管理','Engineering'],workspaceDev:['开发工作台','Workspace'],connections:['平台接入','Integrations'],resources:['资源','Resources'],
+ strategy:['核验策略','Policy editor'],samples:['测试用例','Test cases'],history:['运行记录','Run history'],metrics:['评测与性能','Evaluation'],
+ logs:['日志与诊断','Diagnostics'],environmentDev:['版本与配置','Versions & config'],projects:['示例项目','Examples'],
+ frameworks:['框架','Frameworks'],session:['本页最近 30 次实测，不含预置样例和网络耗时。','Last 30 runs in this page. Excludes fixtures and network latency.'],
+ totals:['运行 {n} 次 · 通过 {p} 次 · 拦截 {b} 次 · 耗时中位数 {ms} ms','{n} runs · {p} allowed · {b} blocked · Median {ms} ms'],
+ live:['当前页面','Current page'],fixtures:['内置案例','Fixtures'],all:['全部','All'], scope:['来源','Source'],
+ checkNow:['刷新检查','Refresh checks'],noScope:['请勾选需覆盖的记录','Choose required records'],
+ accessError:['流水线过大，请缩小示例。','Use a smaller fixture for this workflow.'],
+ flowLabel:['离线修正演示','Offline repair demo'],generate_requested:['请求生成','Request draft'],generate_completed:['已生成','Draft ready'],retrieve_requested:['请求查证','Request evidence'],retrieve_completed:['查证完成','Evidence ready'],repair_requested:['请求修正','Request repair'],repair_completed:['修正完成','Repair ready'],verify:['核验','Verify'],final_verify:['交付前核验','Final check'],delivered:['已模拟交付','Simulated delivery']
+};
+for(const [k,[zh,en]] of Object.entries(dictionary)){messages.zh[k]=zh;messages.en[k]=en}
+let formData=null,health={},probeId=0,formId=0,healthSeq=0;
+const fieldValues=()=>Array.from($('keys').querySelectorAll(':checked')).map(i=>i.value);
+const checks=(root,items,selected)=>{
+ const frag=document.createDocumentFragment();
+ for(const [value,title] of items){
+  const box=document.createElement('input'),label=document.createElement('label');
+  box.type='checkbox';box.value=value;box.checked=selected.has(value);
+  label.append(box,document.createTextNode(title));frag.append(label)
+ }
+ $(root).replaceChildren(frag)
+};
+function formState(open){
+ $('formPanel').hidden=!open;$('rawPanel').hidden=open;
+ $('visual').classList.toggle('current',open);$('jsonMode').classList.toggle('current',!open)
 }
+function fillExpected(records){
+ const keys=fieldValues(),cols=formData.columns,values=new Map(),selected=new Set();
+ const label=record=>JSON.stringify(keys.map(k=>record[k]));
+ if(keys.length)for(const row of formData.rows){
+  const record=Object.fromEntries(keys.map(k=>[k,row[cols.indexOf(k)]]));values.set(label(record),record)
+ }
+ for(const record of records){values.set(label(record),record);selected.add(label(record))}
+ checks('expected',Array.from(values,([k,v])=>[k,keys.map(f=>v[f]).join(' · ')]),selected);
+ $('fieldsNote').textContent=t(keys.length?'fieldHint':'emptyKeys')
+}
+function syncFields(){
+ const keys=fieldValues(),expected=Array.from($('expected').querySelectorAll(':checked')).map(c=>{
+  const values=JSON.parse(c.value);return Object.fromEntries(keys.map((k,i)=>[k,values[i]]))
+ });
+ $('policy').value=pretty({keys,value:$('value').value,unit:$('unit').value||null,citation:$('citation').value,expected});
+ $('fieldsNote').textContent=t(!keys.length?'emptyKeys':!expected.length?'noScope':'fieldHint');invalid()
+}
+$('formPanel').oninput=e=>{if($('keys').contains(e.target))fillExpected([]);syncFields()};
+$('jsonMode').onclick=()=>{formId++;formState(false)};
+const sourceInput=()=>{const raw=$('src').value;return raw.trimStart().startsWith('[')?JSON.parse(raw):raw};
+$('visual').onclick=async()=>{
+ const token=++formId;
+ try{
+  const p=JSON.parse($('policy').value),d=await request('fields',{source:sourceInput()});
+  if(formId!==token)return;
+  const existing=Object.keys(p);
+  if(existing.some(k=>!['keys','value','unit','expected','citation'].includes(k))||
+    !Array.isArray(p.keys)||!p.keys.every(k=>typeof k==='string')||new Set(p.keys).size!==p.keys.length||
+    typeof p.value!=='string'||(p.unit!==null&&typeof p.unit!=='string')||
+    ('citation'in p&&typeof p.citation!=='string')||!Array.isArray(p.expected)||
+    !p.expected.every(row=>row&&Object.keys(row).length===p.keys.length&&p.keys.every(k=>Object.hasOwn(row,k)&&typeof row[k]==='string'))||
+    new Set(p.expected.map(row=>JSON.stringify(p.keys.map(k=>row[k])))).size!==p.expected.length)throw appError('formError');
+  formData=d;
+  const cols=[...new Set([...d.columns,...p.keys,p.value,...(p.unit?[p.unit]:[])])];
+  checks('keys',cols.map(k=>[k,k]),new Set(p.keys));
+  for(const id of ['value','unit']){
+   const sel=$(id);sel.replaceChildren(...cols.map(k=>new Option(k,k)));
+   if(id==='unit')sel.prepend(new Option(t('none'),''));sel.value=p[id]??''
+  }
+  $('citation').value=p.citation??'ref';fillExpected(p.expected);formState(true);
+  $('error').hidden=true;errorState=null
+ }catch(e){if(formId===token)problem(e)}
+};
+function refreshOptions(){
+ for(const k of ['conflict','failure']){
+  const old=$(k).value;$(k).replaceChildren(new Option(t('blockRoute'),'block'),new Option(t('review'),'review'));$(k).value=old||'block'
+ }
+ if($('unit').options.length)$('unit').options[0].textContent=t('none');
+ if(!$('formPanel').hidden)$('fieldsNote').textContent=t(!fieldValues().length?'emptyKeys':!$('expected').querySelector(':checked')?'noScope':'fieldHint');
+}
+function showTimeline(id,x){
+ const out=$(id);out.replaceChildren();if(!x)return;
+ if(!x.timeline){out.textContent=t('rawFixture');return}
+ const rows=x.timeline;
+ const item=(name,ms,code)=>`<li><span>${esc(name)}${code?' <code>'+esc(code)+'</code>':''}</span><small>${ms==null?'—':esc(ms)+' ms'}</small></li>`;
+ const key=n=>({start:'startEvent',source:'sourceEvent',draft:'draftEvent',final:'finalEvent',allow:'allowRoute',block:'blockRoute',review:'review'})[n]||n;
+ out.innerHTML=`<h3>${esc(t(x.flow?'flowLabel':'feed'))}</h3><ol>${(x.priorRun?[item(t('finalEvent'),x.priorRun.duration,x.priorRun.code),item(t('retryEvent'),null)]:[]).join('')}${rows.map(e=>item(t(key(e.name)),e.duration_ms,e.code)).join('')}</ol>`+(x.flow?'':'<small>'+esc(t('counter',{n:x.steps.length,r:x.priorRun?1:0}))+'</small>')
+}
+function drawHealth(){
+ $('health').innerHTML=Object.entries(health).map(([name,item])=>`<div><strong>${esc(name)}</strong><small class="${esc(item.status)}">${esc(t(item.status==='workflow'?'workflowFound':item.status))} ${esc(item.version||'')}</small></div>`).join('')
+}
+async function refreshHealth(){
+ const n=++healthSeq;try{const info=await request('health');if(n===healthSeq){health=info;drawHealth()}}catch(e){if(n===healthSeq)problem(e)}
+}
+function drawNav(){
+ const groups=[
+ ['workspaceDev',[['playground','#playground'],['traces','#timeline'],['strategy','#strategy'],['samples','#samples']]],
+ ['connections',[['Python SDK','#sdk'],['MCP Server','#mcp'],['REST API','#http'],['frameworks','#frameworks'],['GitHub Actions','#action']]],
+ ['engineering',[['history','#history'],['metrics','#metrics'],['logs','#logs'],['environmentDev','#versions']]],
+ ['resources',[['API Reference','docs/report-sdk.md'],['Cookbook','docs/cookbook.md'],['projects','examples/README.md'],['Connection lab','docs/connection-lab.md']]]
+ ];
+ $('devnav').innerHTML=groups.map(([title,items])=>`<nav><strong>${esc(t(title))}</strong>${items.map(([label,target])=>`<a href="${target.startsWith('#')?target:'https://github.com/longevitywxz/OmniAgent/blob/main/'+target}" class="${({'' :'#playground','#play':'#playground','#runs':'#timeline'}[location.hash]||location.hash)===target?'active':''}">${esc(t(label))}${target.startsWith('#')?'':' ↗'}</a>`).join('')}</nav>`).join('');
+}
+function menu(open){$('menu').setAttribute('aria-expanded',open);$('devnav').classList.toggle('show',open)}
+$('menu').onclick=()=>menu(!$('devnav').classList.contains('show'));
+$('devnav').onclick=e=>{menu(false);if(e.target.hash===location.hash)route()};
+function metrics(){
+ const times=local.map(x=>x.timeline.at(-1).elapsed_ms).sort((a,b)=>a-b);
+ const n=times.length,p=local.filter(x=>x.decision.allowed).length;
+ const ms=n?((times[Math.floor((n-1)/2)]+times[Math.floor(n/2)])/2).toFixed(3):'—';
+ $('metricsReport').innerHTML=`<p>${esc(t('session'))}</p><h3>${esc(t('totals',{n,p,b:n-p,ms}))}</h3>`+local.map(x=>`<div class="stat"><span>${esc(x.task)}</span><code>${esc(x.decision.code)}</code><span>${esc(x.timeline.at(-1).elapsed_ms)} ms</span></div>`).join('')
+}
+function route(){
+ const id=location.hash.slice(1),indices={sdk:0,mcp:1,http:5,frameworks:2,action:6};
+ const key=['runs','history','samples','timeline'].includes(id)?'runs':id==='metrics'?'metrics':['connect','logs','versions'].includes(id)||Object.hasOwn(indices,id)?'connect':'play';
+ for(const k of ['play','runs','connect','metrics'])$(k).hidden=k!==key;
+ document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+key));
+ drawNav();if(key==='runs')traces();if(key==='metrics')metrics();
+ if(key==='connect'&&!Object.keys(health).length)refreshHealth();
+ if(id==='strategy'){$('visual').click();$('visual').focus();$('visual').scrollIntoView({block:'center'})}
+ if(Object.hasOwn(indices,id)){
+  const card=$('cards').children[indices[id]];card.tabIndex=-1;card.focus();card.scrollIntoView({block:'center'})
+ }else if(id==='logs')$('connect').querySelector('[data-test="doctor"]').click();
+ else if(id==='versions')$('connect').querySelector('[data-test="config"]').click();
+ else if(['history','samples','metrics','play','runs','connect','timeline','playground'].includes(id))window.scrollTo(0,0)
+}
+function codeTabs(){
+ if(!data||!data.templates)return;
+ const code=data.templates;
+ const large=tab==='GitHub Actions'&&data.encoded.length>119000;
+ const install={'Deep Agents':'[agents]','LangChain':'[agents]',LangGraph:'[agents]',MCP:'[mcp]','OpenAI SDK':'[openai]'};
+ const cmd='pip install "omniagent-evidence'+(install[tab]||'')+'"'+(tab==='cURL'?' · curl':'');
+ $('tabs').innerHTML=Object.keys(code).map(k=>`<button class="${tab===k?'current':''}">${esc(k)}</button>`).join('');
+ $('code').textContent=large?t('accessError'):code[tab].replace('__CASE__',data.encoded);
+ $('note').textContent=noteState?t(noteState):tab==='GitHub Actions'?t('workflow'):t('recipe',{install:cmd});
+ $('copy').disabled=large
+}
+
 function applyLanguage(next,persist=false){
  if(!['zh','en'].includes(next))return;language=next;
  if(persist){manualLanguage=true;try{localStorage.setItem(localeKey,language)}catch{}}
@@ -112,12 +262,12 @@ function applyLanguage(next,persist=false){
  for(const node of document.querySelectorAll('[data-i18n-placeholder]'))node.placeholder=t(node.dataset.i18nPlaceholder);
  $('console-nav').setAttribute('aria-label',t('consoleNav'));document.querySelector('.policy-kind')?.setAttribute('aria-label',t('policyFormat'));
  $('language').textContent=language==='zh'?'English':'中文';$('language').setAttribute('aria-label',t('switchLanguage'));$('language').title=t('switchLanguage');
- renderResult();if(data)snippets();if(diffActive)try{$('diff').textContent=compare()}catch{}
- traces(true);renderGuides();renderProbe();renderProblem();applyShell()
+ renderResult();if(data)codeTabs();if(diffActive)try{$('diff').textContent=compare()}catch{}
+ traces(true);renderGuides();renderProbe();renderProblem();drawNav();metrics();refreshOptions();drawHealth();drawFlow()
 }
 $('language').onclick=()=>applyLanguage(language==='zh'?'en':'zh',true);
 window.addEventListener('storage',e=>{if(e.key===localeKey){manualLanguage=['en','zh'].includes(e.newValue);applyLanguage(manualLanguage?e.newValue:browserLanguage())}});
 window.addEventListener('languagechange',()=>{if(!manualLanguage)applyLanguage(browserLanguage())});
-new MutationObserver(applyShell).observe(document.body,{childList:true});
-window.addEventListener('hashchange',route);applyLanguage(language);route();load(initial);run();
-fetch('/traces.jsonl').then(r=>r.text()).then(s=>{fixtures=s.trim()?s.trim().split('\n').map(line=>{const x=JSON.parse(line),keys=x.keys;return {task:x.id,policy:{source:x.source,keys,value:x.family==='ml'?'accuracy':'p95',unit:'unit',expected:x.source.slice(0,2).map(r=>Object.fromEntries(keys.map(k=>[k,r[k]])))},draft:x.draft,final:x.submitted,decision:x.final,prior:x.prior,issues:x.issues}}):[];route()}).catch(problem);
+
+window.addEventListener('hashchange',route);applyLanguage(language);load(initial);route();run();
+fetch('/traces.jsonl').then(r=>r.text()).then(s=>{fixtures=s.trim()?s.trim().split('\n').map(line=>{const x=JSON.parse(line),keys=x.keys;return {task:x.id,policy:{source:x.source,keys,value:x.family==='ml'?'accuracy':'p95',unit:'unit',expected:x.source.slice(0,2).map(r=>Object.fromEntries(keys.map(k=>[k,r[k]])))},draft:x.draft,final:x.submitted,decision:x.final,prior:x.prior,issues:x.issues}}):[];traces(true)}).catch(problem);

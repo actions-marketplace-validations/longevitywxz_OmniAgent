@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../..');
+const tsc=process.env.OMNI_TSC||path.join(here,'node_modules/typescript/bin/tsc');
+const result=spawnSync(process.execPath,[tsc,'-p',path.join(here,'tsconfig.json')],{stdio:'inherit'});
+if(result.status!==0)process.exit(result.status||1);
+fs.copyFileSync(path.join(root,'docs/oa-browser.js'),path.join(here,'dist/local.cjs'));
+console.log('Built typed REST/local SDK with bundled offline core.');

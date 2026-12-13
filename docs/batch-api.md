@@ -1,4 +1,4 @@
-# OA-06 跨表核验 SDK
+# 跨表核验 SDK
 
 标准库、CPU、无文件写入、网络或环境修改。公开入口为 `from studio.batch import audit`，输入是两个已构造的 `studio.tables.Table` 冻结快照。Table 原有 UTF-8 CSV/TSV、BOM、1MiB／2000数据行／32列限制继续生效。SDK 不修改两个快照，不猜测字段、版本、单位或领域含义。
 
@@ -77,7 +77,7 @@ assert corrected['rows'][0]['status'] == 'COMPLETE'
 | --- | --- |
 | index | 答案行0基索引。 |
 | status / code / reason | 四种终态、上表code、简明中文说明；reason中的字段名和值最长预览80字符，完整原值在引用中。 |
-| lookup | OA-06.1新增：未被override更正的空白引用按条件独立查询的结论枚举；其他场景为null。它不替代status/code，不表示引用已补齐，详见下表。 |
+| lookup | 未被override更正的空白引用按条件独立查询的结论枚举；其他场景为null。它不替代status/code，不表示引用已补齐，详见下表。 |
 | source | 本轮实际选择的原表行0基，无法选择为null。被拒绝的引用也保留行号，不能把非null理解成已验证。 |
 | suggestion | 能支持现有提交的正确原表行0基，否则null；COMPLETE时也可返回最早可用行。 |
 | original_citation | 原答案引用格的完整原字符串，未配置citation时null。 |
@@ -88,7 +88,7 @@ assert corrected['rows'][0]['status'] == 'COMPLETE'
 
 每个单元格引用包含`table_id,sha,row,col,raw`，row／col均0基，raw为冻结快照中的完整原始格值。字段名从顶层columns[col]获得，避免长表头在每格重复。缺值、单位冲突、长数字或文本均可回到原始格核对。引证池只记录本次判定用到的行，不是全组导出，也不声称列出了全部错误。
 
-## OA-06.1 空白引用的独立查询
+## 空白引用的独立查询
 
 配置citation时，原引用格为空串或仅由空白字符组成（`str.strip()`后为空），且未设置该答案行的override，结果始终为`INCOMPLETE / CITATION_INVALID`、`source=null`、`original_source=null`；原引用字符串原样保留。即使查得匹配，也不会静默完成。reason直接说明“引用缺失”以及“按条件独立查询”的中文结论。
 

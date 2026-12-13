@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OmniAgent · Integration recordings</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 "Segoe UI",sans-serif;margin:0;color:#0f172a;background:#f8fafc}
+main{margin:4vh auto;width:min(1100px,92%)}nav,.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+a{color:#4338ca;text-decoration:none}h1{line-height:1.15;margin-bottom:10px}
+nav a,button{border-radius:8px;border:1px solid #cbd5e1;background:white;padding:8px 12px;font-size:14px;cursor:pointer;color:#3730a3}
+nav a[aria-current],button:first-child{background:#4f46e5;color:white;border-color:#4f46e5}
+pre{background:#101a33;color:#e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 Consolas,monospace;padding:20px;min-height:325px;border-radius:12px;border-top:5px solid #4f46e5}
+pre span{display:block}.in{color:#a5f3fc;margin-top:10px}.exit{color:#86efac}.reject{color:#fcd34d}
+p,small{color:#475569;max-width:80ch}input{flex:1;min-width:110px;accent-color:#4f46e5}
+</style></head>
+<body><main>
+<a href="https://github.com/longevitywxz/OmniAgent/blob/main/docs/connection-lab.md">OmniAgent / Connection lab ↗</a>
+<h1>Integration recordings</h1>
+<p>Replay local test commands, standard output and exit codes at their measured offsets. Commands use normalized shell quoting. These controlled examples use no external model or account.</p>
+<nav aria-label="Choose recording"></nav>
+<h2 id="title"></h2><p id="note"></p>
+<div class="controls"><button id="play">Replay</button><button id="pause">Pause</button><button id="end">Show all</button><input type="range" aria-label="Seek" id="seek" min="0" step=".001"><output></output></div>
+<pre id="terminal"></pre>
+<small>Local recordings · Python 3.12.14 · Playback only. No command is executed when this page opens.</small>
+</main>
+<script>
+const logbook={"deep-agents": [[0.0, "in", "python -c 'import sys;from importlib.metadata import version;print(\"Python\",sys.version.split()[0]);print({p:version(p) for p in ['\"'\"'deepagents'\"'\"', '\"'\"'langchain'\"'\"', '\"'\"'langgraph'\"'\"']})'"], [0.218, "out", "Python 3.12.14"], [0.218, "out", "{'deepagents': '0.7.49', 'langchain': '1.6.0', 'langgraph': '1.3.3'}"], [0.234, "exit", "0"], [0.234, "in", "python -c 'from bench.run_reports import generate,make_tool; from connectors.sdk_demo import POLICY,GOOD,BAD,Bridge; import json; b=Bridge(POLICY); changed, draft=generate(make_tool(b.verifier), GOOD, BAD); print(\"draft\", draft); final=b.dispatch(\"verify_report\", {\"records\":json.loads(changed)}); print(\"final\", final[\"code\"]); assert draft[\"allowed\"] and not final[\"allowed\"]; fixed,_=generate(make_tool(b.verifier), BAD, GOOD); assert b.dispatch(\"verify_report\",{\"records\":json.loads(fixed)})[\"allowed\"];print(\"rechecked correction\", \"MATCH\")'"], [3.812, "out", "draft {'allowed': True, 'code': 'MATCH'}"], [3.812, "out", "final CITATION_KEY_MISMATCH"], [3.859, "out", "rechecked correction MATCH"], [4.125, "exit", "0"]], "dify": [[0.0, "in", "python -c 'import sys;from importlib.metadata import version;print(\"Python\",sys.version.split()[0]);print({p:version(p) for p in ['\"'\"'dify-plugin'\"'\"']})'"], [0.265, "out", "Python 3.12.14"], [0.281, "out", "{'dify-plugin': '0.11.1'}"], [0.297, "exit", "0"], [0.297, "in", "python -m connectors.smoke_dify"], [2.437, "out", "{\"platform\": \"dify-plugin\", \"outcomes\": [true, false], \"daemon\": \"not exercised\"}"], [2.531, "exit", "0"]], "github": [[0.0, "in", "python -c 'import sys;from importlib.metadata import version;print(\"Python\",sys.version.split()[0]);print({p:version(p) for p in []})'"], [0.203, "out", "Python 3.12.14"], [0.203, "out", "{}"], [0.219, "exit", "0"], [0.219, "in", "python -m omniagent.bridge_cli check --source connectors/results.csv --claims connectors/README.md --keys model:model,version:version --value accuracy:accuracy --citation ref --format github"], [0.359, "out", "::error file=connectors/README.md,line=7,title=CITATION_KEY_MISMATCH::引用行字段'version'='v2'，答案字段'version'要求'v1'。 建议原表行(1基)=1"], [0.359, "out", "OmniAgent: 0/1 verified"], [0.375, "exit", "1"]], "langchain": [[0.0, "in", "python -c 'import sys;from importlib.metadata import version;print(\"Python\",sys.version.split()[0]);print({p:version(p) for p in ['\"'\"'langchain'\"'\"', '\"'\"'langgraph'\"'\"']})'"], [0.218, "out", "Python 3.12.14"], [0.218, "out", "{'langchain': '1.6.0', 'langgraph': '1.3.3'}"], [0.234, "exit", "0"], [0.234, "in", "python -m connectors.sdk_demo langchain"], [2.312, "out", "{\"platform\": \"langchain\", \"tool_outcomes\": [true, false], \"changed_final\": \"CITATION_KEY_MISMATCH\"}"], [2.5, "exit", "0"], [2.5, "in", "python -m examples.agent_gate.langgraph_demo"], [5.422, "out", "{\"framework\": \"langgraph\", \"model\": \"controlled_fixture\", \"delivered\": true, \"checks\": 2}"], [5.64, "exit", "0"]], "mcp": [[0.0, "in", "python -c 'import sys;from importlib.metadata import version;print(\"Python\",sys.version.split()[0]);print({p:version(p) for p in ['\"'\"'mcp'\"'\"']})'"], [0.219, "out", "Python 3.12.14"], [0.235, "out", "{'mcp': '1.30.0'}"], [0.25, "exit", "0"], [0.25, "in", "python -m connectors.smoke_mcp"], [2.469, "out", "{\"transport\": \"stdio\", \"tools\": [\"compare_tables\", \"explain_mismatch\", \"export_audit_report\", \"find_evidence\", \"verify_claim\", \"verify_report\"], \"good\": true, \"bad\": false, \"host_override\": \"rejected\"}"], [2.719, "exit", "0"]], "openai": [[0.0, "in", "python -c 'import sys;from importlib.metadata import version;print(\"Python\",sys.version.split()[0]);print({p:version(p) for p in ['\"'\"'openai-agents'\"'\"']})'"], [0.203, "out", "Python 3.12.14"], [0.203, "out", "{'openai-agents': '0.27.0'}"], [0.218, "exit", "0"], [0.218, "in", "python -m examples.agent_gate.openai_demo"], [2.859, "out", "{\"framework\": \"openai-agents\", \"model\": \"controlled_offline_fixture\", \"runner_outcomes\": [true, false], \"draft_tool_allowed\": [true], \"changed_final_blocked\": true}"], [3.078, "exit", "0"]]};
+const routes={
+'deep-agents':['Deep Agents','Check the draft, change its reference and recheck the correction using a scripted chat model and a real tool call.'],
+langchain:['LangChain + LangGraph','Test a LangChain tool, then run a StateGraph with a repair step. Delivery stays local.'],
+openai:['OpenAI Agents SDK','A real Runner with controlled output. The final guardrail catches an edit after the draft passed.'],
+mcp:['MCP','An official stdio client discovers six tools and rejects a policy override.'],
+dify:['Dify','The SDK invokes the plugin locally without the Dify daemon or remote deployment.'],
+github:['GitHub Actions','The local CLI reports a real annotation for line 7 of the sample README. Exit 1 is expected for a wrong citation.']
+};
+const $=s=>document.querySelector(s);let rows,frame,last,started;
+for(const [id,[name]] of Object.entries(routes)){const a=document.createElement('a');a.href='#'+id;a.textContent=name;$('nav').append(a)}
+function paint(t){
+ const seek=$('#seek');seek.value=t;
+ $('output').textContent=t.toFixed(2)+' / '+last.toFixed(2)+' s';
+ $('#terminal').replaceChildren(...rows.filter(r=>r[0]<=t).map(([ms,kind,text])=>{
+  const span=document.createElement('span');span.className=kind==='exit'&&text!=='0'?'reject':kind;
+  span.textContent=(kind==='exit'?'Exit ':kind==='in'?'$ ':'')+text;return span
+ }))
+}
+function stop(){cancelAnimationFrame(frame)}
+function tick(){const pos=Math.min((performance.now()-started)/1000,last);paint(pos);if(pos<last)frame=requestAnimationFrame(tick)}
+function play(){stop();$('#pause').textContent='Pause';started=performance.now();tick()}
+function route(){
+ const key=Object.hasOwn(routes,location.hash.slice(1))?location.hash.slice(1):'deep-agents';
+ rows=logbook[key];last=rows.at(-1)[0];$('#seek').max=last;
+ $('#title').textContent=routes[key][0];$('#note').textContent=routes[key][1];
+ for(const a of document.links)if(a.hash)a.toggleAttribute('aria-current',a.hash==='#'+key);
+ play()
+}
+$('#play').onclick=play;$('#pause').onclick=()=>{if($('#pause').textContent==='Resume'){started=performance.now()-Number($('#seek').value)*1000;tick();$('#pause').textContent='Pause'}else{stop();$('#pause').textContent='Resume'}};
+$('#end').onclick=()=>{stop();paint(last)};$('#seek').oninput=e=>{stop();paint(+e.target.value);$('#pause').textContent='Resume'};
+addEventListener('hashchange',route);route()
+</script></body></html>

@@ -42,11 +42,11 @@ function table(cols,rows,highlight=[]){
 }
 function correction(claim,r,index,log){
  const edit=log.find(e=>e.index===index&&e.before||e.index==null&&e.before?.text===claim.text&&e.before?.line===claim.line);
- if(!edit||r.status!=='COMPLETE')return null;
+ if(!edit||!(r.status==='COMPLETE'||r.code==='SEMANTIC_REVIEW'))return null;
  const old=edit.before,ref=old.ref||'无引用';
  if(ref===claim.ref&&json(old.cells)===json(claim.cells)&&old.source===claim.source)return null;
  const changed=ref!==claim.ref;
- const title='人工修正后通过 · '+(changed?ref+' → '+claim.ref:'已更新字段或来源');
+ const title=(r.code==='SEMANTIC_REVIEW'?'引用已调整，语义待确认 · ':'修订字段核验通过 · ')+(changed?ref+' → '+claim.ref:'已更新字段或来源');
  let revised='';
  if(changed&&json(old.cells)===json(claim.cells)){
   const pattern=/\[[^\]]*\]|【[^】]*】|\bR\d+\b/g;
@@ -77,7 +77,7 @@ function snapshot(){
   return {claim:c,result:r,correction:correction(c,r,i,p.changes),proof:r.evidence_rows.map(k=>({file:f.name,sheet:f.sheet,sha:f.sha,ref:'R'+(k+1),line:f.lines[k],cells:f.rows[k]}))}
  });
  return {pendingDetail:breakdown(p.items,p.decisions,file),project:p.name,time:now(),report:p.text,reportFile:p.reportFile,reportSha:p.reportSha,sources,entries,tally,
- unresolved:entries.filter(x=>unresolved(x.result)).length,unparsed:copy(p.skips),manual:copy(p.changes),version:'0.8.1'}
+ unresolved:entries.filter(x=>unresolved(x.result)).length,unparsed:copy(p.skips),manual:copy(p.changes),version:'0.9.0'}
 }
 function summary(a){return `${a.entries.length} 条声明 · ${a.unresolved} 条待复核 · ${a.unparsed.length} 个未核验片段`}
 function deliver(a){

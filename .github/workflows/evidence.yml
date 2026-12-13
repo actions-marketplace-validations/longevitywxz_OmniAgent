@@ -11,6 +11,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -B scripts/check_docs.py
+      - run: python -B -m omniagent.doctor demo
+      - run: python -B -m unittest tests.test_desk tests.test_calculations tests.test_schedule -v
+      - run: node --test integrations/js-sdk/test/local.test.cjs
       - run: python -B -m unittest tests.test_developer tests.test_release_wheel -v
       - run: python -B -m omniagent.doctor doctor
       - run: python -B -m omniagent.policy check examples/agent_gate/policy.json --records examples/agent_gate/good.json

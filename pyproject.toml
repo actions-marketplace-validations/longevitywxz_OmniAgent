@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 readme = "README.md"
 name = "omniagent-evidence"
-version = "0.8.1"
+version = "0.9.0"
 description = "Evidence verification and final-output guardrails for AI agents"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -31,4 +31,17 @@ Homepage = "https://github.com/longevitywxz/OmniAgent"
 Documentation = "https://github.com/longevitywxz/OmniAgent/blob/main/docs/studio-guide.md"
 
 [tool.setuptools]
-packages = ["omniagent"]
+include-package-data = false
+packages = ["omniagent", "omniagent.studio", "omniagent.connectors", "omniagent.examples.real_conditions", "omniagent.examples.agent_gate"]
+
+[tool.setuptools.package-dir]
+"omniagent.studio" = "studio"
+"omniagent.connectors" = "connectors"
+"omniagent.examples.real_conditions" = "examples/real_conditions"
+"omniagent.examples.agent_gate" = "examples/agent_gate"
+
+[tool.setuptools.package-data]
+"omniagent.studio" = ["static/*.html", "static/*.js", "static/*.css", "static/*.svg", "static/*.png", "static/*.json", "static/*.jsonl", "cases/*.csv", "cases/*.json", "requirements.txt"]
+"omniagent.examples.agent_gate" = ["*.json", "*.csv", "*.yaml", "inference.log", "README.md"]
+"omniagent.examples.real_conditions" = ["sources/table4.json"]
+"omniagent.connectors" = ["host-policy.json"]

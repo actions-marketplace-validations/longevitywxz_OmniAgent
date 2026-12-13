@@ -207,7 +207,7 @@ async function perform(k,arg){
    const next=file(arg);c.cells=json(next.columns)===json(file(c.source).columns)?c.cells:next.columns.map(()=>'' );c.source=arg;
    if(!c.cells.some(Boolean)){const a=await api('extract',{source:next,text:c.text,rule:next.rule});if(a.candidates.length===1)c.cells=a.candidates[0].cells}
   }
-  c.explicit=!!(c.explicit||c.ref);c.confirmed=k!=='bind';
+  c.explicit=!!(c.explicit||c.ref);c.confirmed=k==='edit';
   p.changes.push({time:now(),action:k,index:current,before:old,after:copy(c),previous:status(r)});filter='all';await evaluate();break}
  case 'link':{
   const doc=file(el('linked').value),idx=Number(el('linkRow').value)-1;

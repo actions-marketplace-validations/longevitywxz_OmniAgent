@@ -1,5 +1,12 @@
 # Release history
 
+## 0.9.0 · 2026-12-13
+
+- Separate citation repair from statement and unit confirmation. Recheck edited text and keep unresolved claims in the five-file report bundle.
+- Open the bilingual workspace, map sources, calculate metrics and exchange templates or comments. Prior projects remain in the classic workspace.
+- Use the unified CLI, Studio extra, Windows x64 installer or Docker Compose. Browser CSV checks run locally.
+- Connect a host with EvidenceGuard, review the execution timeline and generate integration examples. See the integration guide for host-specific testing limits.
+
 ## 0.8.1 · 2026-12-13
 
 - Switch the developer console between English and Chinese without losing the current draft. Distinguish Bridge exports from multi-source Gate policies.

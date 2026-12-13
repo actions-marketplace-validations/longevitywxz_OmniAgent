@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"OmniAgent Local Evidence Check","version":"0.9.0","description":"Check selected structured reports against local CSV evidence, without uploading page content.","permissions":["activeTab","scripting"],"action":{"default_popup":"popup.html","default_title":"Verify selected report locally"}}

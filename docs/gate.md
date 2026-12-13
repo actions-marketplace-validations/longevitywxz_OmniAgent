@@ -1,4 +1,4 @@
-# OmniAgent 0.8.0 Gate、声明式策略与持久修正流程
+# OmniAgent Gate、声明式策略与持久修正流程
 
 核心模块只用标准库；YAML可选PyYAML，LangGraph与OpenAI Agents仅在调用对应适配器时导入。此轮不改旧核验规则、旧validators.py或既有接口。公开新入口：
 
@@ -208,5 +208,3 @@ StateGraph与Runner示例不等于持久flow；需本地恢复／预算／人工
 新增tests/test_gate*.py覆盖多指标、多文件顺序变化、联合键缺失／重复／冲突、禁止跨运行拼指标、精确值和未知标记、范围覆盖、插件只增拒绝、CLI子进程及纯标准库JSON路径、持久恢复、取消、成本／超时／同错／人审、并发单交付、数据库记录再次核验、真实StateGraph与Runner guardrail。可选依赖缺失时相应测试明确skip。
 
 没有验证真实模型自然错误率、任意自由文本日志解析、无限规模／并行调度或外部系统恰好一次发送。SQLite是本地持久层，长期运行需宿主制定保留策略。没有将普通结构化关联无法实现的能力归为本项目独有方法；交付价值是统一约束、定位、流程、错误码与可复用框架边界。
-
-2026-12-13实际验证：新增40项测试在既有可选依赖环境全部通过；主环境全量272项OK（含13项明确skip，实际通过259项）。包括Reviewer反馈后的观察截止边界：原创回归先红2项，修复后generate／retrieve／repair均不在截止后启动，final_verify观察超时不交付，取消清理不拖住前台。`-S`纯标准库JSON CLI分别返回正确的1／0；YAML就绪时正常拒绝错引；真实Runner原生guardrail、工具先通过后最终改引用的拦截、Runner参与SQLite修正流程及真实StateGraph均已本地验证。日志和检查点交OA-09 Worker交付目录，尚待Reviewer独立验收。

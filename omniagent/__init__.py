@@ -3,11 +3,12 @@ from .tables import Table
 from .batch import audit
 from .report import EvidenceVerifier
 
-__version__ = '0.8.1'
+__version__ = '0.9.0'
 __all__ = ['Table', 'audit', 'EvidenceVerifier', '__version__']
 
 # Lazy exports keep the original SDK lightweight and support python -m omniagent.policy.
 _PUBLIC = {
+    'EvidenceGuard':'guard', 'calculate':'calculations',
     **{key:'rules' for key in ('UnitValidator','DateValidator','ToleranceValidator','CoverageValidator','CitationValidator','VersionValidator')},
     'Policy':'policy','Decision':'gate','Gate':'gate',
     'BaseValidator':'gate_validators','ValidationResult':'gate_validators',

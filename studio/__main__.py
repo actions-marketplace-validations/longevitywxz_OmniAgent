@@ -65,8 +65,8 @@ class Handler(BaseHTTPRequestHandler):
         path=url.path
         args={k:v[0] for k,v in parse_qs(url.query).items()}
         post=self.command=='POST'
-        if not post and path in ('/console','/console.js','/console.css','/workspace','/work.js','/shell.css','/shell.js','/home.js','/templates.json','/notebook.js','/work.css','/','/inspector','/inspect.css','/inspect.js','/traces.jsonl','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
-            pages = {'/console':'console.html','/workspace':'work.html','/':'tables.html' if 'table' in args else 'home.html',
+        if not post and path in ('/classic','/desk.js','/desk.css','/desk-tools.js','/desk.html','/console','/console.js','/console.css','/workspace','/work.js','/shell.css','/shell.js','/home.js','/templates.json','/notebook.js','/work.css','/','/inspector','/inspect.css','/inspect.js','/traces.jsonl','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
+            pages = {'/console':'console.html','/workspace':'work.html','/':'tables.html' if 'table' in args else 'desk.html','/classic':'home.html',
                      '/inspector':'inspect.html','/studio':'tables.html','/batch':'batch.html','/paper':'index.html'}
             item=STATIC/pages.get(path,path[1:])
             if path=='/inspector.png':
@@ -84,6 +84,15 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('文件超过 32 MB。')
         raw=self.rfile.read(size) if post else b''
         name=unquote(self.headers.get('X-Pdf-Name','document.pdf'))[:160]
+        if post and path=='/api/desk':
+            from .desk import process
+            result=process(json.loads(raw))
+            if isinstance(result,bytes):
+                return self.send(result,'application/zip')
+            return self.send(result)
+        if post and path=='/api/document':
+            from .revision import read_docx
+            return self.send(dict(text=read_docx(raw)))
         if post and path=='/api/developer':
             from .developer import handle
             return self.send(handle(raw))

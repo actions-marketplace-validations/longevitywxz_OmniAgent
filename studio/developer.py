@@ -9,7 +9,10 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
-from omniagent.bridge import Bridge, loads
+from importlib.metadata import version, PackageNotFoundError
+
+from omniagent.bridge import Bridge, loads, read_tables
+from . import devcode
 from omniagent.doctor import diagnose, mcp_config
 from omniagent.integrations import make_gate
 
@@ -38,14 +41,32 @@ def normalize(config):
 
 def replay(data):
     """An isolated simulation. Authority to deliver always remains with the host."""
+    started=time.perf_counter()
+    timeline=[]
+    marker=started
+
+    def event(name,code=None):
+        nonlocal marker
+        now=time.perf_counter()
+        timeline.append(dict(name=name,code=code,elapsed_ms=round(1000*(now-started),3),
+                             duration_ms=round(1000*(now-marker),3)))
+        marker=now
+
+    options={'failure':'block','conflict':'block'}
+    routing=data.get('options',{})
+    if not isinstance(routing,dict) or not set(routing)<=set(options) or any(
+            v not in ('review','block') for v in routing.values()):
+        raise ValueError('Choose block or review for every failed check.')
+    options.update(routing)
+    event('start')
     config=normalize(data['policy'])
     bridge=Bridge(config)
+    event('source')
     task=data['task']
     if type(task) is not str or not task.strip() or len(task)>160:
         raise ValueError('Task ID must be 1–160 characters.')
     run=uuid4().hex
     steps=[]
-    started=time.perf_counter()
     def save(name,record,decision):
         steps.append(dict(name=name,task_id=task,run_id=run,step_id=f'{run}:{len(steps)+1}',
                           input=record,code=decision['code'],allowed=decision['allowed'],
@@ -57,10 +78,18 @@ def replay(data):
             continue
         result=bridge.dispatch('verify_report',{'records':records})
         save(name,records,result)
+        event(name,result['code'])
+    conflict=any(r['code']=='GROUP_CONFLICT' for r in (result.get('audit') or {}).get('rows',[]))
+    route='allow' if result['allowed'] else options['conflict' if conflict else 'failure']
+    event(route)
     output={'task':task,'run_id':run,'policy':config,'draft':data.get('draft'),
-            'final':records,'steps':steps,'decision':result,'simulation':True}
+            'final':records,'steps':steps,'decision':result,'simulation':True,
+            'timeline':timeline,'next':route,'options':options}
     if len(json.dumps(output,ensure_ascii=False).encode())>6*1024*1024:
         raise ValueError('Replay exceeds 6 MiB. Use a smaller example.')
+    if data.get('recipes') is True:
+        output['templates']=devcode.templates()
+        output['encoded']=devcode.payload(output)
     return output
 
 
@@ -82,7 +111,27 @@ async def mcp_smoke():
             return dict(tools=names,decisions=results)
 
 
+def health():
+    """Local evidence only, no environment variables or remote probes."""
+    from omniagent import __version__
+    info=diagnose()
+    checks={'Python SDK':dict(status='verified' if info.get('Sample verification')=='Passed' else 'failed',
+                              version=__version__)}
+    for title,package in [('MCP Server','mcp'),('LangChain','langchain'),('LangGraph','langgraph'),
+                          ('Deep Agents','deepagents'),('OpenAI Agents SDK','openai-agents')]:
+        try:
+            checks[title]=dict(status='installed',version=version(package))
+        except PackageNotFoundError:
+            checks[title]=dict(status='missing')
+    checks['Dify']=dict(status='disconnected')
+    checks['Model provider']=dict(status='disconnected')
+    checks['GitHub Actions']=dict(status='workflow' if (ROOT/'.github/workflows/evidence.yml').is_file() else 'unchecked')
+    return checks
+
+
 def demo(kind):
+    if kind=='health':
+        return health()
     if kind=='doctor':
         return diagnose()
     if kind=='mcp':
@@ -92,7 +141,10 @@ def demo(kind):
     if kind=='config':
         return {c:mcp_config(c,POLICY) for c in ('codex','claude','cursor','vscode')}
     if kind=='openai':
-        from examples.agent_gate.openai_demo import smoke
+        if __package__=='omniagent.studio':
+            from ..examples.agent_gate.openai_demo import smoke
+        else:
+            from examples.agent_gate.openai_demo import smoke
         return asyncio.run(smoke())
     if kind=='langgraph':
         v=Bridge(loads(POLICY.read_bytes())).verifier
@@ -102,7 +154,10 @@ def demo(kind):
                     for ref in ('R2','R1','R1')]
     if kind=='flow':
         from omniagent.flow import run
-        from examples.agent_gate.flow_demo import ControlledAgent,gate
+        if __package__=='omniagent.studio':
+            from ..examples.agent_gate.flow_demo import ControlledAgent,gate
+        else:
+            from examples.agent_gate.flow_demo import ControlledAgent,gate
         events=[]
         with tempfile.TemporaryDirectory() as d:
             result=asyncio.run(run(gate(),ControlledAgent(),store=str(Path(d)/'review.db'),
@@ -113,6 +168,10 @@ def demo(kind):
 
 def handle(raw):
     data=loads(raw)
+    if data['operation']=='fields':
+        src=normalize({'source':data['source']})['source']
+        info=read_tables(src['text'].encode(),src['name'])[0]['table'].info()
+        return {'columns':info['columns'],'rows':info['rows']}
     if data['operation']=='replay':
         return replay(data)
     try:
