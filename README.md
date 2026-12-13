@@ -1,12 +1,24 @@
-# OmniAgent · Evidence Verification for AI Agents
+# OmniAgent · Evidence Verification and Final-Output Guardrails for AI Agents
 
 **Catch wrong citations before your AI agent ships a report.**
 
-[Live demo](https://longevitywxz.github.io/OmniAgent/) · [Quick start](#quick-start) · [Documentation](docs/studio-guide.md) · [Examples](studio/static/templates.json) · [Python SDK](docs/report-sdk.md) · [Integrations](docs/connectors.md) · [中文](README.zh-CN.md)
+[Live demo](https://longevitywxz.github.io/OmniAgent/) · [Quick start](#quick-start) · [Documentation](https://longevitywxz.github.io/OmniAgent/guide.html) · [Examples](examples/README.md) · [MCP](docs/cookbook.md) · [GitHub Action](docs/action.md) · [Python SDK](docs/report-sdk.md) · [Integrations](docs/connectors.md) · [中文](README.zh-CN.md)
 
-[![Same accuracy, different version](docs/cover.png)](https://longevitywxz.github.io/OmniAgent/)
+[![Same accuracy, different version](docs/preview-en.png)](https://longevitywxz.github.io/OmniAgent/)
 
-## Same number. Wrong evidence.
+## See it in 30 seconds
+
+[Watch the actual Studio check with English captions](https://longevitywxz.github.io/OmniAgent/guide.html) · [Download MP4](docs/final-check.mp4) · [Inspect a real PR annotation](https://github.com/longevitywxz/OmniAgent-Action-Example/pull/1)
+
+### The draft passed. The final answer changed.
+
+```diff
++ Draft check     Model A v1   91% [R1]   MATCH
+- Final rewrite   Model A v1   91% [R2]   CITATION_KEY_MISMATCH
+- Delivery blocked. The host releases no output.
+```
+
+### Same number. Wrong evidence.
 
 An agent reports **91% for Model A v1** and cites R2. Both rows have the same score. Which row supports the claim?
 
@@ -27,7 +39,27 @@ An agent reports **91% for Model A v1** and cites R2. Both rows have the same sc
 
 Check a claim against the right object, build, dataset and unit. Inspect the original row, compare conflicting evidence and keep a record of manual corrections. In an agent workflow, freeze the source and required items outside the model, then verify the **actual final report**. A draft can pass before its citation changes.
 
+### How it compares
+
+| Question | Schema validation alone | SQL or Pandas join | OmniAgent |
+|---|---|---|---|
+| Valid shape and types? | Yes | Add checks | Strict report contract |
+| Correct version, unit and citation? | Add business logic | Join on all required keys | Built-in evidence checks |
+| Missing rows or conflicting records? | Add scope | Implement coverage and conflict queries | Host policy and explicit decisions |
+| Reproducible review and delivery? | Host code | Host code | Source locations, Studio, replay and optional local ledger |
+
+LangGraph handles orchestration. MCP exposes tools. RAG can supply a reference. The gate verifies the reference and actual final output with a host-owned task. General guardrail libraries can also host these rules. [Architecture and core concepts](docs/architecture.md) · [Rules](docs/gate.md).
+
 ## Quick start
+
+### Install the SDK without cloning
+
+```sh
+python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.0/omniagent_evidence-0.8.0-py3-none-any.whl
+omniagent doctor
+```
+
+The core has no third-party dependencies. [Upgrade notes](CHANGELOG.md) · [Runnable notebook](examples/evidence.ipynb).
 
 ### For users
 
@@ -59,17 +91,29 @@ assert decision["output"] is None
 
 Only send the returned output after `allowed` is true. Keep the publishing channel under host control. [Final-report example](examples/report_gate.py) · [MCP, REST and CI](docs/connectors.md).
 
+### MCP, LangGraph and GitHub Actions
+
+From the checkout, run `python -m pip install ".[mcp,agents,policy]"`. Use separate shells for long-running servers.
+
+```sh
+omniagent mcp-config codex --config connectors/host-policy.json
+python -m connectors.smoke_mcp
+python -m examples.agent_gate.langgraph_demo
+```
+
+[Install the Action in a workflow](docs/action.md) · [Try the standalone repository](https://github.com/longevitywxz/OmniAgent-Action-Example) · [Copy a final gate](docs/cookbook.md). Use `/console` in local Studio to replay a task and copy its Python reproducer.
+
 ## Use cases and features
 
 | Task | Workflow |
 |---|---|
-| Model evaluations and software latency | Match versions, datasets, environments and metrics in [six guided cases](studio/static/templates.json) |
+| Model evaluations and software latency | Match versions, datasets, environments and metrics in [six guided cases](examples/README.md) |
 | AI analysis and finance reports | Read workbook sheets and text, edit candidate claims, compare project versions and export evidence |
 | GitHub benchmarks | Check structured README tables in [CI](action.yml) with source-row suggestions |
 | Two tables | Review column mappings, filter anomalies and correct references in [batch mode](docs/workflows.md) |
 | Scientific evidence | Locate a [published example](docs/research-cli.md) and inspect the paper and supplement in the [PDF reader](docs/演示指南.md) |
 
-[![Batch verification and correction](docs/replay.gif)](docs/workflows.md)
+[![Developer playground](docs/console.png)](docs/cookbook.md)
 
 ## Integrations
 
@@ -107,7 +151,11 @@ In **48 constructed reports**, relying on the last tool decision admitted two wr
 11. **Does this prevent every hallucination?** No. Source truth, omissions outside the expected scope and arbitrary reasoning remain open.
 12. **Before deployment?** Validate the mapping and trusted sources. Review [limits and data retention](docs/studio-guide.md). Local services assume a single operator.
 
+[CPU profile, strict baseline and local model trial](docs/measurements.md) · [Real SDK examples](examples/README.md)
+
 ## Roadmap and contributing
+
+[Adoption goals](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Good first issue](https://github.com/longevitywxz/OmniAgent/issues/1)
 
 Open validation questions include onboarding time, independent user testing and real deployment error rates. Please include a minimal redistributable example, expected decision and regression test when contributing. Run `python -m unittest discover -v`.
 

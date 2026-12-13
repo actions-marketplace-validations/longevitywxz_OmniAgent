@@ -1,0 +1,1 @@
+[{"model":"Model A","version":"v1","dataset":"Test","hardware":"CPU","framework":"torch","accuracy":"91","accuracy_unit":"%","latency":"72","latency_unit":"ms","ref":"1"}]

@@ -1,9 +1,9 @@
-# OmniAgent 0.5.0 独立标准库 SDK
+# OmniAgent 独立标准库 SDK
 
 ```python
 from omniagent import Table, audit, EvidenceVerifier, __version__
 
-assert __version__ == '0.5.0'
+print('OmniAgent', __version__)
 source = Table(
     b'id,version,value,unit\nA,v1,72,ms\nA,v2,72,ms\n', 'source.csv')
 verifier = EvidenceVerifier(
@@ -19,11 +19,11 @@ assert result['code'] == 'MATCH'
 assert result['output'][1]['value'] == '+072.00'
 ```
 
-`omniagent.tables`和`omniagent.batch`包含迁入的Table与audit实现，不依赖studio，也不加载PDF、UI或第三方包。`studio.tables.Table`及`studio.batch.audit`保留兼容导出，指向同一对象。原离线检查器的其他模块仍可使用。SDK不启动服务、不读写文件、不持久化或发布结果；只使用标准库和CPU。
+`omniagent.tables`和`omniagent.batch`包含迁入的Table与audit实现，不依赖studio，也不加载PDF、UI或第三方包。`studio.tables.Table`及`studio.batch.audit`保留兼容导出，指向同一对象。原离线检查器的其他模块仍可使用。本页的 EvidenceVerifier 不启动服务、不读写文件、不持久化或发布结果；只使用标准库和CPU。
 
 ## 宿主冻结接口
 
-```python
+```text
 EvidenceVerifier(
     source: Table,
     *,
@@ -98,8 +98,12 @@ citation必须显式提供，内容严格为范围内的1基原表数据行整�
 成功时report_sha严格定义为：
 
 ```python
-sha256(json.dumps(output, ensure_ascii=False, sort_keys=True,
+import json
+from hashlib import sha256
+output = [{"id":"A","version":"v1","value":"72","unit":"ms","ref":"R1"}]
+digest = sha256(json.dumps(output, ensure_ascii=False, sort_keys=True,
                   separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()
+assert len(digest) == 64
 ```
 
 字典字段插入顺序不影响摘要；候选行序、原字符串及引用写法会影响摘要。例如72与+072.00可精确数值等值通过，但输出与摘要仍保留各自原字符串。该摘要是内容指纹，不是语义去重、发布授权或签名；发布去重由上层处理。
@@ -108,6 +112,6 @@ sha256(json.dumps(output, ensure_ascii=False, sort_keys=True,
 
 ## 验证与范围
 
-工程根目录运行 `python -B -m unittest tests.test_report -v`。原创回归覆盖公开0.5.0入口、旧路径同对象、阻断studio导入的隔离子进程、来源与任务冻结、乱序完整覆盖、重复／遗漏／范围漂移、未知／缺失字段、无效类型、显式空引用、错版本同值、冲突／部分证据、精确长小数、文本／Unicode／引号换行、超限、完整audit保留及副本隔离；另覆盖2000项预期的整份核验。
+工程根目录运行 `python -B -m unittest tests.test_report -v`。原创回归覆盖公开入口、旧路径同对象、阻断studio导入的隔离子进程、来源与任务冻结、乱序完整覆盖、重复／遗漏／范围漂移、未知／缺失字段、无效类型、显式空引用、错版本同值、冲突／部分证据、精确长小数、文本／Unicode／引号换行、超限、完整audit保留及副本隔离；另覆盖2000项预期的整份核验。
 
 该接口只核验已声明的字段和预期清单，不能证明原表真实性。旧版 studio 导入路径仍可用。需要宿主分支与本地 SQLite 去重示例时，见[接入指南](host-integration.md)。

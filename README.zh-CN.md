@@ -6,6 +6,10 @@
 
 Model A 的 v1 和 v2 准确率都是 91%。报告写 v1，却引用 v2 的 R2。核验器会指出版本条件错误，等待你确认 R1。在线演示只用固定样例，不接收文件。
 
+[30 秒实录](docs/final-check.mp4) · [独立文档站](https://longevitywxz.github.io/OmniAgent/guide.html) · [示例目录](examples/README.md) · [GitHub Action](docs/action.md) · [真实示例 PR](https://github.com/longevitywxz/OmniAgent-Action-Example/pull/1)
+
+草稿通过以后，Agent 可能在最终报告里把引用改成另一条记录。宿主控制最终输出，按策略联合多个文件核验，失败后可以重查、有限次修正或交给人工。
+
 ## 普通用户
 
 安装 Python 3.11+，在虚拟环境运行以下命令。Windows 安装依赖后也可以双击 [启动工作台.cmd](启动工作台.cmd)。
@@ -20,6 +24,17 @@ python -m studio --open
 从「核验」导入 Excel 和 Word，确认字段，检查候选和未识别片段。选择声明对照原始行，确认修正后导出。有两张表时使用[批量核验](docs/workflows.md)。科研证据可进入 [PDF 工作区](docs/演示指南.md)。
 
 ## 开发者
+
+免克隆安装与环境检查
+
+```sh
+python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.0/omniagent_evidence-0.8.0-py3-none-any.whl
+omniagent doctor
+```
+
+[多来源策略与最终交付](docs/gate.md) · [开发者指南](docs/cookbook.md) · [性能与局限](docs/measurements.md) · [贡献入口](CONTRIBUTING.md)
+
+本地工作台打开 `/console` 可按任务或错误类型查找轨迹、对比初稿和最终输出、回放、复制复现代码、导出用例及实测 MCP 等组件。桥接协议与 Dify 合同仍为 0.6.0。
 
 在源码目录执行 `python -m pip install .` 和 `python examples/report_gate.py`。宿主锁定来源、任务清单与输出通道，核验即将交付的完整结构化报告。可选运行 `python -m pip install ".[mcp]"`，然后按[接入说明](docs/connectors.md)启动。 [Python SDK](docs/report-sdk.md) · [框架复现](docs/host-integration.md) · [科研命令行](docs/research-cli.md)
 

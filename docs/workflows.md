@@ -1,4 +1,6 @@
-# OmniAgent Studio 0.5.0 使用指南
+# OmniAgent Studio 使用指南
+
+新版的报告核验、双表自动保存、项目恢复和隐私范围见[工作台说明](studio-guide.md)。普通模式使用「查找缺失证据」，手动隐藏字段和预算位于开发者模式。
 
 在仓库根目录运行 `python -m studio --open`。只用表格需要 Python 3.11 或更高版本。安装 [PDF 依赖](启动说明.md) 后也能双击 Windows 启动器。服务只监听本机，不会把导入表格或文档发送到远端。页面上的外部来源和 GitHub 链接需联网。
 

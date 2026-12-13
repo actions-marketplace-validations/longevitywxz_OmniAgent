@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniAgent · 开发者控制台</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/console.css"><script defer src="/shell.js"></script><script defer src="/console.js"></script></head>
+<body><main><header><div><h1>开发者控制台</h1><small>本机运行 · 构造案例与本地输入 · 仅模拟交付</small></div>
+<nav><a href="#play">Playground</a><a href="#runs">核验轨迹</a><a href="#connect">集成测试</a><a href="https://longevitywxz.github.io/OmniAgent/guide.html">文档 ↗</a></nav></header>
+<p id="error" role="alert" hidden></p>
+<section id="play">
+<div class="toolbar"><label>任务 ID<input id="task" value="release-91"></label><button id="sample">重置为错引示例</button><button id="start" class="go">运行最终核验</button><button id="correct" hidden>按建议修正并重查</button></div>
+<div class="grid"><article><h2>来源与规则</h2><label>原始证据 · CSV 或 JSON 对象数组<textarea id="src" rows="5" spellcheck="false"></textarea></label>
+<label>宿主条件、核验值、单位与覆盖清单<textarea id="policy" rows="12" spellcheck="false"></textarea></label></article>
+<article><h2>Agent 输出</h2><label>草稿 · null 表示跳过工具<textarea id="draft" rows="7" spellcheck="false"></textarea></label>
+<label>最终提交 · JSON 数组<textarea id="final" rows="10" spellcheck="false"></textarea></label><button id="compare">比较两版</button><pre id="diff"></pre></article>
+<article><h2>最终判定</h2><div id="result" aria-live="polite">正在读取示例…</div></article></div>
+<article id="snippets"><div class="toolbar"><h2>最小复现</h2><nav id="tabs"></nav><button id="copy">复制代码</button><button id="save">导出用例</button><button id="config">下载 policy.json</button><button id="request">下载 request.json</button></div>
+<small id="note"></small><pre id="code"></pre></article>
+</section>
+<section id="runs" hidden><div class="toolbar"><label>任务 ID<input id="search" type="search" placeholder="输入 ID 过滤"></label><label>最终结果<select id="filter"></select></label><span id="count"></span><button id="wipe">清空本页历史</button><a href="/inspector">导入自己的轨迹 ↗</a></div>
+<div class="trace"><article id="list"></article><article><div class="toolbar"><h2 id="picked"></h2><button id="replay" class="go">回放核验</button><button id="restore">加载 JSON 用例</button><input id="load" type="file" hidden accept=".json"></div><div id="summary"></div><pre id="details"></pre></article></div></section>
+<section id="connect" hidden><div class="toolbar"><h2>集成与运行环境</h2><button class="go" data-test="doctor">运行自检</button></div><pre id="probe" role="status">选择下方项目测试，所有测试只使用本机示例。</pre><div id="cards"></div></section>
+</main></body></html>

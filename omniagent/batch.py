@@ -1,5 +1,6 @@
 """Bounded cross-table evidence audit; standard library, no I/O or mutations."""
 import re
+from functools import cache
 
 from .tables import Table, _missing, _value
 
@@ -35,6 +36,8 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
     """
     if not isinstance(source, Table) or not isinstance(claims, Table):
         raise ValueError('source和claims必须是Table冻结快照。')
+    # Share exact numeric parsing only for this audit, never across tasks.
+    parse_value = cache(_value)
     src, ans = source.info(), claims.info()
     widths = (len(src['columns']), len(ans['columns']))
 
@@ -80,7 +83,7 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
         key = tuple(row[col] for col in source_keys)
         if any(_missing(cell) for cell in key):
             continue
-        parsed = _value(row[sv])
+        parsed = parse_value(row[sv])
         raw_unit = row[su] if su is not None else None
         fingerprint = (parsed, raw_unit)
         group = groups.setdefault(key, dict(first=index, count=0, fingerprint=fingerprint,
@@ -144,7 +147,7 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
         if cu is not None and row[cu] != original_row[su]:
             return ('UNIT_MISMATCH', '答案字段' + field(ans, cu) + '应为原表单位'
                     + _preview(original_row[su]) + '；不做单位换算。', (first,))
-        if _value(row[cv]) is None or _value(row[cv]) != group['fingerprint'][0]:
+        if parse_value(row[cv]) is None or parse_value(row[cv]) != group['fingerprint'][0]:
             return ('VALUE_MISMATCH', '答案字段' + field(ans, cv) + '应精确匹配原表值'
                     + _preview(original_row[sv]) + '。', (first,))
         return ('MATCH', '原表 R' + str(first+1) + '可支持现有答案字段' + field(ans, cv)
@@ -186,8 +189,8 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
             continue
         # A suggestion must support the existing claim, not merely share its key.
         if (group is not None and all(group[name] is None for name in ('partial', 'unresolved', 'conflict'))
-                and _value(row[cv]) is not None
-                and _value(row[cv]) == group['fingerprint'][0]
+                and parse_value(row[cv]) is not None
+                and parse_value(row[cv]) == group['fingerprint'][0]
                 and (cu is None or (not _missing(row[cu]) and row[cu] == group['fingerprint'][1]))):
             result['suggestion'] = auto
         if chosen is None:
@@ -237,7 +240,7 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
         elif cu is not None and row[cu] != selected_row[su]:
             finish('OUTPUT_MISMATCH', 'UNIT_MISMATCH',
                    '答案字段' + field(ans, cu) + '应为原表单位' + _preview(selected_row[su]) + '；不做单位换算。')
-        elif _value(row[cv]) is None or _value(row[cv]) != group['fingerprint'][0]:
+        elif parse_value(row[cv]) is None or parse_value(row[cv]) != group['fingerprint'][0]:
             finish('OUTPUT_MISMATCH', 'VALUE_MISMATCH',
                    '答案字段' + field(ans, cv) + '应精确匹配原表值' + _preview(selected_row[sv]) + '。')
         else:

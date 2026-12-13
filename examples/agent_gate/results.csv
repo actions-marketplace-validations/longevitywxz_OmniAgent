@@ -1,0 +1,3 @@
+run_id,accuracy,accuracy_unit,latency,latency_unit
+exp-1,91,%,72,ms
+exp-2,91,%,72,ms

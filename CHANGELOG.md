@@ -1,5 +1,14 @@
 # Release history
 
+## 0.8.0 · 2026-12-13
+
+- New public Gate, Policy, Decision, additive validators and framework nodes. Existing Table, audit and EvidenceVerifier imports remain stable.
+- Bounded correction and manual review, a resumable SQLite ledger and per-step tracing.
+- Multi-source benchmark checks with strict join keys and artifact locations.
+- Developer playground, replay and copyable reproductions, bilingual sample site and executable guides.
+- Install the new wheel in your environment and run "omniagent doctor". Studio still runs from the checkout. Recreate client configuration only if the interpreter or policy path changes.
+- The bridge and Dify protocol remain at 0.6.0. New Gate policies and the original bridge policy use different documented schemas.
+
 ## 0.6.1 · 2026-12-13
 
 - Show the original citation, human correction, active evidence and a copyable revised sentence together.

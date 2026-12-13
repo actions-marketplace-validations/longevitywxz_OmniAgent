@@ -1,4 +1,6 @@
-# OmniAgent 0.6.0 开发者接入
+# OmniAgent 开发者接入
+
+SDK 及工作台版本独立于桥接协议。桥接协议、OpenAPI 和插件合同仍为 0.6.0。
 
 本章覆盖体验评审第六、七章的21种平台路径。核心核验仍为标准库；所有适配器都调用现有Table／audit／EvidenceVerifier，不调用模型。`verify_report`只使用服务启动时宿主冻结的来源、字段及expected；候选请求不能更改它们。工具预览不能代替宿主对实际最终输出的再次核验。
 
@@ -157,7 +159,7 @@ python -B -m connectors.dify.build /ABS/NEW/EMPTY/BUILD-DIRECTORY
 | FastGPT | HTTP工作流POST /v1/verify/report，判断result.allowed | 仅配置；正文records来自既有候选节点 |
 | Open WebUI | 导入connectors/open_webui.py，服务端设置OMNIAGENT_POLICY | 可调用工具类；UI未部署 |
 | OpenClaw | 安装所附SKILL.md调用CLI，或MCP | 仅技能配置 |
-| GitHub Actions | 根action.yml及evidence.yml | 本地运行同一CLI／断言，未触发线上CI |
+| GitHub Actions | 根action.yml及evidence.yml | [线上 CI 已运行](https://github.com/longevitywxz/OmniAgent/actions/runs/49070747062)，[独立示例](https://github.com/longevitywxz/OmniAgent-Action-Example) |
 | VS Code | mcp/vscode.json | 仅客户端配置 |
 | 飞书 | bots.payload('feishu', audit)生成消息内容 | 离线生成，不发送、不配置机器人 |
 | 企业微信 | bots.payload('wecom', audit) | 离线生成，不发送 |
@@ -168,7 +170,7 @@ python -B -m connectors.dify.build /ABS/NEW/EMPTY/BUILD-DIRECTORY
 
 运行`python -B -m unittest tests.test_bridge -v`可验证标准库桥接、Markdown/CSV物理行号、全部六REST路由、宿主配置不可覆写、内存淘汰、README真实CLI诊断及离线机器人内容。可选`tests.test_bridge_sdk`只执行已安装SDK；不把未安装当通过某平台。跨平台Smoke、安装日志和依赖版本留在任务交付目录，由最终交付清单区分实际成功、仅配置与未实机。
 
-本轮没有凭据、付费模型、消息外发、线上发布或Git推送。当前API为本地开发接入，不是公网多租户生产服务。自然语言抽取／格式扩展由产品intake层负责，此桥接层仅对明确的结构化记录作确定性核验。
+当前API为本地开发接入，不是公网多租户生产服务。自然语言抽取／格式扩展由产品intake层负责，此桥接层仅对明确的结构化记录作确定性核验。
 
 ### 2026-12-13实际验证记录
 

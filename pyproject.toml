@@ -5,19 +5,22 @@ build-backend = "setuptools.build_meta"
 [project]
 readme = "README.md"
 name = "omniagent-evidence"
-version = "0.6.1"
-description = "Check a complete structured report against a host-owned source and expected records"
+version = "0.8.0"
+description = "Evidence verification and final-output guardrails for AI agents"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
 
 [project.scripts]
+omniagent = "omniagent.doctor:main"
 oa-check = "omniagent.bridge_cli:main"
 oa-rest = "omniagent.bridge_rest:main"
 oa-mcp = "omniagent.bridge_mcp:main"
 
 [project.optional-dependencies]
+policy = ["PyYAML>=6.0.2,<7"]
+openai = ["openai-agents==0.27.0"]
 mcp = ["mcp>=1.26,<2"]
 studio = ["pdfplumber==0.11.9","pypdfium2==5.13.0","Pillow==13.0.0","openpyxl==3.1.5","xlrd==2.0.2","python-docx==1.2.0"]
 ocr = ["rapidocr-onnxruntime==1.4.4"]

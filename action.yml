@@ -1,5 +1,9 @@
 name: OmniAgent Evidence Check
-description: Check structured README benchmark claims against a source table
+author: longevitywxz
+description: Check benchmark citations against original data and annotate mismatched rows in pull requests
+branding:
+  icon: check-square
+  color: blue
 inputs:
   source:
     description: Source CSV/TSV/Markdown path
@@ -22,7 +26,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: '3.11'
     - shell: bash

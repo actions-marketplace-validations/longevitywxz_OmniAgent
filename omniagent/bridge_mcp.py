@@ -41,6 +41,10 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--config')
     args=parser.parse_args(argv)
     policy=loads(Path(args.config).read_bytes()) if args.config else None
+    try:
+        import mcp
+    except ImportError:
+        parser.error('MCP is optional. From the checkout, run python -m pip install ".[mcp]" or run omniagent doctor.')
     async def run():
         from mcp.server.stdio import stdio_server
         server=create_server(Bridge(policy))

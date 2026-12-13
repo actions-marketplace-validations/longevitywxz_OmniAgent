@@ -1,0 +1,36 @@
+schema: 1
+name: multi-file-benchmark
+sources:
+  results:
+    path: results.csv
+  config:
+    path: config.yaml
+  environment:
+    path: environment.json
+  logs:
+    path: inference.log
+join:
+  base: results
+  keys: [run_id]
+identity: [model, version, dataset, hardware, framework]
+metrics:
+  - name: accuracy
+    value: accuracy
+    unit: accuracy_unit
+  - name: latency
+    value: latency
+    unit: latency_unit
+expected:
+  - model: Model A
+    version: v1
+    dataset: Test
+    hardware: CPU
+    framework: torch
+citation: ref
+claims: README.md
+rules:
+  require_citation: true
+  require_complete_coverage: true
+  reject_conflicting_evidence: true
+on_failure:
+  action: block

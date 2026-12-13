@@ -85,7 +85,7 @@ function settings(){
 }
 function integrate(){
  const root='https://github.com/longevitywxz/OmniAgent/blob/main/';
- return `<h1>集成与开发者中心</h1><p>先把任务范围固定在宿主侧。工具帮助检查草稿，宿主还需要核验即将提交的最终报告。</p>
+ return `<h1>集成与开发者中心</h1><div class="bar"><a class="btn primary" href="/console">打开 Playground</a><a class="btn" href="/console#connect">配置与实测</a></div><p>先把任务范围固定在宿主侧。工具帮助检查草稿，宿主还需要核验即将提交的最终报告。</p>
  ${panel(`<h2>本地快速接入</h2><pre>python -m pip install ".[mcp]"
 python examples/report_gate.py
 oa-mcp --config connectors/host-policy.json

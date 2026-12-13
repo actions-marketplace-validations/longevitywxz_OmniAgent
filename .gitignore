@@ -23,3 +23,5 @@ runs/
 /dist/
 /*.egg-info/
 /omniagent-evidence*.json
+
+!examples/agent_gate/inference.log

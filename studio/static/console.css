@@ -1,0 +1,19 @@
+main{width:min(1450px,94%);margin:28px auto 56px}
+h1{font-size:27px;letter-spacing:-.03em;margin:0}h2{font-size:17px;margin:0 0 12px}
+header,.toolbar,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;margin:0 0 24px}header nav{gap:20px}
+a{color:#4438ca;text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;font-size:14px;border:1px solid #cbd5e1;color:#1e293b;padding:8px 12px;border-radius:7px;background:white;min-width:0;max-width:100%}
+button{cursor:pointer;color:#4338ca;font-weight:600}button:hover{background:#f1f5ff}.go,button.current{background:#453bc5;color:white}.go:hover{background:#312e81}button:disabled{opacity:.55}
+header nav a.active{box-shadow:0 2px #4f46e5;color:#312e81;font-weight:650}
+.grid,.trace,#cards{display:grid;gap:15px;grid-template-columns:1fr 1fr 1fr}#cards{grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr))}.trace{grid-template-columns:minmax(230px,28%) minmax(0,1fr)}
+article{background:white;border-radius:12px;border:1px solid #dde3ef;padding:20px;min-width:0;overflow-wrap:anywhere}
+label,small{color:#51627b;font-size:13px}label{display:block}
+textarea,pre,code{font:13px/1.55 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+textarea,pre{display:block;padding:12px;width:100%;border-radius:6px;background:#f7f9fc;color:#142748}
+textarea{resize:vertical;margin:6px 0 12px}pre{max-height:430px;overflow:auto}pre:empty{display:none}
+.toolbar{margin:12px 0;align-items:flex-end}.toolbar label input,.toolbar select{display:block}.toolbar h2{margin:0 10px 4px 0}
+#snippets{margin-top:14px}#snippets nav{gap:4px}.badge,#error{font-weight:600;border-left:4px solid #dc2626;background:#fff1f2;color:#9f1239;padding:10px;overflow-wrap:anywhere}.ok{background:#ecfdf5;color:#047857;border-color:#059669}
+#list{max-height:75vh;overflow:auto}#list button{display:block;text-align:left;overflow-wrap:anywhere;width:100%;margin:4px 0;font-weight:500}
+#result button{margin-top:12px;display:block}#probe{background:#132042;color:#c5dfed}#cards small{display:block;margin-bottom:12px}
+@media(max-width:960px){.grid,.trace{display:block}article{margin:10px 0;padding:15px}#list{max-height:250px}.toolbar{gap:7px}header nav{gap:12px}header nav a{font-size:14px}textarea{max-height:190px}}

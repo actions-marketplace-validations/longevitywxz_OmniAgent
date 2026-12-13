@@ -11,7 +11,7 @@
 <button id="export" disabled>导出当前轨迹</button></div>
 <details class="oaImport"><summary>导入我的 Agent 轨迹</summary>
 <p>选择导出的 JSON / JSONL 或包含 steps 数组的 JSON。每一步可包含 name、input、output、evidence、decision。仅查看文件自述，不会当作已验证的判定。</p><input id="own" type="file" accept=".json,.jsonl"><button id="sampleTrace">下载格式示例</button><div id="nodes"></div><pre id="node"></pre></details>
-<div id="scope">正在加载本地回放…</div>
+<a href="/console">进入开发者控制台，按任务回放并复制复现代码</a><div id="scope">正在加载本地回放…</div>
 <nav aria-label="轨迹筛选"><select id="family" aria-label="业务场景"><option value="">全部场景</option><option value="api">API 延迟</option><option value="ml">模型评测</option></select>
 <div id="filters"></div></nav>
 <div class="layout"><aside aria-label="轨迹列表"></aside><section aria-live="polite"></section></div>

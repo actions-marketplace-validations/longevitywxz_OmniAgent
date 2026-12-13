@@ -1,0 +1,17 @@
+name: Reproducible mismatch
+description: Share a minimal public fixture or installation problem
+title: "[Repro] "
+body:
+  - type: textarea
+    id: case
+    attributes:
+      label: Steps and minimal input
+      description: Replace private data with synthetic records. Include version and platform.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected decision and observed output
+    validations:
+      required: true

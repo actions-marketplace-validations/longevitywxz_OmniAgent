@@ -1,0 +1,26 @@
+name: First run and integration feedback
+description: Tell us what happened on a real first run
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version and host
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Furthest step reached
+      options:
+        - Installation failed
+        - Installed but first check failed
+        - First verification succeeded
+        - Integrated into a separate project
+        - Upgraded and used again
+  - type: input
+    id: minutes
+    attributes:
+      label: Minutes to first success, if known
+  - type: textarea
+    id: comments
+    attributes:
+      label: What worked or blocked you
+      description: Public feedback only. A public repository link is optional.

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "multi-file-benchmark-json",
+  "sources": {
+    "results": {"path": "results.csv"},
+    "config": {"path": "experiment.json"},
+    "environment": {"path": "environment.json"},
+    "logs": {"path": "inference.log"}
+  },
+  "join": {"base": "results", "keys": ["run_id"]},
+  "identity": ["model", "version", "dataset", "hardware", "framework"],
+  "metrics": [
+    {"name": "accuracy", "value": "accuracy", "unit": "accuracy_unit"},
+    {"name": "latency", "value": "latency", "unit": "latency_unit"}
+  ],
+  "expected": [{"model": "Model A", "version": "v1", "dataset": "Test", "hardware": "CPU", "framework": "torch"}],
+  "citation": "ref",
+  "claims": "README.md"
+}
