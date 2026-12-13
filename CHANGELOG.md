@@ -1,5 +1,11 @@
 # Release history
 
+## 0.8.1 · 2026-12-13
+
+- Switch the developer console between English and Chinese without losing the current draft. Distinguish Bridge exports from multi-source Gate policies.
+- Run the optional OpenAI Agents example in Studio using a controlled offline model.
+- Make Codex MCP discovery work from a source checkout. Accept both LF and CRLF in release checksum manifests.
+
 ## 0.8.0 · 2026-12-13
 
 - New public Gate, Policy, Decision, additive validators and framework nodes. Existing Table, audit and EvidenceVerifier imports remain stable.

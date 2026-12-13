@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Released version tag, e.g. v0.8.0
+        description: Released version tag, e.g. v0.8.1
         required: true
         type: string
 permissions:
@@ -28,7 +28,7 @@ jobs:
           mkdir dist
           gh release download "$TAG" --pattern '*.whl' --pattern SHA256SUMS.txt --dir dist
           cd dist
-          grep -E '  omniagent_evidence-[0-9.]+-py3-none-any.whl$' SHA256SUMS.txt | sha256sum -c -
+          python ../scripts/verify_wheel.py "$TAG"
           mv SHA256SUMS.txt ../
           python -m pip install "omniagent_evidence-${TAG#v}-py3-none-any.whl" twine
           python -m twine check --strict *.whl

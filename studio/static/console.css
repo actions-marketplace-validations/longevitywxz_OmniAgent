@@ -17,3 +17,27 @@ textarea{resize:vertical;margin:6px 0 12px}pre{max-height:430px;overflow:auto}pr
 #list{max-height:75vh;overflow:auto}#list button{display:block;text-align:left;overflow-wrap:anywhere;width:100%;margin:4px 0;font-weight:500}
 #result button{margin-top:12px;display:block}#probe{background:#132042;color:#c5dfed}#cards small{display:block;margin-bottom:12px}
 @media(max-width:960px){.grid,.trace{display:block}article{margin:10px 0;padding:15px}#list{max-height:250px}.toolbar{gap:7px}header nav{gap:12px}header nav a{font-size:14px}textarea{max-height:190px}}
+main,section,header nav,.toolbar>*{min-width:0;max-width:100%}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+header nav{overflow-wrap:anywhere}
+button{white-space:normal;overflow-wrap:anywhere}
+pre,textarea{max-width:100%;word-break:break-word}
+#language{border-color:#a5b4fc;min-width:72px;align-self:center}
+.policy-kind{padding:12px 14px;margin:10px 0 14px;border:1px solid #c7d2fe;border-radius:8px;background:#eef2ff;color:#312e81;font-size:13px}
+.policy-kind p{margin:0 0 8px}.policy-kind nav{gap:8px 20px}
+.raw-note{font-size:12px;color:#51627b;margin:10px 0;overflow-wrap:anywhere}
+#error details{font-weight:400;margin-top:8px}#error pre{max-height:200px;white-space:pre-wrap}
+#probe button{margin:4px 4px 4px 0;max-width:100%}
+@media(max-width:1100px){
+ .oaNav{gap:12px}.oaNav nav{display:none}.oaMenu{display:block}
+ .oaNav.show nav{display:flex;position:absolute;top:100%;left:0;right:0;background:white;padding:15px;flex-wrap:wrap;gap:18px;box-shadow:0 8px 20px #17255415}
+}
+@media(max-width:480px){
+ main{width:94%;margin-top:18px}h1{font-size:24px}
+ header{align-items:flex-start;gap:10px}header>div{width:100%}header nav{gap:8px 12px}
+ .toolbar{align-items:stretch}.toolbar label{max-width:100%}.toolbar label input,.toolbar select{width:100%}
+ #snippets .toolbar h2{flex-basis:100%}#tabs{width:100%;flex-wrap:wrap}
+ .oaNav{flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px}
+ .oaNav .oaBrand{font-size:16px;gap:6px}.oaMenu{font-size:12px;padding:5px 8px}
+ .oaNav .oaSettings{font-size:11px;white-space:normal;max-width:45%;text-align:right}
+}

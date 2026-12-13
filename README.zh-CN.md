@@ -28,13 +28,15 @@ python -m studio --open
 免克隆安装与环境检查
 
 ```sh
-python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.0/omniagent_evidence-0.8.0-py3-none-any.whl
+python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.1/omniagent_evidence-0.8.1-py3-none-any.whl
 omniagent doctor
 ```
 
 [多来源策略与最终交付](docs/gate.md) · [开发者指南](docs/cookbook.md) · [性能与局限](docs/measurements.md) · [贡献入口](CONTRIBUTING.md)
 
-本地工作台打开 `/console` 可按任务或错误类型查找轨迹、对比初稿和最终输出、回放、复制复现代码、导出用例及实测 MCP 等组件。桥接协议与 Dify 合同仍为 0.6.0。
+单表核验可直接用 [EvidenceVerifier](docs/report-sdk.md)。控制台导出文件中的 `policy` 供 [Bridge](docs/connectors.md) 回放。多来源 Gate 需要[独立策略和示例](examples/agent_gate/)，两种配置不能混用。工作台环境安装 `python -m pip install ".[openai]"` 后，可在接入页运行使用受控离线模型的 OpenAI Agents 示例。
+
+本地工作台打开中英双语 `/console` 可按任务或错误类型查找轨迹、对比初稿和最终输出、回放、复制复现代码、导出用例及实测 MCP 等组件。桥接协议与 Dify 合同仍为 0.6.0。
 
 在源码目录执行 `python -m pip install .` 和 `python examples/report_gate.py`。宿主锁定来源、任务清单与输出通道，核验即将交付的完整结构化报告。可选运行 `python -m pip install ".[mcp]"`，然后按[接入说明](docs/connectors.md)启动。 [Python SDK](docs/report-sdk.md) · [框架复现](docs/host-integration.md) · [科研命令行](docs/research-cli.md)
 

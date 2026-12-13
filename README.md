@@ -55,7 +55,7 @@ LangGraph handles orchestration. MCP exposes tools. RAG can supply a reference. 
 ### Install the SDK without cloning
 
 ```sh
-python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.0/omniagent_evidence-0.8.0-py3-none-any.whl
+python -m pip install https://github.com/longevitywxz/OmniAgent/releases/download/v0.8.1/omniagent_evidence-0.8.1-py3-none-any.whl
 omniagent doctor
 ```
 
@@ -63,7 +63,7 @@ The core has no third-party dependencies. [Upgrade notes](CHANGELOG.md) · [Runn
 
 ### For users
 
-Use Python 3.11+ in a virtual environment. Studio currently has a Chinese interface.
+Use Python 3.11+ in a virtual environment. The developer console at `/console` supports English and Chinese. The file workspace uses Chinese.
 
 ```sh
 git clone https://github.com/longevitywxz/OmniAgent.git
@@ -75,6 +75,14 @@ python -m studio --open
 Choose **导入文件**, select a source and paste a report. Review the proposed fields, then select **提取声明并核验**. Click any claim to inspect the evidence. Save the HTML report or export JSON. [Windows launcher](docs/启动说明.md) · [Local data and limits](docs/studio-guide.md).
 
 ### For developers
+
+| Task | Start here | Input |
+|---|---|---|
+| Verify one table in Python | [EvidenceVerifier](docs/report-sdk.md) | Table and expected keys |
+| Replay a Studio export | [Bridge](docs/connectors.md) | Single-source Bridge configuration from the exported `policy` field |
+| Check a multi-source report before delivery | [Gate and Policy](docs/gate.md) | [Dedicated policy and runnable examples](examples/agent_gate/) |
+
+The two policy formats are distinct. To try the OpenAI Agents example in the console, install `python -m pip install ".[openai]"` in the Studio environment. The example uses a controlled offline model.
 
 From the checkout, run `python -m pip install .` and `python examples/report_gate.py`. The core wheel works without Studio or API keys.
 

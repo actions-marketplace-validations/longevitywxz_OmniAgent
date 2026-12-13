@@ -91,6 +91,9 @@ def demo(kind):
         return asyncio.run(check())
     if kind=='config':
         return {c:mcp_config(c,POLICY) for c in ('codex','claude','cursor','vscode')}
+    if kind=='openai':
+        from examples.agent_gate.openai_demo import smoke
+        return asyncio.run(smoke())
     if kind=='langgraph':
         v=Bridge(loads(POLICY.read_bytes())).verifier
         with tempfile.TemporaryDirectory() as d:

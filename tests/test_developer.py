@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import subprocess
 import sys
@@ -14,10 +15,21 @@ from studio.developer import replay
 ROOT=Path(__file__).resolve().parents[1]
 
 class DeveloperChecks(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('agents'),'Optional OpenAI Agents SDK')
+    def test_developer_console_runs_native_offline_example(self):
+        from studio.developer import demo
+        actual=demo('openai')
+        self.assertTrue(actual['changed_final_blocked'])
+        self.assertEqual(actual['draft_tool_allowed'],[True])
+
+
     def test_doctor(self):
         self.assertEqual(diagnose()['Sample verification'],'Passed')
         config=ROOT/'connectors/host-policy.json'
-        self.assertIn('mcp_servers',tomllib.loads(mcp_config('codex',config)))
+        codex=tomllib.loads(mcp_config('codex',config))['mcp_servers']['omniagent']
+        self.assertEqual(Path(codex['cwd']),ROOT.resolve())
+        self.assertEqual(Path(codex['args'][-1]),config.resolve())
+
         for name in ('claude','cursor','vscode'):
             self.assertIn('omniagent.bridge_mcp',json.dumps(json.loads(mcp_config(name,config))))
 

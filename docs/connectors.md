@@ -145,7 +145,7 @@ python -B -m connectors.dify.build /ABS/NEW/EMPTY/BUILD-DIRECTORY
 | 平台 | 至少一条可用路径 | 本轮验证边界 |
 | --- | --- | --- |
 | Claude Code | MCP stdio六工具／CLI | 客户端仅配置；协议独立烟测 |
-| OpenAI Codex | MCP TOML／CLI | 客户端仅配置 |
+| OpenAI Codex | MCP TOML／CLI | codex-cli 0.177.1 的 app-server 已实测发现六项工具，未测桌面交互 |
 | Cursor | mcpServers JSON | 客户端仅配置 |
 | Claude Desktop | mcpServers JSON | 客户端仅配置 |
 | Dify | 自定义工具插件／OpenAPI／工作流DSL | 实际SDK Tool.invoke；平台未部署 |

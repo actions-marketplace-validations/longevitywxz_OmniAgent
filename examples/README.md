@@ -12,6 +12,7 @@ Commands below run from the repository root. [Try the demo](https://longevitywxz
 | Repair and persist | [Agent callbacks](agent_gate/flow_demo.py) | `python -m examples.agent_gate.flow_demo --store trial.sqlite` | MATCH, then ALREADY_DELIVERED on repeat |
 | Route by decision | [LangGraph](agent_gate/langgraph_demo.py) | `python -m examples.agent_gate.langgraph_demo` | Two checks before delivery |
 | Stop post-tool changes | [OpenAI Agents SDK](agent_gate/openai_demo.py) | `python -m examples.agent_gate.openai_demo` | Real Runner, controlled model, changed final blocked |
+| Observe repair in memory | [OpenTelemetry](agent_gate/local_trace.py) | `python -m examples.agent_gate.local_trace` with `opentelemetry-sdk==1.46.1` | Inspect spans through final verification and local delivery without a hosted collector |
 | Discover tools | [MCP client](../connectors/smoke_mcp.py) | `python -m connectors.smoke_mcp` | Six tools, wrong version rejected |
 | Annotate a PR | [Original CSV](https://github.com/longevitywxz/OmniAgent-Action-Example/blob/main/results.csv) | [Open the PR](https://github.com/longevitywxz/OmniAgent-Action-Example/pull/1) | Line 7 points to R2 instead of R1 |
 | Check report inputs | [Six cases](../studio/static/templates.json) | `python -m studio --open` | Find the mismatched build, metric or condition and export evidence |

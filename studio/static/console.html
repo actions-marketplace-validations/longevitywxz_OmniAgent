@@ -1,20 +1,21 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OmniAgent · 开发者控制台</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/console.css"><script defer src="/shell.js"></script><script defer src="/console.js"></script></head>
-<body><main><header><div><h1>开发者控制台</h1><small>本机运行 · 构造案例与本地输入 · 仅模拟交付</small></div>
-<nav><a href="#play">Playground</a><a href="#runs">核验轨迹</a><a href="#connect">集成测试</a><a href="https://longevitywxz.github.io/OmniAgent/guide.html">文档 ↗</a></nav></header>
+<title data-i18n="documentTitle">OmniAgent · 开发者控制台</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/console.css"><script defer src="/shell.js"></script><script defer src="/console.js"></script></head>
+<body><main><header><div><h1 data-i18n="title">开发者控制台</h1><small data-i18n="subtitle">本机运行 · 构造案例与本地输入 · 仅模拟交付</small></div>
+<nav aria-label="控制台导航" id="console-nav"><a href="#play" data-i18n="playground">Playground</a><a href="#runs" data-i18n="traces">核验轨迹</a><a href="#connect" data-i18n="integrations">集成测试</a><a href="https://longevitywxz.github.io/OmniAgent/guide.html" data-i18n="docs">文档 ↗</a><button id="language" type="button" aria-label="切换语言">English</button></nav></header>
 <p id="error" role="alert" hidden></p>
 <section id="play">
-<div class="toolbar"><label>任务 ID<input id="task" value="release-91"></label><button id="sample">重置为错引示例</button><button id="start" class="go">运行最终核验</button><button id="correct" hidden>按建议修正并重查</button></div>
-<div class="grid"><article><h2>来源与规则</h2><label>原始证据 · CSV 或 JSON 对象数组<textarea id="src" rows="5" spellcheck="false"></textarea></label>
-<label>宿主条件、核验值、单位与覆盖清单<textarea id="policy" rows="12" spellcheck="false"></textarea></label></article>
-<article><h2>Agent 输出</h2><label>草稿 · null 表示跳过工具<textarea id="draft" rows="7" spellcheck="false"></textarea></label>
-<label>最终提交 · JSON 数组<textarea id="final" rows="10" spellcheck="false"></textarea></label><button id="compare">比较两版</button><pre id="diff"></pre></article>
-<article><h2>最终判定</h2><div id="result" aria-live="polite">正在读取示例…</div></article></div>
-<article id="snippets"><div class="toolbar"><h2>最小复现</h2><nav id="tabs"></nav><button id="copy">复制代码</button><button id="save">导出用例</button><button id="config">下载 policy.json</button><button id="request">下载 request.json</button></div>
+<div class="toolbar"><label><span data-i18n="taskId">任务 ID</span><input id="task" value="release-91"></label><button id="sample" data-i18n="reset">重置为错引示例</button><button id="start" class="go" data-i18n="run">运行最终核验</button><button id="correct" data-i18n="correct" hidden>按建议修正并重查</button></div>
+<div class="grid"><article><h2 data-i18n="sourceRules">来源与规则</h2><label><span data-i18n="sourceLabel">原始证据 · CSV 或 JSON 对象数组</span><textarea id="src" rows="5" spellcheck="false"></textarea></label>
+<label><span data-i18n="policyLabel">宿主条件、核验值、单位与覆盖清单</span><textarea id="policy" rows="12" spellcheck="false"></textarea></label></article>
+<article><h2 data-i18n="agentOutput">Agent 输出</h2><label><span data-i18n="draftLabel">草稿 · null 表示跳过工具</span><textarea id="draft" rows="7" spellcheck="false"></textarea></label>
+<label><span data-i18n="finalLabel">最终提交 · JSON 数组</span><textarea id="final" rows="10" spellcheck="false"></textarea></label><button id="compare" data-i18n="compare">比较两版</button><pre id="diff"></pre></article>
+<article><h2 data-i18n="decision">最终判定</h2><div id="result" aria-live="polite">正在读取示例…</div></article></div>
+<article id="snippets"><div class="toolbar"><h2 data-i18n="repro">最小复现</h2><nav id="tabs"></nav><button id="copy" data-i18n="copy">复制代码</button><button id="save" data-i18n="save">导出用例</button><button id="config" data-i18n="downloadPolicy">下载 Bridge policy.json</button><button id="request" data-i18n="downloadRequest">下载 request.json</button></div>
+<aside class="policy-kind" aria-label="策略格式说明"><p data-i18n="bridgePolicyNotice">此处下载的是 Bridge 策略，供本页 Bridge/MCP/REST 复现使用，不是 Gate Policy，不能直接交给 Policy.from_file。</p><nav><a href="https://github.com/longevitywxz/OmniAgent/blob/main/docs/gate.md" data-i18n="gateDocs">Gate 独立说明 ↗</a><a href="https://github.com/longevitywxz/OmniAgent/tree/main/examples/agent_gate" data-i18n="gateExamples">Gate 独立示例 ↗</a></nav></aside>
 <small id="note"></small><pre id="code"></pre></article>
 </section>
-<section id="runs" hidden><div class="toolbar"><label>任务 ID<input id="search" type="search" placeholder="输入 ID 过滤"></label><label>最终结果<select id="filter"></select></label><span id="count"></span><button id="wipe">清空本页历史</button><a href="/inspector">导入自己的轨迹 ↗</a></div>
-<div class="trace"><article id="list"></article><article><div class="toolbar"><h2 id="picked"></h2><button id="replay" class="go">回放核验</button><button id="restore">加载 JSON 用例</button><input id="load" type="file" hidden accept=".json"></div><div id="summary"></div><pre id="details"></pre></article></div></section>
-<section id="connect" hidden><div class="toolbar"><h2>集成与运行环境</h2><button class="go" data-test="doctor">运行自检</button></div><pre id="probe" role="status">选择下方项目测试，所有测试只使用本机示例。</pre><div id="cards"></div></section>
+<section id="runs" hidden><div class="toolbar"><label><span data-i18n="taskId">任务 ID</span><input id="search" type="search" placeholder="输入 ID 过滤" data-i18n-placeholder="searchPlaceholder"></label><label><span data-i18n="finalResult">最终结果</span><select id="filter"></select></label><span id="count"></span><button id="wipe" data-i18n="wipe">清空本页历史</button><a href="/inspector" data-i18n="importTraces">导入自己的轨迹 ↗</a></div>
+<div class="trace"><article id="list"></article><article><div class="toolbar"><h2 id="picked"></h2><button id="replay" class="go" data-i18n="replay">回放核验</button><button id="restore" data-i18n="restore">加载 JSON 用例</button><input id="load" type="file" hidden accept=".json"></div><div id="summary"></div><p class="raw-note" data-i18n="rawTrace">下方为原始轨迹 JSON；证据、错误原文及字段名不随语言切换改写。</p><pre id="details"></pre></article></div></section>
+<section id="connect" hidden><div class="toolbar"><h2 data-i18n="environment">集成与运行环境</h2><button class="go" data-test="doctor" data-i18n="doctor">运行自检</button></div><p id="probe-explanation" class="raw-note"></p><pre id="probe" role="status">选择下方项目测试，所有测试只使用本机示例。</pre><div id="cards"></div></section>
 </main></body></html>

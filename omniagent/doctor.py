@@ -36,6 +36,12 @@ def mcp_config(client, config, python=None):
     Bridge(loads(path.read_bytes()))
     item={'command':python or sys.executable,'args':['-m','omniagent.bridge_mcp','--config',str(path)]}
     if client=='codex':
+        # A source checkout may have no installed wheel. Codex starts stdio
+        # outside the project, so explicitly use the package's source root.
+        checkout=Path(__file__).resolve().parents[1]
+        if (checkout/'pyproject.toml').is_file() and (checkout/'studio/static/home.html').is_file():
+            item['cwd']=str(checkout)
+
         return '[mcp_servers.omniagent]\n'+''.join(k+' = '+json.dumps(v,ensure_ascii=False)+'\n' for k,v in item.items())
     if client=='vscode':
         return json.dumps({'servers':{'omniagent':dict(item,type='stdio')}},indent=2,ensure_ascii=False)
