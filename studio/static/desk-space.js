@@ -39,6 +39,7 @@ function dashboard(){
  const results=all.filter(x=>x.r);
  return `<div class="spread"><div><h1>${T('欢迎回来','Welcome back')}</h1><p>${T('继续上次工作，或开始新的核验。','Continue your review or start a new check.')}</p></div>${B('tour',T('重看引导','Replay tour'))}</div>
  <div class="three actions">${[['check','new',T('核验一份报告','Check a report'),'Excel + Word'],['batch','batch',T('对照两份数据','Compare tables'),'CSV · Excel'],['tools','go:tools',T('复核计算结果','Verify calculations'),T('增长率、总和、比例','Growth, totals, ratios')]].map(([k,c,n,d])=>`<button data-act="${c}">${icon(k)}<span>${n}<small>${d}</small></span>→</button>`).join('')}</div>
+ ${seriesLinks(results[0])}
  <section class="grid"><article><div class="spread"><h2>${T('继续上次工作','Recent projects')}</h2>${B('go:history',T('全部项目','All projects'),'quiet')}</div>${projects(all.slice(0,6))}</article>
  <article><h2>${T('待处理','Open items')} · ${all.reduce((n,x)=>n+pending(x),0)}</h2>${projects(results.filter(pending).slice(0,5))}${B('go:issues',T('查看问题中心','Review all issues'))}</article></section>`
 }
@@ -53,8 +54,8 @@ function hub(){
  const group=all.filter(x=>x.r),items=group.flatMap(x=>x.r.entries.filter(bad));
  const names={value:T('数值或单位','Value or unit'),cite:T('引用','References'),conflict:T('来源冲突','Conflicts'),review:T('需人工复核','Review')};
  if(page==='issues')return `<h1>${T('问题中心','Issue center')}</h1><p>${group.filter(pending).length} ${T('份报告待处理，未覆盖片段单独列出。','reports need attention. Uncovered text is listed separately.')}</p>
- <div class="row">${Object.entries(names).map(([k,v])=>tag(v+' · '+items.filter(x=>categories(x)===k).length,k==='value'?'bad':'warn')).join('')}${tag(T('计算与一致性','Derived & internal')+' · '+group.reduce((n,x)=>n+rowProblems(x.r),0))}</div>
- ${group.filter(pending).map(x=>`<article class="space"><div class="spread"><h2>${H(x.name)}</h2>${B('open:'+x.id,T('继续核验','Resume'))}</div>${x.r.entries.map((e,i)=>bad(e)?`<button class="choice" data-act="jump:${x.id}:${i}">${state(e.status)} ${H(e.revised)}</button>`:'').join('')}${x.r.unparsed.map(z=>`<p>${state('NONE')} ${H(z.text)}</p>`).join('')}${insightsView(x.r.insights)}</article>`).join('')||info(T('暂无待处理项目。','No pending projects.'))}`;
+ <div class="row">${Object.entries(names).map(([k,v])=>tag(v+' · '+items.filter(x=>categories(x)===k).length,k==='value'?'bad':'warn')).join('')}${tag(T('计算与一致性','Derived & internal')+' · '+group.reduce((n,x)=>n+rowProblems(x.r),0))}${tag(T('范围变化','Scope changes')+' · '+group.filter(x=>x.r.scopeGap).length,'warn')}</div>
+ ${group.filter(pending).map(x=>`<article class="space"><div class="spread"><h2>${H(x.name)}</h2>${B('open:'+x.id,T('继续核验','Resume'))}</div>${scopeLink(x)}${x.r.entries.map((e,i)=>bad(e)?`<button class="choice" data-act="jump:${x.id}:${i}">${state(e.status)} ${H(e.revised)}</button>`:'').join('')}${x.r.unparsed.map(z=>`<p>${state('NONE')} ${H(z.text)}</p>`).join('')}${insightsView(x.r.insights)}</article>`).join('')||info(T('暂无待处理项目。','No pending projects.'))}`;
  if(page==='reports')return `<h1>${T('报告中心','Reports')}</h1><p>${T('下载记录保存在当前浏览器。可重新生成当前版本的报告。','Local export history. Reopen to export the current version.')}</p>${group.map(x=>`<article class="space"><h2>${H(x.name)}</h2><p>${H(summaryText(x.r))}</p>${(x.exports||[]).map(v=>`<p>${stamp(v.time)} · ${H(v.format)} · ${H(v.digest.slice(0,8))}</p>`).join('')}${B('deliveryPreview:'+x.id,T('交付预览','Delivery preview'),'primary')} ${B('open:'+x.id,T('查看与导出','Open & export'))} ${B('compare:'+x.id,T('比较版本','Compare'))}</article>`).join('')||projects([])}`;
  if(page==='evidence'||page==='updates')return `<h1>${navs()[page]}</h1><p>${T('浏览器不在后台读取文件。选择新版本后会对上次修订稿重新核验，保留旧版本及变化。','No background file access. Choose an updated source to recheck the last revision.')}</p>
  ${page==='updates'?link('https://github.com/longevitywxz/OmniAgent/blob/main/docs/schedule.md',T('日、周、月批量命令与设置','Daily, weekly and monthly CLI')):''}
@@ -67,7 +68,7 @@ function hub(){
 let inside='',replaceId='',importInside=false;
 
 function claimSnapshot(e,r){
- return {metric:e.metric,value:e.actual,ref:e.ref,expect:e.expected,row:e.row,status:e.status,text:e.revised,links:dependencyKey(e,r)}
+ return {identity:statementIdentity(e,r),metric:e.metric,value:e.actual,ref:e.ref,expect:e.expected,row:e.row,status:e.status,text:e.revised,links:dependencyKey(e,r)}
 }
 function versionRecord(r){
  return {time:now(),text:r.revised,summary:counts(r),codes:r.entries.map(e=>e.status),digest:r.digest,source:src().sha,fields:r.entries.map(e=>claimSnapshot(e,r))}
@@ -92,25 +93,29 @@ function changeRows(x,y){
   return {i,old,v,changes}
  })
 }
-function versionTable(rows){
+function versionTable(rows,paired=false){
  const show=x=>x?H(x.text)+'<br><small>'+H(x.metric)+' · '+H(x.ref||'—')+' · '+H(x.expect??'—')+'</small>':'—';
- return `<small>${T('按声明顺序对照。若有增删或换序，请核对原文。','Compared in statement order. Check insertions and reordered text.')}</small><div class="scroll"><table><tr><th>${T('变化','Change')}</th><th>${T('原版本','Before')}</th><th>${T('新版本','After')}</th><th>${T('当前判定','After check')}</th></tr>${rows.map(x=>`<tr><td>${H(x.changes.join(' / ')||T('未变','Unchanged'))}</td><td>${show(x.old)}</td><td>${show(x.v)}</td><td>${x.v?state(x.v.status):'—'}</td></tr>`).join('')}</table></div>`
+ return `<small>${paired?T('本期为新稿，按唯一条件、指标和计算类型对照。旧稿缺项及歧义不自动配对。','New draft. Only unique keys and metrics are paired. Review omissions and ambiguities.'):T('按声明顺序对照。若有增删或换序，请核对原文。','Compared in statement order. Check insertions and reordered text.')}</small><div class="scroll"><table><tr><th>${T('变化','Change')}</th><th>${T('原版本','Before')}</th><th>${T('新版本','After')}</th><th>${T('当前判定','After check')}</th></tr>${rows.map(x=>`<tr><td>${H(x.changes.join(' / ')||T('未变','Unchanged'))}</td><td>${show(x.old)}</td><td>${show(x.v)}</td><td>${x.v?state(x.v.status):'—'}</td></tr>`).join('')}</table></div>`
 }
 function impactView(){
  const x=p.impact;
- return `<details class="notice warn"><summary>${T('本期变化 · 原表已更新，受影响的声明','Changes · affected statements')} · ${x.rows.length}</summary>${changeDetails(p)}</details>`
+ return `<details class="notice warn"><summary>${x.paired?T('本期变化 · 新稿对照','Changes · new report'):T('本期变化 · 原表已更新，受影响的声明','Changes · affected statements')} · ${x.rows.length}</summary>${changeDetails(p)}</details>`
 }
 async function replaceSource(file){
  const x=all.find(v=>v.id===replaceId);
  if(!x?.r)throw Error('Select a project / 请选择项目');
+ const f=await readReplacement(x,file),old=x.files[x.primary];
+ if(f.sha===old.sha)return toast(T('文件内容没有变化。','File unchanged.'));
+ if(x.r.engine!==deskBuild||!x.r.inventory){await resumeProject(x);return toast(T('已先复核旧版项目，请重新选择更新文件。','Project rechecked. Choose the new source again.'))}
+ const base=await wordForNext(x,f);
+ if(base)return applySource(x,f,base)
+}
+async function readReplacement(x,file){
  const old=x.files[x.primary];
  const sources=(await api('source',file)).filter(f=>f.rows.length&&raw(f.columns)===raw(old.columns));
  const f=sources.find(y=>y.sheet===old.sheet)||(!old.sheet&&sources.length===1?sources[0]:null);
  if(!f)throw Error(T('工作表名称或字段已变，请新建项目确认列。','Sheet or columns changed. Start a new project and review columns.'));
- if(f.sha===old.sha)return toast(T('文件内容没有变化。','File unchanged.'));
- if(x.r.engine!==deskBuild){await resumeProject(x);return toast(T('已先复核旧版项目，请重新选择更新文件。','Project rechecked. Choose the new source again.'))}
- const base=await wordForNext(x,f);
- if(base)return applySource(x,f,base)
+ return f
 }
 async function applySource(x,f,base){
  const prev=p,old=x.files[x.primary];
@@ -118,14 +123,18 @@ async function applySource(x,f,base){
   reset();p=copy(x);const before=versionRecord(p.r);
   f.rule=copy(old.rule);p.files[p.primary]=f;
   // Keep the original project, its evidence and notes available for audit.
-  p.id=crypto.randomUUID();p.exports=[];p.name=x.name+' · '+f.sha.slice(0,6);
-  p.firstWord=x.firstWord||x.docx||null;
+  p.id=crypto.randomUUID();p.exports=[];p.name=base.name||x.name.replace(/ · [a-f0-9]{6}$/, '')+' · '+f.sha.slice(0,6);
+  p.firstWord=base.paired?null:x.firstWord||x.docx||null;
   p.docx=base.file;
-  if(!p.docx)p.report='';
+  p.report=p.docx?.name||'';
   p.parentProject=x.id;
-  p.text=x.r.revised;p.comments=[];p.proofs=[];p.mode='suggest';invalidate();
+  p.priorInventory=base.paired?x.r.inventory:x.priorInventory;
+  if(base.paired)p.inventoryText={claims:x.r.entries.map(e=>e.revised),uncovered:x.r.unparsed.map(u=>u.text)};
+  p.text=base.text??x.r.revised;p.comments=[];p.proofs=[];p.mode='suggest';invalidate();
   const result=await api(payload());
-  p.impact={before:old.sha,after:f.sha,notes:previousNotes(x),word:base.mode,rows:changeRows(before,versionRecord(result)).filter(z=>z.changes.length)};
+  const after=versionRecord(result);
+  const rows=base.paired?alignDrafts(before,after):changeRows(before,after).filter(z=>z.changes.length);
+  p.impact={before:old.sha,after:f.sha,priorDigest:before.digest,paired:!!base.paired,notes:previousNotes(x),word:base.mode,rows};
   p.r=result;focus=firstOpen(result);p.versions.unshift(versionRecord(result));p.versions=p.versions.slice(0,30);
   await persist();go('check')
  }catch(err){p=prev;render();throw err}

@@ -80,8 +80,10 @@ def direction(data,raw):
 def evaluate(data,c):
     raw,a,b=sentence(data['text'],c['_start'])
     from .semantic import annual,interpret,change_hint
-    yearly=annual(c['text'])
-    info=interpret(data,c,raw) if yearly else direction(data,raw) if re.search(r'超过|高于|低于|少于|多于',c['text']) else insights._discover(data,raw,c['line'])
+    from . import periods
+    periodic=periods.applicable(data,c)
+    yearly=annual(c['text']) or periodic
+    info=periods.interpret(data,c,raw) if periodic else interpret(data,c,raw) if yearly else direction(data,raw) if re.search(r'超过|高于|低于|少于|多于',c['text']) else insights._discover(data,raw,c['line'])
     if info is None:info=dict(status='REVIEW',reason='关系无法唯一解析。',op='relation',refs=[],evidence=[],result='',unit='')
     info=dict(info)
     from .contextual import SCOPE
@@ -89,9 +91,12 @@ def evaluate(data,c):
     if info['op']=='direction':scope=re.sub(r'超过|高于|低于|少于|多于','',scope)
     if not yearly and SCOPE.search(scope):
         info.update(status='REVIEW',reason='原文上下文或标题含假设、否定或限定，关系待人工确认。')
-    if info['op'] in ('yoy','mom') or info['op']=='points' and re.search(r'同比|环比',raw):
+    if info['op'] in ('yoy','mom','multiple') or info['op']=='points' and re.search(r'同比|环比',raw):
         for i,evidence in enumerate(info.get('evidence',[])):
             evidence['role']='base_value' if i==0 else 'current_value'
+            period=info.get('semantic',{}).get('base_period' if i==0 else 'current_period')
+            if period is not None:
+                evidence.setdefault('period',period if isinstance(period,dict) else dict(year=period,quarter=None,month=None))
     role={'yoy':'growth_rate','mom':'growth_rate','relative':'growth_rate','diff':'difference','percent':'ratio','points':'percentage_points','direction':'direction'}.get(info['op'],'calculation')
     for citation in claims.CITE.finditer(c['text']):
         token=next(x.strip() for x in citation.groups() if x is not None)

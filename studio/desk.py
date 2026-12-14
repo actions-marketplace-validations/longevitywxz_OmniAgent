@@ -1,6 +1,6 @@
 """Text-preserving report review. Never promote a reference edit to a semantic decision."""
 import base64
-from collections import defaultdict
+from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 import re
@@ -337,6 +337,39 @@ def check(data):
     return result
 
 
+def compare_inventory(data,report):
+    """Count missing identities, not positional differences or changed amounts.
+
+    Prior scope is supplied by the local project. It can only add a review.
+    """
+    def digest(value):
+        return sha256(json.dumps(value,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+    def identity(e):
+        if e.get('relation'):
+            rel=e['relation']
+            dimensions=[row.get('conditions') for row in rel.get('evidence',[])]
+            return digest(['relation',e.get('metric'),rel.get('op'),dimensions or e['revised']])
+        fields={f['index']:f['claim'] for f in e.get('fields',[])}
+        keys=report['rule']['keys']
+        return digest(['point',e.get('metric'),[(data['source']['columns'][i],fields.get(i)) for i in keys]])
+    inventory=dict(claims=[identity(e) for e in report['entries']],
+                   uncovered=[digest(g['text']) for g in report['unparsed']])
+    report['inventory']=inventory
+    prior=data.get('priorInventory')
+    if prior is None:
+        return
+    if (not isinstance(prior,dict) or prior.keys()!=inventory.keys() or
+        any(not isinstance(v,list) or any(not isinstance(s,str) or not re.fullmatch('[0-9a-f]{64}',s)
+                                          for s in v) for v in prior.values())):
+        raise ValueError('上期核验范围无效，请重新打开上期项目。')
+    gap={key:sum((Counter(prior[key])-Counter(items)).values()) for key,items in inventory.items()}
+    if any(gap.values()):
+        report['scopeGap']=gap
+        report['complete']=False
+        report['problems'].append(dict(id='period-scope',role='scope',status='REVIEW',
+            reason='上期内容未在本期找到，请确认报告范围变化。'))
+
+
 def process(data):
     if data.get('action')=='calculate':
         from omniagent.calculations import calculate
@@ -350,6 +383,7 @@ def process(data):
         problem_id='document-conflict-'+str(i)
         conflict['problem_id']=problem_id
         report['problems'].append(dict(id=problem_id,role='document_consistency',status='REVIEW',reason=conflict.get('reason','文档存在内部冲突，请复核。')))
+    compare_inventory(data,report)
     report['problem_count']=report['unresolved_count']=len(report['problems'])
     if report['insights'].get('conflicts') or any(x.get('status')!='MATCH' for x in report['insights'].get('calculations',[])):
         report['complete']=False

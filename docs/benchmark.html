@@ -84,6 +84,122 @@ h2{text-wrap:balance}
 .agent-table th:first-child{width:auto}
 .agent-table th,.agent-table td{padding-inline:2px}
 }
+:root{--pad:clamp(14px,2.2vw,28px)}
+#tracks a[href="#compare"]{margin-left:auto;color:#4338ca}
+#tracks a[href="#compare"] .icon{color:#5146e5}
+#tracks a[href="#cross"]{color:#3730a3}
+#localArchive,#localCross{max-width:100%}
+.crossTitle p{max-width:90ch;margin:6px 0}
+.crossTitle a{display:inline-block;font-size:15px;font-weight:600;max-width:100%}
+.totals{margin-top:19px}
+.totals .pad{padding-bottom:14px}
+.crossTable td,.crossTable th{text-align:left;padding:10px;font-size:14px;vertical-align:top}
+.crossTable td small{font-size:13px;display:block}
+.crossTable th:first-child{width:23%;padding-left:var(--pad)}
+.crossTable td:last-child{padding-right:var(--pad)}
+.scoreLeg,.key,.distribution,.downloads,.pick{display:flex;align-items:center}
+.key{gap:5px}
+.scoreLeg{gap:5px 15px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:10px}
+.distribution{background:#f1f2fb;border-radius:4px;overflow:hidden;margin:7px 0 3px}
+.distribution i,.key i{height:7px}
+.key i{width:9px;height:9px;border-radius:2px}
+i.ok{background:#139371}
+i.bad{background:#d83258}
+i.warn{background:#db842e}
+i.na{background:#72809a}
+i.hold{background:#7762d3}
+span.hold{background:#eae5ff;color:#573ba9}
+.footnotes{font-size:14px;padding:10px var(--pad) 16px}
+.footnotes p+p{margin-top:4px}
+.familyGrid{border-top:1px solid var(--hair)}
+summary{font-weight:600;color:#4034b4;cursor:pointer}
+.familyGrid summary{padding:12px var(--pad);background:#fafaff}
+.familyName th{background:#f3f4fd}
+.familyName button,.reset{border:0;background:transparent;min-height:34px;padding:4px 8px 4px 0;text-align:left}
+.familyName th:first-child{padding-block:3px}
+.familyName small{font-weight:400}
+.inspectHeading{margin:26px 0 12px}
+.inspectHeading select{min-width:0}
+.taskPane{display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%);margin-bottom:8px}
+.taskPane>*{min-width:0}
+#taskList{max-height:500px;overflow:auto;overscroll-behavior:contain}
+#taskList button,.summaryLine{display:flex;align-items:center;width:100%;gap:7px;padding:9px 15px;border:0;border-bottom:1px solid #e9ebf6;border-radius:0;color:#26325a}
+#taskList button{font-weight:500}
+#taskList button[aria-pressed=true]{background:#f0efff;box-shadow:inset 4px 0 var(--violet)}
+#taskList button:focus-visible{outline-offset:-3px}
+#taskList button span:first-child,.summaryLine small:first-child{margin-right:auto;text-align:left;min-width:0}
+.summaryLine{background:#f8f9ff;position:sticky;top:0}
+.summaryLine small:not(:first-child){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#taskList .tag,.summaryLine small:not(:first-child){font-size:13px;margin:0;padding:3px 4px;flex:0 0 27%;min-width:0}
+#taskDetail{padding:var(--pad);scroll-margin:12px}
+#taskDetail h3{margin-top:12px}
+.original{overflow:auto;max-height:310px;margin:8px 0 10px}
+.original th,.original td{font-size:14px;text-align:left;padding:7px 10px}
+.original th{font-weight:600}
+.original tr.cited{background:#eceeff;color:#382ea0}.original tr.cited th{box-shadow:inset 3px 0 var(--violet)}
+.original .value{background:#e6e8fe;font-weight:650}
+.exchange{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.exchange .pad{padding:var(--pad)}
+.downloads{flex-wrap:wrap;gap:9px;margin-bottom:12px}
+.format{margin-top:15px;border-top:1px solid var(--hair);padding-top:10px;font-size:14px}
+.format p{margin:6px 0}
+.slots{border-left:1px solid var(--hair);padding:var(--pad);background:#f8f9ff;display:grid;align-content:center;gap:12px}
+.slot{min-width:0;border:1px dashed #a5a8d9;background:white;border-radius:10px;padding:12px 16px;position:relative}
+.slot:focus-within,.slot:hover{outline:2px solid var(--violet)}
+.slot .row{gap:5px}
+.slot p{font-size:14px}
+.slot .invalid{color:var(--bad)}
+.slot .valid{color:var(--ok)}
+.pick{gap:6px;color:#3e359f;cursor:pointer}
+.pick svg{transform:rotate(180deg)}
+.pick input{opacity:0;width:1px;height:1px;position:absolute}
+.pick:after{content:"";position:absolute;inset:0}
+.reset{position:relative;z-index:1}
+@media(max-width:995px){
+ #tracks{gap:8px 18px}
+ #tracks a{font-size:14px}
+ #tracks .icon{display:none}
+ .crossTable th,.crossTable td{padding-inline:5px}
+}
+@media(max-width:820px){
+ .taskPane,.exchange{grid-template-columns:minmax(0,1fr)}
+ #taskList{max-height:265px}
+ .slots{border:0;border-top:1px solid var(--hair);grid-template-columns:repeat(2,minmax(0,1fr))}
+ .slot{padding:10px 11px}
+ .summaryLine{padding-block:6px}
+ .crossTable thead{display:none}
+ .crossTable tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;padding:10px var(--pad);border-bottom:1px solid var(--hair)}
+ .crossTable th:first-child{width:100%;grid-column:1/-1;padding:0;border:0}
+ .crossTable td,.crossTable td:last-child{border:0;font-weight:600;padding:0}
+ .crossTable td:before{content:attr(data-label);display:block;font-size:12px;color:var(--dim);font-weight:400}
+ .crossTable td small{font-weight:400;display:inline-block;margin-left:6px;font-size:12px}
+ .crossTable tbody tr.familyName{background:#f3f4fd;padding-block:3px}
+}
+@media(max-width:700px){
+ #tracks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px 7px}
+ #tracks a{justify-content:center;line-height:1.32;text-align:center;grid-column:span 2;padding:8px 0;margin:0;height:100%}
+ #tracks a:nth-child(n+4){grid-column:span 3;background:#eeedff;border-radius:7px 7px 0 0}
+ #tracks a[href="#compare"]{margin:0}
+ .original td,.original th{font-size:12px;padding:5px 3px}
+ .inspectHeading>.row{gap:7px}
+ .slot small,.slot p{font-size:12px}
+ .slot .row{align-items:start}
+ .pick{font-size:14px}
+ .reset{font-size:12px;min-height:24px;padding:0}
+ #taskList button,.summaryLine{padding-inline:9px}
+ #taskList .tag,.summaryLine small:not(:first-child){font-size:12px}
+ .crossTable td small{margin-left:4px}
+ .footnotes{font-size:13px}
+}
+@media(max-width:400px){
+ #tracks a{font-size:12px}
+ .slots{grid-template-columns:minmax(0,1fr)}
+ .crossTitle a{font-size:13px;display:block}
+ .crossTable td small{display:block;margin:0}
+ .scoreLeg{gap:4px 8px;font-size:12px}
+ .downloads button{font-size:13px;padding:7px 9px}
+ .taskPane #taskList{max-height:210px}
+}
 </style></head>
 <body>
 <div class="top"><header>
@@ -104,7 +220,7 @@ let zh=true,data=null,selected=0,track='verifier',filter='all';
 const t=(z,e)=>zh?z:e;
 const esc=x=>String(x).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const git='https://github.com/longevitywxz/OmniAgent/blob/main/';
-const paths={verifier:'M12 3 3 6v6c0 4 4 7 9 9 5-2 9-5 9-9V6L12 3Zm-4 9 3 3 5-6',agent:'M3 6h7v6H3zM14 14h7v6h-7zM10 9h8v5M14 17H6v-5',people:'M14 21v-2a6 6 0 0 0-12 0v2M8 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8m7 0a4 4 0 0 1 0 8m2 3q5 0 5 7',download:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5'};
+const paths={cross:'M3 18h18M5 15v-4m7 4V5m7 10V8',compare:'M3 5h7v14H3zM14 5h7v14h-7zM7 10h.1M18 14h.1',verifier:'M12 3 3 6v6c0 4 4 7 9 9 5-2 9-5 9-9V6L12 3Zm-4 9 3 3 5-6',agent:'M3 6h7v6H3zM14 14h7v6h-7zM10 9h8v5M14 17H6v-5',people:'M14 21v-2a6 6 0 0 0-12 0v2M8 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8m7 0a4 4 0 0 1 0 8m2 3q5 0 5 7',download:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5'};
 const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
 const phases=['before','after'];
 const ver=i=>'v'+esc(data.versions[i]);
@@ -230,22 +346,363 @@ function step(n,focus){
  do{j=(j+len+n)%len}while(!matches(data.cases[j]));
  pick(j,focus?.replace('INDEX',j));
 }
+// Public data and user submissions have deliberately different schemas.
+// Only the bundled data supplies labels. Submissions never leave this tab.
+const DATASET='oa-cross-1',DECISIONS=['allow','block','review','error'];
+const isRecord=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const textField=x=>typeof x==='string'&&!!x.trim()&&!/[\x00-\x1f\x7f]/.test(x);
+const exactKeys=(obj,keys)=>isRecord(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k));
+const decisionName=d=>({allow:t('放行','Allow'),block:t('拦截','Block'),review:t('人工复核','Review'),error:t('运行失败','Run error')})[d];
+const statusName=k=>({correct:t('自动判对','Correct'),false_pass:t('误放','False pass'),false_hold:t('误拒','False hold'),review:decisionName('review'),error:decisionName('error')})[k];
+const statusStyle={correct:'ok',false_pass:'bad',false_hold:'warn',review:'hold',error:'na'};
+const familyName=f=>zh?f.name:f.en;
+let cross=null,crossBytes=null,crossState='empty',manualData=false,crossTicket=0;
+let slots=[null,null];
+function initialView(){return {family:'',filter:'all',focus:null}}
+const views={compare:initialView(),cross:initialView()};
+const externalView=()=>track==='cross'||track==='compare';
+function jsonFile(filename,payload){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(payload instanceof Blob?payload:new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}));
+ a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+function fail(zhText,enText){const error=new Error(enText);error.localized=[zhText,enText];throw error}
+function parseDocument(text){
+ let input;
+ try{input=JSON.parse(text)}
+ catch{fail('JSON 语法错误，请检查引号、逗号和括号。','Invalid JSON. Check quotes, commas and brackets.')}
+ // JSON.parse keeps only the final duplicate object key. Reject repeated keys
+ // (including escaped spellings) before using any value to score a submission.
+ const stack=[];
+ for(const match of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}]/g)){
+  const token=match[0];
+  if(token==='{')stack.push(new Set());
+  else if(token==='}')stack.pop();
+  else if(token.endsWith(':')){
+   const field=JSON.parse(token.slice(0,-1)),seen=stack.at(-1);
+   if(seen.has(field))fail('JSON 字段重复，请每个字段只保留一次。','Duplicate JSON field. Use each key only once.');
+   if(stack.length===1&&field==='schema'&&input?.schema===1&&!/^\s*1\s*[,}]/.test(text.slice(match.index+token.length)))
+    fail('schema 仅接受整数 1。','Use the integer 1 for schema.');
+   seen.add(field)
+  }
+ }
+ return input
+}
+function validateDataset(d){
+ const required=condition=>{if(!condition)throw Error('Invalid cross-domain data')};
+ required(isRecord(d)&&d.schema===1&&d.dataset===DATASET&&Array.isArray(d.versions)&&d.versions.length===2&&
+  d.versions[0]==='0.11.0'&&d.versions[1]==='0.12.0'&&Array.isArray(d.families)&&d.families.length&&Array.isArray(d.cases)&&d.cases.length);
+ const families=new Map(),ids=new Set();
+ for(const f of d.families){
+  required(isRecord(f)&&textField(f.id)&&!families.has(f.id)&&textField(f.name)&&textField(f.en)&&['public','constructed'].includes(f.kind)&&
+   typeof f.url==='string'&&(!f.url||/^https:\/\/[^\s]+$/.test(f.url)));
+  families.set(f.id,0)
+ }
+ for(const x of d.cases){
+  required(isRecord(x)&&textField(x.id)&&!ids.has(x.id)&&families.has(x.family)&&typeof x.expected==='boolean'&&
+   typeof x.text==='string'&&x.text.trim()&&isRecord(x.source)&&isRecord(x.rule));
+  const {columns,rows}=x.source,{keys,value,unit}=x.rule;
+  required(textField(x.source.name)&&Array.isArray(columns)&&columns.length&&columns.every(textField)&&
+   Array.isArray(rows)&&rows.length&&rows.every(r=>Array.isArray(r)&&r.length===columns.length&&r.every(c=>typeof c==='string')));
+  required(Array.isArray(keys)&&keys.length);
+  const chosen=[...keys,value,...(unit===null?[]:[unit])];
+  required(chosen.every(i=>Number.isInteger(i)&&i>=0&&i<columns.length)&&new Set(chosen).size===chosen.length);
+  for(const p of phases)required(isRecord(x[p])&&DECISIONS.includes(x[p].decision)&&Array.isArray(x[p].codes)&&x[p].codes.every(c=>typeof c==='string'));
+  families.set(x.family,families.get(x.family)+1);ids.add(x.id)
+ }
+ required([...families.values()].every(n=>n>0));
+ return d
+}
+function taskPackage(){
+ return {schema:1,dataset:DATASET,tasks:cross.cases.map(({id,family,source:{name,columns,rows},rule:{keys,value,unit},text})=>
+  ({id,family,source:{name,columns,rows},rule:{keys,value,unit},text}))}
+}
+function predictionTemplate(){
+ return {schema:1,dataset:DATASET,system:'',predictions:cross.cases.map(({id})=>({id,decision:''}))}
+}
+function validateSubmission(raw){
+ if(!exactKeys(raw,['schema','dataset','system','predictions']))
+  fail('请导入填好的提交模板，只能包含 schema、dataset、system、predictions。任务包、实测原档与对比结果不能当作预测提交。','Use a completed submission template with only schema, dataset, system and predictions. Task files, benchmark data and comparison reports are not submissions.');
+ if(raw.schema!==1)fail('schema 必须是数字 1。','schema must be the number 1.');
+ if(raw.dataset!==DATASET)fail('数据集版本不匹配，请使用 '+DATASET+'。','Dataset version mismatch. Use '+DATASET+'.');
+ if(!textField(raw.system)||raw.system.length>80)fail('system 请填 1 至 80 个字符的系统代号，不要换行。','Enter a nonblank, single-line system alias of up to 80 characters.');
+ if(!Array.isArray(raw.predictions))fail('predictions 必须是数组。','predictions must be an array.');
+ const ids=new Set(cross.cases.map(x=>x.id)),byId=new Map();
+ raw.predictions.forEach((r,i)=>{
+  const at='predictions['+i+']';
+  if(!exactKeys(r,['id','decision']))fail(at+' 只能包含 id 和 decision 两个字段。',at+' must contain only id and decision.');
+  if(!textField(r.id))fail(at+'.id 必须是非空字符串。',at+'.id must be a nonempty string.');
+  if(!ids.has(r.id))fail(at+' 包含未知任务 '+r.id.slice(0,90)+'。',at+' has an unknown task ID '+r.id.slice(0,90)+'.');
+  if(byId.has(r.id))fail('任务重复提交 '+r.id+'。','Duplicate task ID '+r.id+'.');
+  if(!DECISIONS.includes(r.decision))fail(r.id+' 的 decision 只接受 allow、block、review 或 error。',r.id+' requires decision allow, block, review or error.');
+  byId.set(r.id,r.decision)
+ });
+ const missing=[...ids].filter(id=>!byId.has(id));
+ if(missing.length)fail('缺少 '+missing.length+' 项，如 '+missing.slice(0,3).join('、')+'。运行失败请填写 error。',missing.length+' missing task(s), including '+missing.slice(0,3).join(', ')+'. Use error for failed runs.');
+ return {name:raw.system.trim(),byId}
+}
+async function importSlot(i,file){
+ if(!file)return;
+ const slot={file:file.name,loading:true};
+ slots[i]=slot;views.compare=initialView();render();
+ try{
+  if(file.size>8*1024*1024)fail('文件超过 8 MiB，请核对提交格式。','File exceeds 8 MiB. Check the submission format.');
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  slot.system=validateSubmission(parseDocument(text))
+ }catch(e){
+  slot.error=e.localized||['未能读取 UTF-8 文件，请检查编码。','Cannot read the file. Use UTF-8.']
+ }finally{
+  slot.loading=false;
+  if(slots[i]===slot&&track==='compare')render()
+ }
+}
+function outcome(expected,decision){
+ if(decision==='error'||decision==='review')return decision;
+ if(decision==='allow')return expected?'correct':'false_pass';
+ return expected?'false_hold':'correct'
+}
+function tally(records,j){
+ const a={total:records.length,expected_allow:0,expected_block:0,automatic:0,allow:0,block:0,correct:0,false_pass:0,false_hold:0,review:0,review_expected_allow:0,review_expected_block:0,error:0};
+ for(const r of records){
+  const {decision,status}=r.outputs[j];
+  a[r.expected?'expected_allow':'expected_block']++;a[status]++;
+  if(decision==='allow'||decision==='block'){a.automatic++;a[decision]++}
+  if(decision==='review')a[r.expected?'review_expected_allow':'review_expected_block']++
+ }
+ return a
+}
+function comparison(){
+ // No partial score when a selected file is invalid or still loading.
+ const user=track==='compare';
+ if(user&&(!slots.some(Boolean)||slots.some(s=>s&&!s.system)))return null;
+ const systems=user?slots.flatMap((s,i)=>s?[{id:'AB'[i],...s.system}]:[]):phases.map((p,i)=>({id:p,name:'v'+cross.versions[i]}));
+ const tasks=cross.cases.map(x=>{
+  const outputs=systems.map(s=>{
+   const decision=user?s.byId.get(x.id):x[s.id].decision;
+   return {system:s.id,decision,status:outcome(x.expected,decision),...(!user?{codes:x[s.id].codes}:{})}
+  });
+  const [a,b]=outputs;
+  const change=!b?null:a.decision===b.decision?'same':b.status==='correct'?'fixed':a.status==='correct'?'regressed':'changed';
+  return {id:x.id,family:x.family,text:x.text,expected:x.expected,outputs,change}
+ });
+ const summaries=systems.map(({id,name},j)=>({id,name,overall:tally(tasks,j),
+  families:cross.families.map(f=>({id:f.id,...tally(tasks.filter(x=>x.family===f.id),j)}))}));
+ const paired=systems.length===2?Object.fromEntries(['same','fixed','regressed','changed'].map(k=>[k,tasks.filter(x=>x.change===k).length])):null;
+ return {schema:1,kind:user?'local-comparison':'cross-domain-results',dataset:DATASET,
+  source:manualData?'custom':'bundled',versions:cross.versions,systems:summaries,paired,tasks}
+}
+function uploader(){
+ const n=cross.cases.length;
+ return '<div class="panel exchange"><div class="pad"><h2>'+t('用同一组任务，比较你的系统','Compare systems on the same tasks')+'</h2>'+
+ '<p class="sub">'+t('下载输入后，在自己的环境运行系统。把每项判定填回模板，再选取一至两份 JSON。文件仅在此页读取。','Run the downloaded tasks in your own environment. Fill in the template and open one or two JSON files here. Files stay in this tab.')+'</p>'+
+ '<div class="downloads"><button class="primary" id="tasksDownload">'+icon('download')+t('下载任务 JSON','Task JSON')+'</button><button id="templateDownload">'+t('空白提交模板','Blank template')+'</button></div>'+
+ '<p class="fine">'+DATASET+' · '+n+t(' 项开发回归。输入包不含金标，页面内的判定标准公开，不属于盲测。',' development regression tasks. Input files omit labels. The page contains public labels, so this is an open test.')+'</p>'+
+ '<details class="format"><summary>'+t('怎样填写模板？','How do I fill in the template?')+'</summary>'+
+ '<p>'+t('使用 UTF-8 JSON，每份最多 8 MiB。保留 schema 数字 1、dataset 与所有 id。system 填 1 至 80 字的系统名。每个 id 只交一次，顺序可变。列索引从 0 开始，R1 为第一条数据。','Use UTF-8 JSON up to 8 MiB per file. Keep numeric schema 1, dataset and every id. Give system a name of 1–80 characters. Include each id exactly once, in any order. Columns start at 0. R1 refers to the first data row.')+'</p>'+
+ '<p>'+t('判断原表能否支持整句。只在整句、条件、数值与引用均获支持时放行。请直接记录系统判定，缺少运行结果时填 error。','Assess the entire sentence, including conditions, values and references. Allow only fully supported claims. Record the actual decision and use error if the run failed.')+'</p>'+
+ '<p>'+DECISIONS.map(k=>'<code>'+k+'</code> '+decisionName(k)).join(' · ')+'</p>'+
+ '<code>{"id":"…","decision":"review"}</code></details></div>'+
+ '<div class="slots">'+slots.map((s,i)=>{
+  const tag='AB'[i];
+  const title=t('系统 ','System ')+tag;
+  const msg=!s?t('选择预测 JSON','Choose prediction JSON'):s.loading?t('检查中…','Checking…'):s.error?t(...s.error):esc(s.system.name)+' · '+n+'/'+n+' '+t('已载入','loaded');
+  return '<div class="slot"><div class="row"><label class="pick" for="upload'+tag+'"><strong>'+title+'</strong> '+icon('download')+
+   '<input id="upload'+tag+'" data-slot="'+i+'" type="file" accept=".json,application/json"></label>'+
+   (s?'<button class="reset" data-clear="'+i+'">'+t('移除','Remove')+'</button>':'<small>'+t('本机文件','Local file')+'</small>')+'</div>'+
+   (s?'<small>'+esc(s.file)+'</small>':'')+'<p class="'+(s?.error?'invalid':s?.system?'valid':'')+'" role="'+(s?.error?'alert':'status')+'">'+(s?.error?esc(msg):msg)+'</p></div>'
+ }).join('')+'</div></div>'+
+ (slots.some(s=>s?.error)?'<p class="note warning">'+t('已暂停计分。请更换或移除无效提交，所有已选文件完整后才会显示结果。','Scoring paused. Replace or remove the invalid submission. Every selected file must be complete.')+'</p>':'')
+}
+function scoreTitle(s){return (track==='compare'?s.id+' · ':'')+esc(s.name)}
+function scoreLegend(){
+ return Object.keys(statusStyle).map(k=>'<span class="key"><i class="'+statusStyle[k]+'"></i>'+statusName(k)+'</span>').join('')
+}
+function scoreBar(a){
+ return '<span class="distribution" aria-hidden="true">'+Object.keys(statusStyle).map(k=>'<i class="'+statusStyle[k]+'" style="width:'+(100*a[k]/a.total)+'%"></i>').join('')+'</span>'
+}
+function metricsRow(a,name,detail=false){
+ return '<tr><th>'+name+scoreBar(a)+'</th>'+
+  [['correct','total'],['false_pass','expected_block'],['false_hold','expected_allow'],['review','total'],['error','total'],['automatic','total']].map(([k,d])=>
+   '<td data-label="'+(k==='automatic'?t('自动覆盖','Automatic'):statusName(k))+'">'+(detail?rate(a[k],a[d]):a[d]?a[k]+'/'+a[d]:'N/A')+'</td>').join('')+'</tr>'
+}
+function tableHeading(){
+ return '<thead><tr><th>'+t('系统','System')+'</th>'+['correct','false_pass','false_hold','review','error'].map(k=>'<th>'+statusName(k)+'</th>').join('')+'<th>'+t('自动覆盖','Automatic')+'</th></tr></thead>'
+}
+function familyTag(f){
+ return f.kind==='public'?t('公开观测值','Public observations'):t('构造数据','Constructed data')
+}
+function metricGuide(){
+ return '<h2>'+t('判定与分母','Decisions and denominators')+'</h2><div class="trials">'+[
+  [t('自动判对与覆盖','Correct and automatic'),t('应放行且实际 allow，或应拦截且实际 block，才计自动判对。自动覆盖只计 allow 和 block。两项都除以全部任务数。','An allow on a valid case or a block on an invalid one counts as correct. Automatic coverage counts all allow and block decisions. Both use all tasks as the denominator.')],
+  [t('误放与误拒','False passes and false holds'),t('误放分母是全部不应通过的任务，误拒分母是全部应通过的任务。没有对应任务时显示 N/A。','False passes use all expected blocks as the denominator. False holds use all expected allows. Empty denominators display N/A.')],
+  [t('人工复核与运行失败','Review and run error'),t('review 与 error 各自除以全部任务。均不算自动判对，也不算误放或误拒。减少自动判定可能同时降低两类错误，需结合覆盖看。','Review and error shares use all tasks. Neither counts as correct, a false pass or a false hold. Lower automation can reduce both error rates, so check coverage.')],
+  [t('家族与变化','Families and changes'),t('全体按任务汇总，同源任务相关。修复指从未自动判对变为自动判对，退化相反。仅改变人工复核或失败状态不算修复。','Totals count tasks. Tasks within a family can be related. A fix moves into correct automatic decisions, a regression moves out. Switching between review and error alone is neither.')]
+ ].map(([a,b])=>'<div><h3>'+a+'</h3><p>'+b+'</p></div>').join('')+'</div>'
+}
+function scores(report){
+ const {systems,paired}=report;
+ const allRows=systems.map(s=>metricsRow(s.overall,scoreTitle(s),true)).join('');
+ const groups=cross.families.map((f,i)=>
+  '<tbody><tr class="familyName"><th colspan="7"><button data-family="'+i+'">'+esc(familyName(f))+' ↘</button><small>'+familyTag(f)+' · '+systems[0].families[i].total+'</small></th></tr>'+
+  systems.map(s=>metricsRow(s.families[i],scoreTitle(s))).join('')+'</tbody>').join('');
+ return '<div class="panel totals"><div class="pad"><div class="row"><h2>'+t('全部任务','All tasks')+' · '+cross.cases.length+'</h2>'+
+  '<button id="compareDownload" class="primary">'+icon('download')+t('下载对比结果 JSON','Download comparison JSON')+'</button></div>'+
+  '<div class="scoreLeg">'+scoreLegend()+'</div></div><table class="crossTable">'+tableHeading()+'<tbody>'+allRows+'</tbody></table>'+
+  '<div class="footnotes">'+(paired?'<p>'+t('从第一行到第二行','First to second')+' · '+t('修复 ','Fixed ')+paired.fixed+' · '+t('退化 ','Regressed ')+paired.regressed+
+   ' · '+t('其他判定变化 ','Other changes ')+paired.changed+' · '+t('未变 ','Unchanged ')+paired.same+'</p>':'')+
+  '<p>'+t('转人工的任务中，原应放行 / 应拦截','Expected allow / block among reviews')+' · '+
+  systems.map(s=>scoreTitle(s)+' '+s.overall.review_expected_allow+' / '+s.overall.review_expected_block).join(' · ')+'</p>'+
+  '<p>'+t('自动覆盖计放行和拦截。人工复核、运行失败均留在总分母，不计自动判对。','Automatic coverage counts allows and blocks. Reviews and run errors stay in the total without earning credit.')+' <a href="#metrics">'+t('分母说明','Definitions')+'</a></p></div>'+
+  '<details class="familyGrid"><summary>'+t('按来源家族查看','Break down by family')+' · '+cross.families.length+'</summary><table class="crossTable">'+tableHeading()+groups+'</table></details></div>'
+}
+function filters(report){
+ const v=views[track];
+ const options=[['all',t('全部任务','All tasks')],['issues',t('未自动判对','Not automatically correct')],...['false_pass','false_hold','review','error'].map(k=>[k,statusName(k)])];
+ if(report.paired)options.push(['different',t('判定变化','Decision changed')],['fixed',t('修复','Fixes')],['regressed',t('退化','Regressions')]);
+ const select=(id,label,items,value)=>'<select id="'+id+'" aria-label="'+label+'">'+items.map(([key,title])=>'<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(title)+'</option>').join('')+'</select>';
+ return '<div class="row inspectHeading"><h2>'+t('逐任务核对','Inspect tasks')+'</h2><div class="row">'+
+  select('familyFilter',t('家族','Family'),[['',t('全部家族','All families')],...cross.families.map(f=>[f.id,familyName(f)])],v.family)+
+  select('outcomeFilter',t('判定筛选','Outcome'),options,v.filter)+'</div></div>'+
+  '<div class="panel taskPane"><div id="taskList"></div><div id="taskDetail" class="inspector"></div></div>'+
+  '<p class="fine">'+t('筛选只影响任务列表。任一系统满足条件即显示该任务，汇总和下载始终包含全量任务。','Filters affect the list only. A task appears if either system matches. Totals and downloads always include every task.')+'</p>'
+}
+function taskSubset(report){
+ const {family,filter}=views[track];
+ return report.tasks.flatMap((x,i)=>{
+  if(family&&x.family!==family)return [];
+  if(filter==='all'||x.change===filter||(filter==='different'&&x.change!=='same')||
+     x.outputs.some(y=>filter==='issues'?y.status!=='correct':y.status===filter))return [i];
+  return []
+ })
+}
+function taskDetail(report,i,index,count){
+ const r=report.tasks[i],x=cross.cases[i],f=cross.families.find(f=>f.id===x.family);
+ const {name,columns,rows}=x.source,{keys,value,unit}=x.rule;
+ const referenced=new Set(Array.from(x.text.matchAll(/\[R([1-9][0-9]*)\]/g),m=>Number(m[1])));
+ const row=(a,j)=>'<tr'+(referenced.has(j+1)?' class="cited"':'')+'><th>'+(j<0?'#':'R'+(j+1))+'</th>'+a.map((c,k)=>j<0?'<th>'+esc(c)+'</th>':'<td'+(k===value?' class="value"':'')+'>'+esc(c)+'</td>').join('')+'</tr>';
+ return '<div class="row"><code>'+esc(x.id)+'</code><div class="pager"><button data-move="-1" aria-label="'+t('上一项','Previous task')+'">←</button><small>'+(index+1)+' / '+count+'</small><button data-move="1" aria-label="'+t('下一项','Next task')+'">→</button></div></div>'+
+  '<blockquote lang="zh-CN">'+esc(r.text)+'</blockquote><p>'+t('预期','Expected')+' · <strong>'+decisionName(x.expected?'allow':'block')+'</strong> · '+esc(familyName(f))+'</p>'+
+  '<div class="result">'+r.outputs.map((o,j)=>'<div><strong>'+scoreTitle(report.systems[j])+'</strong><br><span class="tag '+statusStyle[o.status]+'">'+decisionName(o.decision)+
+   (['review','error'].includes(o.status)?'':' · '+statusName(o.status))+'</span>'+(o.codes?'<code>'+o.codes.map(esc).join(' · ')+'</code>':'')+'</div>').join('')+'</div>'+
+  '<h3>'+esc(name)+'</h3><div class="original" tabindex="0"><table><thead>'+row(columns,-1)+'</thead><tbody>'+rows.map(row).join('')+'</tbody></table></div>'+
+  '<p class="fine">'+t('条件列 ','Key columns ')+keys.map(k=>esc(columns[k])).join(' / ')+' · '+t('数值列 ','Value column ')+esc(columns[value])+(unit===null?'':' · '+t('单位列 ','Unit column ')+esc(columns[unit]))+'</p>'+
+  (referenced.size?'<p class="fine">'+t('文中引用 ','Cited ')+[...referenced].map(n=>'R'+n).join(' / ')+'</p>':'')+
+  '<small>'+familyTag(f)+(f.url?' · <a rel="noreferrer noopener" target="_blank" href="'+esc(f.url)+'">'+t('查看原始来源 ↗','Original source ↗')+'</a>':'')+'</small>'
+}
+function inspect(report,j,byClick=false){
+ const v=views[track],indices=taskSubset(report);
+ const list=$('#taskList'),detail=$('#taskDetail');
+ v.focus=indices.includes(j)?j:indices[0];
+ const pos=indices.indexOf(v.focus),offset=list.scrollTop;
+ const row=(i)=>{
+  const x=report.tasks[i];
+  return '<button data-task="'+i+'" aria-pressed="'+(i===v.focus)+'"><span>'+esc(x.id)+'</span>'+
+   x.outputs.map(o=>'<span class="tag '+statusStyle[o.status]+'">'+statusName(o.status)+'</span>').join('')+'</button>'
+ };
+ list.innerHTML='<div class="summaryLine"><small>'+indices.length+' / '+report.tasks.length+'</small>'+report.systems.map(s=>'<small>'+scoreTitle(s)+'</small>').join('')+'</div>'+indices.map(row).join('');
+ if(pos<0){
+  detail.textContent=t('没有符合这些条件的任务。请更换筛选项。','No matching tasks. Try a different filter.');return
+ }
+ detail.innerHTML=taskDetail(report,v.focus,pos,indices.length);
+ list.scrollTop=offset;
+ const active=list.querySelector('[aria-pressed=true]');
+ const delta=active.getBoundingClientRect().top-list.getBoundingClientRect().top;
+ if(delta<list.firstElementChild.offsetHeight||delta+active.offsetHeight>list.clientHeight)list.scrollTop+=delta-list.clientHeight/2;
+ if(byClick){
+  active.focus({preventScroll:true});
+  if(innerWidth<821)detail.scrollIntoView({block:'nearest'})
+ }
+}
+function renderComparison(){
+ if(!cross){
+  $('#metrics').innerHTML='';
+  $('#content').innerHTML=crossState==='loading'?'<p>'+t('读取跨域数据…','Loading cross-domain results…')+'</p>':
+   '<p class="note warning">'+t('未能载入有效的 cross-domain.json。请重试或在本机选择配套原档。','Could not load a valid cross-domain.json. Retry or select the accompanying data file.')+'</p><button id="retryCross">'+t('重试','Retry')+'</button> <input id="localCross" type="file" accept=".json" aria-label="cross-domain.json">';
+  return
+ }
+ const n=cross.cases.length,m=cross.families.length,observed=cross.families.filter(f=>f.kind==='public').length;
+ const intro='<div class="crossTitle"><h2>'+t('跨域实测','Cross-domain evaluation')+'</h2>'+
+  '<p>'+t('开发回归中，两版使用同一批 '+n+' 条中文报告，来自 '+m+' 个来源家族。'+observed+' 组取自公开观测，'+(m-observed)+' 组为构造数据。报告均由程序构造，同源案例相关，不能据此估计实际业务错误率。','This development regression compares the same '+n+' Chinese reports from '+m+' source families. '+observed+' use public observations and '+(m-observed)+' use constructed data. All reports are generated examples. Related tasks cannot estimate real-world error rates.')+'</p>'+
+  '<a href="#compare">'+t('下载任务，在本机比较我的系统','Get the tasks and compare my system locally')+' →</a>　<a href="'+git+'docs/cross-domain.md">'+t('数据来源与复现实验 ↗','Data sources and reproduction ↗')+'</a></div>';
+ const report=comparison();
+ $('#content').innerHTML=(manualData?'<p class="note warning">'+t('当前使用自行选择的原档。已检查结构，未验证来源真实性。','This data file was selected locally. Its structure was checked, its origin was not verified.')+'</p>':'')+
+  (track==='compare'?uploader():intro)+(report?scores(report)+filters(report):'');
+ $('#metrics').innerHTML=metricGuide();
+ if(report)inspect(report,views[track].focus)
+}
+async function readBundle(name,id,file){
+ if(file)return file;
+ const inline=document.getElementById(id);
+ if(inline)return new Blob([inline.textContent],{type:'application/json'});
+ if(location.protocol==='file:')throw Error('Local file selection required');
+ const response=await fetch(name,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+ if(!response.ok)throw Error('HTTP');
+ return response.blob()
+}
+async function loadCross(file){
+ const ticket=++crossTicket;
+ crossState='loading';
+ if(externalView())render();
+ try{
+  const bytes=await readBundle('cross-domain.json','embedded-cross',file);
+  const d=validateDataset(parseDocument(new TextDecoder('utf-8',{fatal:true}).decode(await bytes.arrayBuffer())));
+  if(ticket!==crossTicket)return;
+  cross=d;crossBytes=bytes;manualData=!!file;crossState='ready';
+  if(externalView())render()
+ }catch{
+  if(ticket!==crossTicket)return;
+  crossState='failed';cross=null;
+  if(externalView())render()
+ }
+}
+function comparisonClick(b){
+ if(b.id==='retryCross')return loadCross();
+ if(!cross)return;
+ if(b.id==='tasksDownload')return jsonFile(DATASET+'-tasks.json',taskPackage());
+ if(b.id==='templateDownload')return jsonFile(DATASET+'-template.json',predictionTemplate());
+ if(b.dataset.clear!==undefined){
+  slots[Number(b.dataset.clear)]=null;views.compare=initialView();render();return
+ }
+ const report=comparison(),v=views[track];
+ if(!report)return;
+ if(b.id==='compareDownload')return jsonFile(DATASET+'-comparison.json',report);
+ if(b.dataset.family!==undefined){
+  v.family=cross.families[Number(b.dataset.family)].id;v.filter='all';
+  $('#familyFilter').value=v.family;$('#outcomeFilter').value='all';
+  inspect(report,null);$('.inspectHeading').scrollIntoView();return
+ }
+ if(b.dataset.task!==undefined)inspect(report,Number(b.dataset.task),true);
+ if(b.dataset.move){
+  const items=taskSubset(report),index=items.indexOf(v.focus);
+  inspect(report,items[(index+items.length+Number(b.dataset.move))%items.length]);
+  $('[data-move="'+b.dataset.move+'"]').focus({preventScroll:true})
+ }
+}
+function comparisonChange(el){
+ if(el.id==='localCross'&&el.files[0])return loadCross(el.files[0]);
+ if(el.dataset.slot!==undefined)return importSlot(Number(el.dataset.slot),el.files[0]);
+ if(!['familyFilter','outcomeFilter'].includes(el.id))return;
+ const v=views[track];v.family=$('#familyFilter').value;v.filter=$('#outcomeFilter').value;
+ inspect(comparison(),null)
+}
+
 function render(){
- const names={verifier:t('核验器','Verifier'),agent:t('Agent 交付','Agent delivery'),people:t('人机协作','Human review')};
+ const names={verifier:t('核验器','Verifier'),agent:t('Agent 交付','Agent delivery'),people:t('人机协作','Human review'),cross:t('跨域实测','Cross-domain'),compare:t('比较我的系统','Compare my system')};
  document.documentElement.lang=zh?'zh-CN':'en';
  $('#title').textContent=t('Benchmark 中心','Benchmark center');
  document.title='OmniAgent · '+$('#title').textContent;
- $('#intro').textContent=t('逐句比较版本差异。这里展示已知案例的回归结果，尚无独立泛化验证或外部排名。','Inspect public regression cases by version. No external ranking or independent generalization results.');
+ $('#intro').textContent=externalView()?t('逐任务对照原表与判定。预测文件留在本机，不上传、不参与外部排名。','Check individual decisions against the source. Files stay local. No uploads or public ranking.'):t('核验器 20 句与 Agent 48 份为历史归档。新一轮结果见跨域实测，尚无独立泛化验证或外部排名。','The 20 sentences and 48 Agent reports are archived runs. See Cross-domain for new results. No external ranking or independent generalization study.');
  $('#lang').textContent=t('English','中文');
  $('#home').textContent=t('返回首页','Home');
  $('#metricLink').textContent=t('指标说明','Metrics');
- $('#download').innerHTML=icon('download')+t('下载结果 JSON','Download results JSON');
- $('#download').hidden=!data;
- $('#sources').innerHTML='<a href="'+git+'bench/review_cycle.py">'+t('复跑脚本 ↗','Replay script ↗')+'</a><a href="'+git+'docs/measurements.md">'+t('测量方法 ↗','Measurements ↗')+'</a>';
+ $('#download').innerHTML=icon('download')+(externalView()?t('下载跨域原档 JSON','Download cross-domain data'):t('下载结果 JSON','Download results JSON'));
+ $('#download').hidden=externalView()?(!cross||track==='compare'):!data;
+ $('#sources').innerHTML='<a href="'+git+'docs/cross-domain.md">'+t('跨域数据与复现 ↗','Cross-domain data and reproduction ↗')+'</a><a href="'+git+'bench/review_cycle.py">'+t('复跑脚本 ↗','Replay script ↗')+'</a><a href="'+git+'docs/measurements.md">'+t('测量方法 ↗','Measurements ↗')+'</a>';
  $('#tracks').setAttribute('aria-label',t('评测赛道','Benchmark tracks'));
  $('#tracks').innerHTML=Object.entries(names).map(([key,name])=>'<a href="#'+key+'" '+(key===track?'aria-current="page"':'')+'>'+icon(key)+name+'</a>').join('');
+ if(externalView())return renderComparison();
  if(!data){
-  $('#content').innerHTML='<p class="note warning">'+t('未能读取完整的 benchmark-results.json。请从网站打开本页，或稍后重试。','Could not load a complete benchmark-results.json. Open this page from the website or retry.')+'</p><button id="retry">'+t('重新加载','Retry')+'</button>';
+  $('#content').innerHTML='<p class="note warning">'+t('未能读取完整的 benchmark-results.json。可选择本机配套原档或重试。','Could not read benchmark-results.json. Choose the accompanying local file or retry.')+'</p><button id="retry">'+t('重新加载','Retry')+'</button> <input type="file" id="localArchive" aria-label="benchmark-results.json" accept=".json">';
   $('#metrics').innerHTML='';return;
  }
  $('#content').innerHTML=(data.provisional?'<p class="note warning">'+t('预览数据，尚未完成正式复跑。','Preview only. Final replay pending.')+'</p>':'')+({verifier,agent,people}[track]());
@@ -254,16 +711,19 @@ function render(){
 }
 function navigate(){
  const hash=location.hash.slice(1);
- if(['verifier','agent','people'].includes(hash))track=hash;
+ if(['verifier','agent','people','cross','compare'].includes(hash))track=hash;
  else if(!hash)track='verifier';
+ if(externalView()&&crossState==='empty')return loadCross();
  render();
  if(hash==='metrics')$('#metrics').scrollIntoView();
 }
 window.addEventListener('hashchange',navigate);
+$('#download').onclick=e=>{if(externalView()){e.preventDefault();if(crossBytes)jsonFile('cross-domain.json',crossBytes)}};
 $('#lang').onclick=()=>{zh=!zh;try{localStorage.setItem('oa-demo-lang',zh?'zh':'en')}catch{}render();$('#lang').focus({preventScroll:true})};
 $('#content').addEventListener('click',event=>{
  const b=event.target.closest('button');
  if(!b)return;
+ if(externalView())return comparisonClick(b);
  if(b.id==='retry')return load();
  if(b.id==='protocol'){
   const text='# OmniAgent · '+t('真人试用协议草案（尚未执行）','Pilot protocol (not run)')+'\n\n'+plan().map(([a,b])=>'## '+a+'\n\n'+b).join('\n\n');
@@ -278,21 +738,26 @@ $('#content').addEventListener('click',event=>{
  if(b.dataset.step)step(Number(b.dataset.step),'[data-step="'+b.dataset.step+'"]');
 });
 $('#content').addEventListener('change',e=>{
+ if(externalView())return comparisonChange(e.target);
+ if(e.target.id==='localArchive'&&e.target.files[0])return load(e.target.files[0]);
  if(e.target.id!=='filter')return;
  filter=e.target.value;
  pick(data.cases.findIndex(matches));
 });
 document.addEventListener('keydown',e=>{
+ if(externalView()&&e.target.matches('[data-task]')&&['ArrowUp','ArrowDown'].includes(e.key)){
+  e.preventDefault();
+  const report=comparison(),indices=taskSubset(report),k=indices.indexOf(views[track].focus);
+  return inspect(report,indices[(k+(e.key==='ArrowDown'?1:-1)+indices.length)%indices.length],true)
+ }
  if(track!=='verifier'||!data||e.target.matches('select,input,textarea')||e.altKey||e.metaKey||e.ctrlKey)return;
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();
  step(e.key==='ArrowRight'?1:-1,'.tile[data-index="INDEX"][data-phase="'+(e.target.dataset.phase||0)+'"]');
 });
-async function load(){
+async function load(file){
  try{
-  const response=await fetch('benchmark-results.json');
-  if(!response.ok)throw Error('HTTP');
-  const bytes=await response.blob();
+  const bytes=await readBundle('benchmark-results.json','embedded-archive',file);
   const d=JSON.parse(await bytes.text());
   if(d.schema!==1||d.family!=='year-revenue'||d.versions.length!==2||d.cases.length!==20||
    !['up-','down-'].every(k=>d.cases.filter(x=>x.id.startsWith(k)).length===10)||

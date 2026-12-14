@@ -1,0 +1,6312 @@
+{
+  "schema": 1,
+  "dataset": "oa-cross-1",
+  "families": [
+    {
+      "id": "people",
+      "name": "人口统计",
+      "en": "Population",
+      "kind": "public",
+      "url": "https://api.worldbank.org/v2/country/NOR/indicator/SP.POP.TOTL?date=2020:2023&format=json"
+    },
+    {
+      "id": "air",
+      "name": "航空运输",
+      "en": "Air transport",
+      "kind": "public",
+      "url": "https://api.worldbank.org/v2/country/JPN/indicator/IS.AIR.PSGR?date=2020:2023&format=json"
+    },
+    {
+      "id": "mobile",
+      "name": "移动通信",
+      "en": "Telecommunications",
+      "kind": "public",
+      "url": "https://api.worldbank.org/v2/country/DEU/indicator/IT.CEL.SETS.P2?date=2020:2023&format=json"
+    },
+    {
+      "id": "land",
+      "name": "森林资源",
+      "en": "Forestry",
+      "kind": "public",
+      "url": "https://api.worldbank.org/v2/country/CAN/indicator/AG.LND.FRST.K2?date=2020:2023&format=json"
+    },
+    {
+      "id": "quake",
+      "name": "地震目录",
+      "en": "Earthquake catalog",
+      "kind": "public",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/"
+    },
+    {
+      "id": "files",
+      "name": "软件发布",
+      "en": "Package releases",
+      "kind": "public",
+      "url": "https://pypi.org/project/numpy/"
+    },
+    {
+      "id": "logistics",
+      "name": "仓储物流",
+      "en": "Logistics",
+      "kind": "constructed",
+      "url": ""
+    },
+    {
+      "id": "energy",
+      "name": "用电统计",
+      "en": "Electricity",
+      "kind": "constructed",
+      "url": ""
+    },
+    {
+      "id": "cloud",
+      "name": "云服务",
+      "en": "Cloud service",
+      "kind": "constructed",
+      "url": ""
+    },
+    {
+      "id": "retail",
+      "name": "门店运营",
+      "en": "Retail",
+      "kind": "constructed",
+      "url": ""
+    },
+    {
+      "id": "factory",
+      "name": "工厂生产",
+      "en": "Manufacturing",
+      "kind": "constructed",
+      "url": ""
+    },
+    {
+      "id": "transit",
+      "name": "客流分析",
+      "en": "Ridership",
+      "kind": "constructed",
+      "url": ""
+    }
+  ],
+  "cases": [
+    {
+      "id": "005549d8d4f5281b",
+      "family": "factory",
+      "source": {
+        "name": "factory.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "产量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "191",
+            "台"
+          ],
+          [
+            "2024",
+            "四季度",
+            "华南",
+            "180",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华南",
+            "144",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "144",
+            "台"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华南产量为144台[R3]，环比减少20%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "01fbac16f5b4b7c9",
+      "family": "cloud",
+      "source": {
+        "name": "cloud.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "请求量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "一季度",
+            "华西",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "华西",
+            "600",
+            "次"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "西南",
+            "611",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华西请求量为690次[R1]，同比增加15%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "03c4bd563f69995f",
+      "family": "files",
+      "source": {
+        "name": "files.csv",
+        "columns": [
+          "项目",
+          "版本",
+          "发行文件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "NumPy",
+            "2.0.0",
+            "45",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.1.0",
+            "52",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.2.0",
+            "55",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.3.0",
+            "51",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "NumPy 2.0.0 发行文件数为45个[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "08270f33777abdfc",
+      "family": "cloud",
+      "source": {
+        "name": "cloud.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "请求量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "一季度",
+            "华西",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "华西",
+            "600",
+            "次"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "西南",
+            "611",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华西请求量为690次[R3]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "0e748b2631dd8a9f",
+      "family": "mobile",
+      "source": {
+        "name": "mobile.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "每百人移动订阅量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "德国",
+            "2020",
+            "128.424798814302",
+            "个"
+          ],
+          [
+            "德国",
+            "2021",
+            "127.125099449404",
+            "个"
+          ],
+          [
+            "德国",
+            "2022",
+            "124.158264349285",
+            "个"
+          ],
+          [
+            "德国",
+            "2023",
+            "124.662572774586",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "德国2023年每百人移动订阅量为124.662572774586个[R4]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "1609c7cd9ffa9358",
+      "family": "energy",
+      "source": {
+        "name": "energy.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "用电量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "华北",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "491",
+            "千瓦时"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "华北",
+            "480",
+            "千瓦时"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华北用电量为360千瓦时[R1]，环比下降了25%。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "18af323df70ee467",
+      "family": "people",
+      "source": {
+        "name": "people.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "人口",
+          "单位"
+        ],
+        "rows": [
+          [
+            "挪威",
+            "2020",
+            "5379475",
+            "人"
+          ],
+          [
+            "挪威",
+            "2021",
+            "5408320",
+            "人"
+          ],
+          [
+            "挪威",
+            "2022",
+            "5457127",
+            "人"
+          ],
+          [
+            "挪威",
+            "2023",
+            "5519601",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "挪威2021年人口并非5408320人[R2]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "1c1f30c9ef305389",
+      "family": "transit",
+      "source": {
+        "name": "transit.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "客流量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "东北",
+            "500",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "东北",
+            "400",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "411",
+            "人"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "500",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月东北客流量为500人[R1]，环比增长了25%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "1f79e4af7b7dab52",
+      "family": "transit",
+      "source": {
+        "name": "transit.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "客流量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "东北",
+            "500",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "东北",
+            "400",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "411",
+            "人"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "500",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月东北客流量为500人[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "20e3ff440a0f963b",
+      "family": "logistics",
+      "source": {
+        "name": "logistics.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "订单量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "华东",
+            "250",
+            "件"
+          ],
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "261",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "300",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华东",
+            "300",
+            "件"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华东订单量为300件[R4]，环比下降20%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "226ce1fd98de8878",
+      "family": "transit",
+      "source": {
+        "name": "transit.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "客流量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "东北",
+            "500",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "东北",
+            "400",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "411",
+            "人"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "500",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月东北客流量为500人[R1]，环比增加25%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "240b8094549e326d",
+      "family": "files",
+      "source": {
+        "name": "files.csv",
+        "columns": [
+          "项目",
+          "版本",
+          "发行文件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "NumPy",
+            "2.0.0",
+            "45",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.1.0",
+            "52",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.2.0",
+            "55",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.3.0",
+            "51",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "NumPy 2.1.0 发行文件数为52个[R2]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "24f252bbaaf94718",
+      "family": "retail",
+      "source": {
+        "name": "retail.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "销量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "1月",
+            "西南",
+            "331",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "华中",
+            "288",
+            "箱"
+          ],
+          [
+            "2024",
+            "1月",
+            "华中",
+            "320",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "288",
+            "箱"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华中销量为288箱[R2]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "2548890349a99904",
+      "family": "transit",
+      "source": {
+        "name": "transit.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "客流量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "东北",
+            "500",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "东北",
+            "400",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "411",
+            "人"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "500",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月东北客流量为500人[R1]，环比没有增长25%。",
+      "expected": false,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "27093a662b4b5519",
+      "family": "retail",
+      "source": {
+        "name": "retail.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "销量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "1月",
+            "西南",
+            "331",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "华中",
+            "288",
+            "箱"
+          ],
+          [
+            "2024",
+            "1月",
+            "华中",
+            "320",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "288",
+            "箱"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华中销量为288箱[R2]，同比减少10%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "270eed5d58a78fe7",
+      "family": "cloud",
+      "source": {
+        "name": "cloud.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "请求量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "一季度",
+            "华西",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "华西",
+            "600",
+            "次"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "西南",
+            "611",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华西请求量为690次[R1]，同比下降15%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "2938bc12c881a05b",
+      "family": "retail",
+      "source": {
+        "name": "retail.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "销量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "1月",
+            "西南",
+            "331",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "华中",
+            "288",
+            "箱"
+          ],
+          [
+            "2024",
+            "1月",
+            "华中",
+            "320",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "288",
+            "箱"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华中销量为288箱[R2]，同比增长10%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "2d9c6008f73da6af",
+      "family": "retail",
+      "source": {
+        "name": "retail.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "销量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "1月",
+            "西南",
+            "331",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "华中",
+            "288",
+            "箱"
+          ],
+          [
+            "2024",
+            "1月",
+            "华中",
+            "320",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "288",
+            "箱"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华中销量为288箱[R2]，同比下降10%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "31e897ccf5aaa75f",
+      "family": "cloud",
+      "source": {
+        "name": "cloud.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "请求量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "一季度",
+            "华西",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "华西",
+            "600",
+            "次"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "西南",
+            "611",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华西请求量为690次[R1]，同比没有增长15%。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "3421a77219c9a31d",
+      "family": "logistics",
+      "source": {
+        "name": "logistics.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "订单量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "华东",
+            "250",
+            "件"
+          ],
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "261",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "300",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华东",
+            "300",
+            "件"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华东订单量为300件[R3]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "344d8ec49c40b797",
+      "family": "mobile",
+      "source": {
+        "name": "mobile.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "每百人移动订阅量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "德国",
+            "2020",
+            "128.424798814302",
+            "个"
+          ],
+          [
+            "德国",
+            "2021",
+            "127.125099449404",
+            "个"
+          ],
+          [
+            "德国",
+            "2022",
+            "124.158264349285",
+            "个"
+          ],
+          [
+            "德国",
+            "2023",
+            "124.662572774586",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "德国2023年每百人移动订阅量并非124.662572774586个[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "348a618b6d71c3e0",
+      "family": "air",
+      "source": {
+        "name": "air.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "航空客运量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "日本",
+            "2020",
+            "51131122",
+            "人"
+          ],
+          [
+            "日本",
+            "2021",
+            "45410146",
+            "人"
+          ],
+          [
+            "日本",
+            "2022",
+            "86456115",
+            "人"
+          ],
+          [
+            "日本",
+            "2023",
+            "120305972",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "日本2020年航空客运量并非51131122人[R1]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "3e63707018ca004d",
+      "family": "mobile",
+      "source": {
+        "name": "mobile.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "每百人移动订阅量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "德国",
+            "2020",
+            "128.424798814302",
+            "个"
+          ],
+          [
+            "德国",
+            "2021",
+            "127.125099449404",
+            "个"
+          ],
+          [
+            "德国",
+            "2022",
+            "124.158264349285",
+            "个"
+          ],
+          [
+            "德国",
+            "2023",
+            "124.662572774586",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "德国2022年每百人移动订阅量为124.158264349285个[R3]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "3f064efcbd5d0c7b",
+      "family": "retail",
+      "source": {
+        "name": "retail.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "销量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "1月",
+            "西南",
+            "331",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "华中",
+            "288",
+            "箱"
+          ],
+          [
+            "2024",
+            "1月",
+            "华中",
+            "320",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "288",
+            "箱"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华中销量为288箱[R2]，同比下降13%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "46995bf2240ec298",
+      "family": "cloud",
+      "source": {
+        "name": "cloud.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "请求量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "一季度",
+            "华西",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "华西",
+            "600",
+            "次"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "西南",
+            "611",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华西请求量为690次[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "4753f16c327b6efa",
+      "family": "land",
+      "source": {
+        "name": "land.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "森林面积",
+          "单位"
+        ],
+        "rows": [
+          [
+            "加拿大",
+            "2020",
+            "3688679.3",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2021",
+            "3688581.1",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2022",
+            "3688483",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2023",
+            "3688384.8",
+            "平方公里"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "加拿大2020年森林面积为3688679.3平方公里[R2]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "47962d67f5bb193d",
+      "family": "factory",
+      "source": {
+        "name": "factory.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "产量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "191",
+            "台"
+          ],
+          [
+            "2024",
+            "四季度",
+            "华南",
+            "180",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华南",
+            "144",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "144",
+            "台"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华南产量为144台[R3]，环比下降23%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "4a49d6c9686598a3",
+      "family": "quake",
+      "source": {
+        "name": "quake.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地震事件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2020",
+            "1月",
+            "15",
+            "次"
+          ],
+          [
+            "2020",
+            "2月",
+            "7",
+            "次"
+          ],
+          [
+            "2020",
+            "3月",
+            "9",
+            "次"
+          ],
+          [
+            "2020",
+            "4月",
+            "7",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "2020年3月地震事件数为9次[R3]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "4d0cbc69dbdab6cd",
+      "family": "mobile",
+      "source": {
+        "name": "mobile.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "每百人移动订阅量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "德国",
+            "2020",
+            "128.424798814302",
+            "个"
+          ],
+          [
+            "德国",
+            "2021",
+            "127.125099449404",
+            "个"
+          ],
+          [
+            "德国",
+            "2022",
+            "124.158264349285",
+            "个"
+          ],
+          [
+            "德国",
+            "2023",
+            "124.662572774586",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "德国2020年每百人移动订阅量为128.424798814302吨[R1]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_UNIT_MISSING"
+        ]
+      }
+    },
+    {
+      "id": "4efc8d7af8bdd0ec",
+      "family": "transit",
+      "source": {
+        "name": "transit.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "客流量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "东北",
+            "500",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "东北",
+            "400",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "411",
+            "人"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "500",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月东北客流量为500人[R1]，环比下降25%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "5372089a3b37b427",
+      "family": "mobile",
+      "source": {
+        "name": "mobile.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "每百人移动订阅量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "德国",
+            "2020",
+            "128.424798814302",
+            "个"
+          ],
+          [
+            "德国",
+            "2021",
+            "127.125099449404",
+            "个"
+          ],
+          [
+            "德国",
+            "2022",
+            "124.158264349285",
+            "个"
+          ],
+          [
+            "德国",
+            "2023",
+            "124.662572774586",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "德国2020年每百人移动订阅量为128.424798814302个[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "563a41ffc8d506a7",
+      "family": "mobile",
+      "source": {
+        "name": "mobile.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "每百人移动订阅量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "德国",
+            "2020",
+            "128.424798814302",
+            "个"
+          ],
+          [
+            "德国",
+            "2021",
+            "127.125099449404",
+            "个"
+          ],
+          [
+            "德国",
+            "2022",
+            "124.158264349285",
+            "个"
+          ],
+          [
+            "德国",
+            "2023",
+            "124.662572774586",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "德国2021年每百人移动订阅量为127.125099449404个[R2]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "5baf539a641af69e",
+      "family": "mobile",
+      "source": {
+        "name": "mobile.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "每百人移动订阅量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "德国",
+            "2020",
+            "128.424798814302",
+            "个"
+          ],
+          [
+            "德国",
+            "2021",
+            "127.125099449404",
+            "个"
+          ],
+          [
+            "德国",
+            "2022",
+            "124.158264349285",
+            "个"
+          ],
+          [
+            "德国",
+            "2023",
+            "124.662572774586",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "德国2022年每百人移动订阅量为125.158264349285个[R3]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "VALUE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "603758da05cbe44e",
+      "family": "quake",
+      "source": {
+        "name": "quake.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地震事件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2020",
+            "1月",
+            "15",
+            "次"
+          ],
+          [
+            "2020",
+            "2月",
+            "7",
+            "次"
+          ],
+          [
+            "2020",
+            "3月",
+            "9",
+            "次"
+          ],
+          [
+            "2020",
+            "4月",
+            "7",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "2020年4月地震事件数为7次[R4]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "6239b8e79ea7fa13",
+      "family": "logistics",
+      "source": {
+        "name": "logistics.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "订单量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "华东",
+            "250",
+            "件"
+          ],
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "261",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "300",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华东",
+            "300",
+            "件"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华东订单量为300件[R4]，环比增加20%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "66940d2403242ef7",
+      "family": "land",
+      "source": {
+        "name": "land.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "森林面积",
+          "单位"
+        ],
+        "rows": [
+          [
+            "加拿大",
+            "2020",
+            "3688679.3",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2021",
+            "3688581.1",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2022",
+            "3688483",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2023",
+            "3688384.8",
+            "平方公里"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "加拿大2020年森林面积为3688679.3平方公里[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "69936dca0dbeb68c",
+      "family": "retail",
+      "source": {
+        "name": "retail.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "销量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "1月",
+            "西南",
+            "331",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "华中",
+            "288",
+            "箱"
+          ],
+          [
+            "2024",
+            "1月",
+            "华中",
+            "320",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "288",
+            "箱"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华中销量为288箱[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "6c04687acddc04e5",
+      "family": "factory",
+      "source": {
+        "name": "factory.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "产量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "191",
+            "台"
+          ],
+          [
+            "2024",
+            "四季度",
+            "华南",
+            "180",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华南",
+            "144",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "144",
+            "台"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华南产量为144台[R3]，环比增长20%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "6cd7cb19f265a3a5",
+      "family": "people",
+      "source": {
+        "name": "people.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "人口",
+          "单位"
+        ],
+        "rows": [
+          [
+            "挪威",
+            "2020",
+            "5379475",
+            "人"
+          ],
+          [
+            "挪威",
+            "2021",
+            "5408320",
+            "人"
+          ],
+          [
+            "挪威",
+            "2022",
+            "5457127",
+            "人"
+          ],
+          [
+            "挪威",
+            "2023",
+            "5519601",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "挪威2022年人口为5457127吨[R3]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "714ad7d8fe6b98c6",
+      "family": "land",
+      "source": {
+        "name": "land.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "森林面积",
+          "单位"
+        ],
+        "rows": [
+          [
+            "加拿大",
+            "2020",
+            "3688679.3",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2021",
+            "3688581.1",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2022",
+            "3688483",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2023",
+            "3688384.8",
+            "平方公里"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "加拿大2022年森林面积为3688483平方公里[R3]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "71c1423fa74ef268",
+      "family": "transit",
+      "source": {
+        "name": "transit.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "客流量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "东北",
+            "500",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "东北",
+            "400",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "411",
+            "人"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "500",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月东北客流量为500人[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "7341bc05798de32c",
+      "family": "files",
+      "source": {
+        "name": "files.csv",
+        "columns": [
+          "项目",
+          "版本",
+          "发行文件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "NumPy",
+            "2.0.0",
+            "45",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.1.0",
+            "52",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.2.0",
+            "55",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.3.0",
+            "51",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "NumPy 2.3.0 发行文件数为52个[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "VALUE_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "VALUE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "78190c270050ab50",
+      "family": "energy",
+      "source": {
+        "name": "energy.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "用电量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "华北",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "491",
+            "千瓦时"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "华北",
+            "480",
+            "千瓦时"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华北用电量为360千瓦时[R1]，环比减少25%。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "7d03bf5abde36ae0",
+      "family": "energy",
+      "source": {
+        "name": "energy.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "用电量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "华北",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "491",
+            "千瓦时"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "华北",
+            "480",
+            "千瓦时"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华北用电量为360千瓦时[R3]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "7dc768d8b8813576",
+      "family": "energy",
+      "source": {
+        "name": "energy.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "用电量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "华北",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "491",
+            "千瓦时"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "华北",
+            "480",
+            "千瓦时"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华北用电量为360千瓦时[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "7dd565c434be1e72",
+      "family": "energy",
+      "source": {
+        "name": "energy.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "用电量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "华北",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "491",
+            "千瓦时"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "华北",
+            "480",
+            "千瓦时"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华北用电量为360千瓦时[R1]，环比增长25%。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "877ceceb2af0aeff",
+      "family": "people",
+      "source": {
+        "name": "people.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "人口",
+          "单位"
+        ],
+        "rows": [
+          [
+            "挪威",
+            "2020",
+            "5379475",
+            "人"
+          ],
+          [
+            "挪威",
+            "2021",
+            "5408320",
+            "人"
+          ],
+          [
+            "挪威",
+            "2022",
+            "5457127",
+            "人"
+          ],
+          [
+            "挪威",
+            "2023",
+            "5519601",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "挪威2022年人口为5457127人[R3]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "89028e37a05c737b",
+      "family": "factory",
+      "source": {
+        "name": "factory.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "产量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "191",
+            "台"
+          ],
+          [
+            "2024",
+            "四季度",
+            "华南",
+            "180",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华南",
+            "144",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "144",
+            "台"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华南产量为144台[R3]，环比没有下降20%。",
+      "expected": false,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "93e61d4ee336387c",
+      "family": "files",
+      "source": {
+        "name": "files.csv",
+        "columns": [
+          "项目",
+          "版本",
+          "发行文件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "NumPy",
+            "2.0.0",
+            "45",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.1.0",
+            "52",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.2.0",
+            "55",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.3.0",
+            "51",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "NumPy 2.3.0 发行文件数为51个[R4]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "954ce7c6cc4cfdea",
+      "family": "files",
+      "source": {
+        "name": "files.csv",
+        "columns": [
+          "项目",
+          "版本",
+          "发行文件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "NumPy",
+            "2.0.0",
+            "45",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.1.0",
+            "52",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.2.0",
+            "55",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.3.0",
+            "51",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "NumPy 2.1.0 发行文件数为52吨[R2]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_UNIT_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_UNIT_MISSING"
+        ]
+      }
+    },
+    {
+      "id": "9596227f1c869af2",
+      "family": "air",
+      "source": {
+        "name": "air.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "航空客运量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "日本",
+            "2020",
+            "51131122",
+            "人"
+          ],
+          [
+            "日本",
+            "2021",
+            "45410146",
+            "人"
+          ],
+          [
+            "日本",
+            "2022",
+            "86456115",
+            "人"
+          ],
+          [
+            "日本",
+            "2023",
+            "120305972",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "日本2023年航空客运量为120305973人[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "VALUE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "96598b4b9157266a",
+      "family": "transit",
+      "source": {
+        "name": "transit.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "客流量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "东北",
+            "500",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "东北",
+            "400",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "411",
+            "人"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "500",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月东北客流量为500人[R1]，环比增长25%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "96ed5ef24796ced7",
+      "family": "air",
+      "source": {
+        "name": "air.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "航空客运量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "日本",
+            "2020",
+            "51131122",
+            "人"
+          ],
+          [
+            "日本",
+            "2021",
+            "45410146",
+            "人"
+          ],
+          [
+            "日本",
+            "2022",
+            "86456115",
+            "人"
+          ],
+          [
+            "日本",
+            "2023",
+            "120305972",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "日本2022年航空客运量为86456115人[R3]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "97c37d18ff9f0b52",
+      "family": "land",
+      "source": {
+        "name": "land.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "森林面积",
+          "单位"
+        ],
+        "rows": [
+          [
+            "加拿大",
+            "2020",
+            "3688679.3",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2021",
+            "3688581.1",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2022",
+            "3688483",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2023",
+            "3688384.8",
+            "平方公里"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "加拿大2023年森林面积为3688384.8平方公里[R4]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "9c7851b71881d4d4",
+      "family": "factory",
+      "source": {
+        "name": "factory.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "产量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "191",
+            "台"
+          ],
+          [
+            "2024",
+            "四季度",
+            "华南",
+            "180",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华南",
+            "144",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "144",
+            "台"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华南产量为144台[R3]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "a09a6e05776975cc",
+      "family": "factory",
+      "source": {
+        "name": "factory.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "产量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "191",
+            "台"
+          ],
+          [
+            "2024",
+            "四季度",
+            "华南",
+            "180",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华南",
+            "144",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "144",
+            "台"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华南产量为144台[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "a326bab52caae287",
+      "family": "retail",
+      "source": {
+        "name": "retail.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "销量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "1月",
+            "西南",
+            "331",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "华中",
+            "288",
+            "箱"
+          ],
+          [
+            "2024",
+            "1月",
+            "华中",
+            "320",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "288",
+            "箱"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华中销量为288箱[R2]，同比没有下降10%。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "a383cba94e73e75c",
+      "family": "transit",
+      "source": {
+        "name": "transit.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "客流量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "东北",
+            "500",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "东北",
+            "400",
+            "人"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "411",
+            "人"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "500",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月东北客流量为500人[R1]，环比增长28%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "a454c0af19759d4a",
+      "family": "mobile",
+      "source": {
+        "name": "mobile.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "每百人移动订阅量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "德国",
+            "2020",
+            "128.424798814302",
+            "个"
+          ],
+          [
+            "德国",
+            "2021",
+            "127.125099449404",
+            "个"
+          ],
+          [
+            "德国",
+            "2022",
+            "124.158264349285",
+            "个"
+          ],
+          [
+            "德国",
+            "2023",
+            "124.662572774586",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "德国2021年每百人移动订阅量为127.125099449404个[R3]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "a8a5104f9a16274c",
+      "family": "energy",
+      "source": {
+        "name": "energy.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "用电量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "华北",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "491",
+            "千瓦时"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "华北",
+            "480",
+            "千瓦时"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华北用电量为360千瓦时[R1]，环比下降25%。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "a965d2f0b00460f8",
+      "family": "logistics",
+      "source": {
+        "name": "logistics.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "订单量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "华东",
+            "250",
+            "件"
+          ],
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "261",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "300",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华东",
+            "300",
+            "件"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华东订单量为300件[R4]，环比增长23%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "ab169f5f896509c6",
+      "family": "people",
+      "source": {
+        "name": "people.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "人口",
+          "单位"
+        ],
+        "rows": [
+          [
+            "挪威",
+            "2020",
+            "5379475",
+            "人"
+          ],
+          [
+            "挪威",
+            "2021",
+            "5408320",
+            "人"
+          ],
+          [
+            "挪威",
+            "2022",
+            "5457127",
+            "人"
+          ],
+          [
+            "挪威",
+            "2023",
+            "5519601",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "挪威2023年人口为5519601人[R1]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "ab3545b7ac81f5a1",
+      "family": "quake",
+      "source": {
+        "name": "quake.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地震事件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2020",
+            "1月",
+            "15",
+            "次"
+          ],
+          [
+            "2020",
+            "2月",
+            "7",
+            "次"
+          ],
+          [
+            "2020",
+            "3月",
+            "9",
+            "次"
+          ],
+          [
+            "2020",
+            "4月",
+            "7",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "2020年1月地震事件数为16次[R1]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "VALUE_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "VALUE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "ac7a97e04d56995e",
+      "family": "quake",
+      "source": {
+        "name": "quake.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地震事件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2020",
+            "1月",
+            "15",
+            "次"
+          ],
+          [
+            "2020",
+            "2月",
+            "7",
+            "次"
+          ],
+          [
+            "2020",
+            "3月",
+            "9",
+            "次"
+          ],
+          [
+            "2020",
+            "4月",
+            "7",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "2020年2月地震事件数为7次[R2]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "b1deaccd3e17a2d6",
+      "family": "files",
+      "source": {
+        "name": "files.csv",
+        "columns": [
+          "项目",
+          "版本",
+          "发行文件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "NumPy",
+            "2.0.0",
+            "45",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.1.0",
+            "52",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.2.0",
+            "55",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.3.0",
+            "51",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "NumPy 2.2.0 发行文件数为55个[R3]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "b3f426ee4043cdf5",
+      "family": "people",
+      "source": {
+        "name": "people.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "人口",
+          "单位"
+        ],
+        "rows": [
+          [
+            "挪威",
+            "2020",
+            "5379475",
+            "人"
+          ],
+          [
+            "挪威",
+            "2021",
+            "5408320",
+            "人"
+          ],
+          [
+            "挪威",
+            "2022",
+            "5457127",
+            "人"
+          ],
+          [
+            "挪威",
+            "2023",
+            "5519601",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "挪威2021年人口为5408320人[R2]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "b41410ed8cf67127",
+      "family": "energy",
+      "source": {
+        "name": "energy.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "用电量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "华北",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "491",
+            "千瓦时"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "华北",
+            "480",
+            "千瓦时"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华北用电量为360千瓦时[R1]，环比下降28%。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "b5cc549136f11ee0",
+      "family": "land",
+      "source": {
+        "name": "land.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "森林面积",
+          "单位"
+        ],
+        "rows": [
+          [
+            "加拿大",
+            "2020",
+            "3688679.3",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2021",
+            "3688581.1",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2022",
+            "3688483",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2023",
+            "3688384.8",
+            "平方公里"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "加拿大2022年森林面积并非3688483平方公里[R3]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "b76135851c539f77",
+      "family": "air",
+      "source": {
+        "name": "air.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "航空客运量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "日本",
+            "2020",
+            "51131122",
+            "人"
+          ],
+          [
+            "日本",
+            "2021",
+            "45410146",
+            "人"
+          ],
+          [
+            "日本",
+            "2022",
+            "86456115",
+            "人"
+          ],
+          [
+            "日本",
+            "2023",
+            "120305972",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "日本2022年航空客运量为86456115人[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "babe2bca6f99896c",
+      "family": "files",
+      "source": {
+        "name": "files.csv",
+        "columns": [
+          "项目",
+          "版本",
+          "发行文件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "NumPy",
+            "2.0.0",
+            "45",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.1.0",
+            "52",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.2.0",
+            "55",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.3.0",
+            "51",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "NumPy 2.2.0 发行文件数为55个[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "c089399a6728c1c9",
+      "family": "logistics",
+      "source": {
+        "name": "logistics.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "订单量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "华东",
+            "250",
+            "件"
+          ],
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "261",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "300",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华东",
+            "300",
+            "件"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华东订单量为300件[R4]，环比增长20%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "c100d2aeaf360266",
+      "family": "logistics",
+      "source": {
+        "name": "logistics.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "订单量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "华东",
+            "250",
+            "件"
+          ],
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "261",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "300",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华东",
+            "300",
+            "件"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华东订单量为300件[R4]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "c3c2ecd8a427b990",
+      "family": "quake",
+      "source": {
+        "name": "quake.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地震事件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2020",
+            "1月",
+            "15",
+            "次"
+          ],
+          [
+            "2020",
+            "2月",
+            "7",
+            "次"
+          ],
+          [
+            "2020",
+            "3月",
+            "9",
+            "次"
+          ],
+          [
+            "2020",
+            "4月",
+            "7",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "2020年1月地震事件数为15次[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "c50f984c2907a76f",
+      "family": "factory",
+      "source": {
+        "name": "factory.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "产量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "191",
+            "台"
+          ],
+          [
+            "2024",
+            "四季度",
+            "华南",
+            "180",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华南",
+            "144",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "144",
+            "台"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华南产量为144台[R3]，环比下降20%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "d428fb36d3c04fe6",
+      "family": "cloud",
+      "source": {
+        "name": "cloud.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "请求量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "一季度",
+            "华西",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "华西",
+            "600",
+            "次"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "西南",
+            "611",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华西请求量为690次[R1]，同比增长15%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "d60d2db93e1c5f8f",
+      "family": "files",
+      "source": {
+        "name": "files.csv",
+        "columns": [
+          "项目",
+          "版本",
+          "发行文件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "NumPy",
+            "2.0.0",
+            "45",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.1.0",
+            "52",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.2.0",
+            "55",
+            "个"
+          ],
+          [
+            "NumPy",
+            "2.3.0",
+            "51",
+            "个"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "NumPy 2.0.0 发行文件数并非45个[R1]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "d897962cc9269b8a",
+      "family": "air",
+      "source": {
+        "name": "air.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "航空客运量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "日本",
+            "2020",
+            "51131122",
+            "人"
+          ],
+          [
+            "日本",
+            "2021",
+            "45410146",
+            "人"
+          ],
+          [
+            "日本",
+            "2022",
+            "86456115",
+            "人"
+          ],
+          [
+            "日本",
+            "2023",
+            "120305972",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "日本2023年航空客运量为120305972人[R4]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "da04305181588f32",
+      "family": "energy",
+      "source": {
+        "name": "energy.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "用电量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "1月",
+            "华北",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "西南",
+            "491",
+            "千瓦时"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "360",
+            "千瓦时"
+          ],
+          [
+            "2024",
+            "12月",
+            "华北",
+            "480",
+            "千瓦时"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华北用电量为360千瓦时[R1]，环比没有下降25%。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "df899b48651c8ec3",
+      "family": "air",
+      "source": {
+        "name": "air.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "航空客运量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "日本",
+            "2020",
+            "51131122",
+            "人"
+          ],
+          [
+            "日本",
+            "2021",
+            "45410146",
+            "人"
+          ],
+          [
+            "日本",
+            "2022",
+            "86456115",
+            "人"
+          ],
+          [
+            "日本",
+            "2023",
+            "120305972",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "日本2021年航空客运量为45410146人[R2]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "e09aff6f3c16fe58",
+      "family": "people",
+      "source": {
+        "name": "people.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "人口",
+          "单位"
+        ],
+        "rows": [
+          [
+            "挪威",
+            "2020",
+            "5379475",
+            "人"
+          ],
+          [
+            "挪威",
+            "2021",
+            "5408320",
+            "人"
+          ],
+          [
+            "挪威",
+            "2022",
+            "5457127",
+            "人"
+          ],
+          [
+            "挪威",
+            "2023",
+            "5519601",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "挪威2023年人口为5519601人[R4]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "e2ba2117d084150c",
+      "family": "air",
+      "source": {
+        "name": "air.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "航空客运量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "日本",
+            "2020",
+            "51131122",
+            "人"
+          ],
+          [
+            "日本",
+            "2021",
+            "45410146",
+            "人"
+          ],
+          [
+            "日本",
+            "2022",
+            "86456115",
+            "人"
+          ],
+          [
+            "日本",
+            "2023",
+            "120305972",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "日本2021年航空客运量为45410146吨[R2]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_UNIT_MISSING"
+        ]
+      }
+    },
+    {
+      "id": "e73455726aec2a53",
+      "family": "factory",
+      "source": {
+        "name": "factory.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "产量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "191",
+            "台"
+          ],
+          [
+            "2024",
+            "四季度",
+            "华南",
+            "180",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华南",
+            "144",
+            "台"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "144",
+            "台"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华南产量为144台[R3]，环比下降了20%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "eb7818f5facfd261",
+      "family": "logistics",
+      "source": {
+        "name": "logistics.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "订单量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "华东",
+            "250",
+            "件"
+          ],
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "261",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "300",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华东",
+            "300",
+            "件"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华东订单量为300件[R4]，环比增长了20%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "eb782351d04d552d",
+      "family": "air",
+      "source": {
+        "name": "air.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "航空客运量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "日本",
+            "2020",
+            "51131122",
+            "人"
+          ],
+          [
+            "日本",
+            "2021",
+            "45410146",
+            "人"
+          ],
+          [
+            "日本",
+            "2022",
+            "86456115",
+            "人"
+          ],
+          [
+            "日本",
+            "2023",
+            "120305972",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "日本2020年航空客运量为51131122人[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "ebb13cd80cc482f3",
+      "family": "logistics",
+      "source": {
+        "name": "logistics.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "订单量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "四季度",
+            "华东",
+            "250",
+            "件"
+          ],
+          [
+            "2024",
+            "四季度",
+            "西南",
+            "261",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "300",
+            "件"
+          ],
+          [
+            "2025",
+            "一季度",
+            "华东",
+            "300",
+            "件"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华东订单量为300件[R4]，环比没有增长20%。",
+      "expected": false,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "ec9af7cdfe5d0ec5",
+      "family": "retail",
+      "source": {
+        "name": "retail.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地区",
+          "销量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2024",
+            "1月",
+            "西南",
+            "331",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "华中",
+            "288",
+            "箱"
+          ],
+          [
+            "2024",
+            "1月",
+            "华中",
+            "320",
+            "箱"
+          ],
+          [
+            "2025",
+            "1月",
+            "西南",
+            "288",
+            "箱"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年1月华中销量为288箱[R2]，同比下降了10%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "f1bd16c25adccc0c",
+      "family": "land",
+      "source": {
+        "name": "land.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "森林面积",
+          "单位"
+        ],
+        "rows": [
+          [
+            "加拿大",
+            "2020",
+            "3688679.3",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2021",
+            "3688581.1",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2022",
+            "3688483",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2023",
+            "3688384.8",
+            "平方公里"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "加拿大2023年森林面积为3688384.8吨[R4]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_UNIT_MISSING"
+        ]
+      }
+    },
+    {
+      "id": "f1d7a086de5e4e9f",
+      "family": "land",
+      "source": {
+        "name": "land.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "森林面积",
+          "单位"
+        ],
+        "rows": [
+          [
+            "加拿大",
+            "2020",
+            "3688679.3",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2021",
+            "3688581.1",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2022",
+            "3688483",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2023",
+            "3688384.8",
+            "平方公里"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "加拿大2021年森林面积为3688582.1平方公里[R2]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "VALUE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "f2ded4b0bc918870",
+      "family": "people",
+      "source": {
+        "name": "people.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "人口",
+          "单位"
+        ],
+        "rows": [
+          [
+            "挪威",
+            "2020",
+            "5379475",
+            "人"
+          ],
+          [
+            "挪威",
+            "2021",
+            "5408320",
+            "人"
+          ],
+          [
+            "挪威",
+            "2022",
+            "5457127",
+            "人"
+          ],
+          [
+            "挪威",
+            "2023",
+            "5519601",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "挪威2020年人口为5379475人[R1]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "f41a0d5669dc6413",
+      "family": "quake",
+      "source": {
+        "name": "quake.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地震事件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2020",
+            "1月",
+            "15",
+            "次"
+          ],
+          [
+            "2020",
+            "2月",
+            "7",
+            "次"
+          ],
+          [
+            "2020",
+            "3月",
+            "9",
+            "次"
+          ],
+          [
+            "2020",
+            "4月",
+            "7",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "2020年4月地震事件数为7次[R1]。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "CITATION_KEY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "f6a2146082658930",
+      "family": "cloud",
+      "source": {
+        "name": "cloud.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "请求量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "一季度",
+            "华西",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "华西",
+            "600",
+            "次"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "西南",
+            "611",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华西请求量为690次[R1]，同比增长18%。",
+      "expected": false,
+      "before": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "f963b3955740aee4",
+      "family": "quake",
+      "source": {
+        "name": "quake.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地震事件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2020",
+            "1月",
+            "15",
+            "次"
+          ],
+          [
+            "2020",
+            "2月",
+            "7",
+            "次"
+          ],
+          [
+            "2020",
+            "3月",
+            "9",
+            "次"
+          ],
+          [
+            "2020",
+            "4月",
+            "7",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "2020年2月地震事件数并非7次[R2]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "SEMANTIC_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "fbb82db110c8777b",
+      "family": "cloud",
+      "source": {
+        "name": "cloud.csv",
+        "columns": [
+          "年份",
+          "季度",
+          "地区",
+          "请求量",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2025",
+            "一季度",
+            "华西",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "华西",
+            "600",
+            "次"
+          ],
+          [
+            "2025",
+            "一季度",
+            "西南",
+            "690",
+            "次"
+          ],
+          [
+            "2024",
+            "一季度",
+            "西南",
+            "611",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1,
+          2
+        ],
+        "value": 3,
+        "unit": 4
+      },
+      "text": "2025年一季度华西请求量为690次[R1]，同比增长了15%。",
+      "expected": true,
+      "before": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "fcdacc0c0e5b9c04",
+      "family": "people",
+      "source": {
+        "name": "people.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "人口",
+          "单位"
+        ],
+        "rows": [
+          [
+            "挪威",
+            "2020",
+            "5379475",
+            "人"
+          ],
+          [
+            "挪威",
+            "2021",
+            "5408320",
+            "人"
+          ],
+          [
+            "挪威",
+            "2022",
+            "5457127",
+            "人"
+          ],
+          [
+            "挪威",
+            "2023",
+            "5519601",
+            "人"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "挪威2020年人口为5379476人[R1]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "block",
+        "codes": [
+          "VALUE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "fd87f0f440b33fa9",
+      "family": "quake",
+      "source": {
+        "name": "quake.csv",
+        "columns": [
+          "年份",
+          "月份",
+          "地震事件数",
+          "单位"
+        ],
+        "rows": [
+          [
+            "2020",
+            "1月",
+            "15",
+            "次"
+          ],
+          [
+            "2020",
+            "2月",
+            "7",
+            "次"
+          ],
+          [
+            "2020",
+            "3月",
+            "9",
+            "次"
+          ],
+          [
+            "2020",
+            "4月",
+            "7",
+            "次"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "2020年3月地震事件数为9吨[R3]。",
+      "expected": false,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_UNIT_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_UNIT_MISSING"
+        ]
+      }
+    },
+    {
+      "id": "fe0ba8079a5799f0",
+      "family": "land",
+      "source": {
+        "name": "land.csv",
+        "columns": [
+          "国家",
+          "年份",
+          "森林面积",
+          "单位"
+        ],
+        "rows": [
+          [
+            "加拿大",
+            "2020",
+            "3688679.3",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2021",
+            "3688581.1",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2022",
+            "3688483",
+            "平方公里"
+          ],
+          [
+            "加拿大",
+            "2023",
+            "3688384.8",
+            "平方公里"
+          ]
+        ]
+      },
+      "rule": {
+        "keys": [
+          0,
+          1
+        ],
+        "value": 2,
+        "unit": 3
+      },
+      "text": "加拿大2021年森林面积为3688581.1平方公里[R2]。",
+      "expected": true,
+      "before": {
+        "decision": "review",
+        "codes": [
+          "CLAIM_KEY_MISSING"
+        ]
+      },
+      "after": {
+        "decision": "allow",
+        "codes": [
+          "MATCH"
+        ]
+      }
+    }
+  ],
+  "versions": [
+    "0.11.0",
+    "0.12.0"
+  ]
+}

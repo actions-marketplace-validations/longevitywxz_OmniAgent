@@ -52,12 +52,64 @@ Use the playground before delivery. The three modes preview logging, review and 
 
 在 `/console#feedback` 中，合成回归保留确认事件数，导出时按完整模板、版本和偏好方向去重。完全相同的脱敏轨迹也只导出一次。重复点击或多次重跑不会增加独立任务数。
 
-「受控真实轨迹」另收 `kind` 为 `real-traces` 的 JSON，每个任务一行，最多 500 行、2 MiB。先获得本地审阅许可并勾选声明。填写任务代号 `task`、家族 `family`、版本 `version`、失败码 `code`、依据 `evidence`、同一任务的两个候选 `a` 和 `b`。分发许可 `permission` 可为 `local-only` 或 `redistribution`。用途 `purpose` 可为 `evaluation` 或 `feedback`。人工判断 `reviews` 初始可填空数组。每条判断包含唯一的审核员代号 `reviewer` 和选择 `choice`，可选 `a`、`b` 或 `unsure`。
-
-评测任务和本页检测到的同号或同家族重叠任务只读。偏好一致性以至少两个明确选择的任务为分母，存在不确定意见或不同方向即不计一致。所有身份与许可都是声明，浏览器不能核实审阅独立性、任务独立性或跨会话隔离。真实轨迹只在当前页面内存中审阅，重新导入会替换旧记录。不上传、不导出、不训练。独立裁决和隔离须由宿主另行完成，页面可训练量始终为零。
-
 ### Evaluation and feedback
 
 Use the arrow keys to inspect matched cases. Compare false passes among ineligible cases and among all accepted cases separately. The 20 sentence cases share one family. The 48 controlled reports share two. Version improvements and independently checked document repairs have separate denominators. Only rows with the three optional repair flags count for repair quality.
 
-Use the blank local context template to associate sentences and evidence without adding them to evaluation downloads. The downloaded metadata still contains your original aliases. Switching datasets clears local context. Synthetic trace and preference downloads remove duplicates. Authorized real traces stay in a separate memory-only review panel. Evaluation and overlapping tasks are read-only. Reviewer names, permissions and independence require external verification. No training or export of real records occurs here.
+Use the blank local context template to associate sentences and evidence without adding them to evaluation downloads. The downloaded metadata still contains your original aliases. Switching datasets clears local context. Synthetic trace and preference downloads remove duplicates. Authorized real traces stay in a separate memory-only review panel. See the review protocol below.
+## 0.12.0 · 两人独立审阅
+
+本轮分发入口为 [GitHub Releases](https://github.com/longevitywxz/OmniAgent/releases)。请在同一版 Studio 的三个独立本机会话中操作。进入 `/console#feedback`，选择「独立双审」。可以直接点「体验两题虚构示例」，不需要上传文件、账户或模型。
+
+### 先练习一次
+
+1. 第一位审阅人打开虚构示例。填写代号 R1，依据每道题的证据选择 A、B、均差、等价或待补依据，逐条确认。第一票锁定代号，每题确认后不能覆盖。结束前请勿刷新。全部可审任务完成后，确认已获许可，再点「导出个人票据」。
+2. 第二位审阅人在独立页面打开相同示例，用不同代号 R2 评阅。不要交换选择。可以点「交换顺序」，选择按**当前显示位置**记录。真实输入默认逐题随机排列，演示默认保持原顺序。
+3. 汇总人员在第三个页面打开相同示例，点「汇总两票」，可分两次导入或同时选择两个票据。核对代号和经独立渠道取得的票据指纹。两票齐全前不显示任何选择。汇总还原为输入中的候选顺序后再比较。两人即便交换了显示位置，也能对同一内容达成一致。
+4. 两票不同会标为「冲突 · 待复核」。两票都选「待补依据」仍待补，不计入一致。两票都选「均差」或都选「等价」只表示对这类结论一致，不能推导出某个候选胜出。页面不生成训练金标。实际分歧应交给独立裁决人员，在宿主侧留存复核理由。
+
+### 准备受控材料
+
+勾选本机审阅许可后导入 `kind` 为 `real-traces` 的 JSON。每份最多 500 个任务、2 MiB，以下用虚构内容说明结构。真实任务必须由宿主取得授权，使用不带身份信息的代号，去除候选和证据内的来源身份与裁决提示。两位评阅人和汇总人应分别取得**同一份**原始文件。票据不包含原文件。
+
+~~~json
+{
+  "kind": "real-traces",
+  "rows": [{
+    "task": "job-1", "family": "set-1", "author": "writer-1",
+    "version": "run-1", "purpose": "feedback", "permission": "local-only",
+    "code": "VALUE_MISMATCH", "evidence": "Q1 120 元",
+    "a": "Q1 120 元", "b": "Q1 125 元", "reviews": []
+  }]
+}
+~~~
+
+- 评阅人和作者代号只使用 1 至 32 个英文字母、数字、下划线或短横线，大小写不区分。使用代号，不要填写真实姓名、邮箱或客户标识。不得使用本批任何作者或已有评阅人的代号。旧版缺少作者的任务隔离，补齐作者后再发起。兼容旧版 `reviews`，每条只有 `reviewer` 与 `choice`。模型错误码与历史评阅意见不显示，已有意见不会算作新票。
+- `purpose` 取 `feedback` 或 `evaluation`，许可 `permission` 取 `local-only` 或 `redistribution`。评测用途、与本页评测任务号或家族重叠、同一家族内许可不同的任务均隔离。三人本页接触的评测材料不同，可能产生不同的可审范围，届时拒绝合并。请统一受控环境和分组。只有本机许可时，票据也应留在相同授权边界内。
+- 先确认输入权限，再确认票据处理权限。不存在自动下载。所有输入、选择与临时私钥只在本页内存中，刷新或清空后不能恢复。浏览器不会将票据送往服务器。已下载的文件由使用者保管，摘要可能被猜测或关联，应按敏感元数据处理。
+
+### 票据范围与验证
+
+`oa-blind-review/v1` 对任务字段按固定顺序编码，使用 UTF-8 JSON 数组与 SHA-256。单题摘要包含任务、家族、用途、许可、版本、作者、错误码、证据、原始 A/B 及历史评阅。整批摘要绑定协议、Studio 版本、演示或真实入口、所有单题摘要的原始顺序与可审掩码。无需保持 JSON 缩进或对象属性顺序，任务行与候选顺序必须保持。
+
+票据只含协议、Studio 版本、入口类别、用途、整批摘要、审阅代号、逐题摘要及显示顺序和选择、临时签名公钥和签名。选择码为 `a`、`b`、`both_bad`、`equal`、`unsure`。每票使用浏览器 Web Crypto 的临时 ECDSA P-256 密钥与 SHA-256，私钥不导出。汇总前逐份校验范围、顺序、票数、代号、签名。任何文件无效则该次选择的全部文件不计入，之前已接收的有效票保留。重复代号、同一公钥或多于两份票均拒绝。已投票的会话不能同时汇总，已开始收票的会话不能切回个人审阅。
+
+**信任边界**　临时签名可发现签发后的内容变化，不能证明签发人身份。替换整份票据并使用另一对自签密钥仍需通过独立渠道核验指纹和审核员身份才能识别。浏览器不能确认同一人是否换了别名，不能阻止查看原文件、另开会话或伪报用途和许可。宿主负责身份、盲审材料准备、跨会话隔离、真实性与最终仲裁。未做身份认证、模型训练、线上外发或真人一致性研究。
+
+### Independent review
+
+Open Feedback → Blind review in three separate local sessions of the same Studio version. Each reviewer loads the same authorized input or the built-in fictional demo. Read the evidence, optionally swap the two candidates and choose by display position. Lock one decision per task and explicitly authorize the text-free ballot download. The coordinator reloads the same material, selects Reconcile and imports both ballots. Verify signer aliases and ballot fingerprints independently. Voting and reconciliation are separate roles.
+
+The coordinator normalizes swapped positions. Disagreements and missing evidence require human follow-up. Model decisions and prior votes remain hidden while voting. The browser checks signed task digests, order, version, use, eligibility, reviewer aliases and duplicate keys. Ephemeral signatures do not prove identity or independence. Hosts must enforce permissions, separation and adjudication. No source text is included in the ballot. Keep metadata within its authorized scope. No training labels are created.
+
+### 验证记录
+
+使用独立的临时回环服务和无头 Edge，执行下列脚本。三个脚本的参数均为新的本地证据目录。
+
+~~~text
+python -B scripts/console_ballots_smoke.py <ballot-output>
+python -B scripts/console_insights_smoke.py <evaluation-output>
+python -B scripts/console_lab_smoke.py <regression-output>
+~~~
+
+跨会话烟测使用两个虚构演示题与四个构造输入，检查中英文 1366、390、320 像素、顺序还原、冲突、均差、等价、待补、历史评阅人与作者拒绝、不同版本与内容拒绝、重复票拒绝、已签选择改动拒绝和票据无原文。混合许可家族隔离、20 句与 48 例评测、合成偏好去重及旧回归均通过。只有自动化浏览器验证，没有使用真人投票或真实业务材料。

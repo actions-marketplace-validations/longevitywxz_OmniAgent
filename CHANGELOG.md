@@ -1,5 +1,12 @@
 # Release history
 
+## 0.12.0 · 2026-12-15
+
+- Compare monthly and quarterly changes against the same subject across calendar boundaries.
+- Start the next period with a new table and an optional draft. Review missing and reordered claims, keep the Word base and record opt-in foreground time.
+- Compare external systems on 96 developmental tasks using the browser or CLI. Reference labels stay out of the exported task pack.
+- Collect two separate judgments and reconcile disagreements. Review receipts contain no candidate text. User identity and data rights still require independent confirmation.
+
 ## 0.11.0 · 2026-12-15
 
 - Recheck earlier Studio reports before relying on them. Version 0.10.0 could accept a negation inside a Chinese annual-change clause. Reopen the project and export a new copy if a report used this wording.

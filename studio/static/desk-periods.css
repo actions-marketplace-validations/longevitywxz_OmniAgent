@@ -1,0 +1,20 @@
+.period-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid #dde3ee;padding-top:14px;margin-top:16px}
+.period-bar button,.series-nav button{padding:6px 11px;min-height:35px;font-size:14px}
+.period-bar button:first-child,.series-nav button:first-child{background:#efedff;color:#4135bb;border-color:#ded9ff}
+.period-bar span,.period-stats b{font-variant-numeric:tabular-nums}
+.period-bar small{color:#66748e}
+.series-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.series-nav strong{margin-right:auto;overflow-wrap:anywhere}
+.period-list{border-left:2px solid #d6dbee;margin:14px 7px;padding-left:18px}
+.period-item{border-radius:14px;background:#fafbff;margin-bottom:14px;padding:16px;position:relative;border:1px solid #dce2ef;box-shadow:none;overflow-wrap:anywhere;min-width:0}
+.period-item:before{content:'';position:absolute;top:22px;left:-26px;width:10px;height:10px;border:2px solid white;border-radius:50%;background:#6c62df;box-shadow:0 0 0 1px #d2cdf0}
+.period-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;color:#53627b}
+.period-stats span{font-size:13px}
+.period-stats b{display:block;color:#1a2b48;font-size:19px;margin-top:2px}
+.period-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.period-form label{min-width:0;display:grid;gap:5px}
+.period-form label:first-child,.period-form label:last-child{grid-column:1/-1}
+.period-form :is(input,textarea){min-width:0;width:100%;max-width:100%;padding:10px}
+#periodError{color:#a61f26;margin:8px 0}
+#periodError:empty{display:none}
+@media(max-width:640px){.period-stats{grid-template-columns:1fr 1fr}.period-form{display:block}.period-form label{margin-bottom:10px}.period-list{margin-left:0;padding-left:12px}.period-item{padding:10px}.period-item:before{left:-20px}.series-nav strong{width:100%}.period-bar button{padding:6px 8px}.period-bar small{width:100%}}

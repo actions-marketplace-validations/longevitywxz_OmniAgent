@@ -43,6 +43,15 @@ A model scores 91% on two datasets. A draft cites the requested record R1. Its f
 
 ## Quick start
 
+**[Get 0.12.0 on GitHub](https://github.com/longevitywxz/OmniAgent/releases/tag/v0.12.0)** · [Cross-domain results](https://longevitywxz.github.io/OmniAgent/benchmark.html#cross) · [Compare your system locally](https://longevitywxz.github.io/OmniAgent/benchmark.html#compare)
+
+The PyPI quick start installs the version on that channel. For 0.12.0, use the Windows installer or install the downloaded GitHub wheel from its directory.
+
+```sh
+python -m pip install "./omniagent_evidence-0.12.0-py3-none-any.whl[studio]"
+omniagent studio
+```
+
 ### Studio
 
 ```sh

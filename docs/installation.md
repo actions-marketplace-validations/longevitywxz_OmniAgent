@@ -2,9 +2,9 @@
 
 ## Windows x64
 
-从 [GitHub Releases](https://github.com/longevitywxz/OmniAgent/releases) 选择同版本的 **OmniAgent-Setup-0.11.0.exe** 和 SHA256SUMS.txt。下载后可在 PowerShell 执行 `Get-FileHash .\OmniAgent-Setup-0.11.0.exe -Algorithm SHA256`，逐字核对摘要。安装程序未签名，请遵守本机软件安装策略。
+从 [GitHub Releases](https://github.com/longevitywxz/OmniAgent/releases) 选择同版本的 **OmniAgent-Setup-0.12.0.exe** 和 SHA256SUMS.txt。下载后可在 PowerShell 执行 `Get-FileHash .\OmniAgent-Setup-0.12.0.exe -Algorithm SHA256`，逐字核对摘要。安装程序未签名，请遵守本机软件安装策略。
 
-1. 双击，核对提示中的版本和目录，确认安装。当前用户安装到 `%LOCALAPPDATA%\Programs\OmniAgent\0.11.0`，创建开始菜单快捷方式并启动工作台。不需要管理员权限、Python、Git 或联网下载依赖。适用 Windows 10/11 x64、.NET Framework 4.8 和系统浏览器。
+1. 双击，核对提示中的版本和目录，确认安装。当前用户安装到 `%LOCALAPPDATA%\Programs\OmniAgent\0.12.0`，创建开始菜单快捷方式并启动工作台。不需要管理员权限、Python、Git 或联网下载依赖。适用 Windows 10/11 x64、.NET Framework 4.8 和系统浏览器。
 2. 在浏览器选择自己的 Excel 或 CSV 和报告。终端显示本机地址。默认端口 8765，占用时在后续 20 个端口中选择空闲位置。相同安装路径及版本的服务可以复用，保留的项目与浏览器及端口有关。
 3. 按 Ctrl+C 停止服务。下次从开始菜单或安装目录的 **OmniAgent.cmd** 打开。开始菜单快捷方式失败时，直接运行该文件。
 4. 卸载前先导出需要保留的结果并停止服务。在安装目录双击 **Uninstall.cmd**，输入 y 确认。卸载按清单校验，跳过已修改或自行添加的文件，不清除浏览器保存的项目。升级使用新版本目录。同版本已存在时拒绝覆盖，先打开已有版本或卸载再装。
@@ -14,18 +14,20 @@ Desktop bundle includes the SDK, Studio, document readers and a private CPython 
 For a portable installation without shortcuts or auto-launch, run the following from a terminal. Choose a **new** folder. To retain browser projects use the same port.
 
 ```powershell
-.\OmniAgent-Setup-0.11.0.exe --portable "D:\Apps\OA-0.11.0"
-D:\Apps\OA-0.11.0\OmniAgent.cmd --no-browser --port 8766
+.\OmniAgent-Setup-0.12.0.exe --portable "D:\Apps\OA-0.12.0"
+D:\Apps\OA-0.12.0\OmniAgent.cmd --no-browser --port 8766
 ```
 
 For a source checkout on Windows the optional [source launcher](启动说明.md) still uses an existing Python environment.
 
 ## Python 3.11+
 
+For 0.12.0 download the wheel from the [GitHub release](https://github.com/longevitywxz/OmniAgent/releases/tag/v0.12.0) and run the following commands in its directory.
+
 Use a virtual environment. From 0.10.0 onward both the SDK and the workspace code ship in one wheel. Choose the Studio extra for the local server and document readers. On an older release, install from the matching source checkout instead.
 
 ```sh
-python -m pip install "omniagent-evidence[studio]>=0.11.0"
+python -m pip install "./omniagent_evidence-0.12.0-py3-none-any.whl[studio]"
 omniagent doctor
 omniagent demo
 omniagent studio
@@ -77,8 +79,8 @@ Use a Windows x64 Python 3.12 environment with pip, build, setuptools 77+ and .N
 
 ```powershell
 python -m build --wheel --outdir ..\oa-dist
-python scripts/windows/build.py --out ..\oa-dist --wheel ..\oa-dist\omniagent_evidence-0.11.0-py3-none-any.whl
-python scripts/windows/smoke.py ..\oa-dist\OmniAgent-Setup-0.11.0.exe
+python scripts/windows/build.py --out ..\oa-dist --wheel ..\oa-dist\omniagent_evidence-0.12.0-py3-none-any.whl
+python scripts/windows/smoke.py ..\oa-dist\OmniAgent-Setup-0.12.0.exe
 ```
 
 Run the smoke test from a Python environment with the Studio dependencies. It tests the portable setup, starts the embedded runtime without a system Python on PATH, checks live Excel and Word imports and a correction flow, verifies launcher reuse, then tests the uninstaller with an unlisted file. The temporary directory retains that test file as evidence. The graphical confirmation, menu shortcut and browser auto-open require a separate desktop check.

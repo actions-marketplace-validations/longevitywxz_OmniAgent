@@ -1,7 +1,7 @@
 'use strict';
 // Project Word files are kept in IndexedDB. Only edited body text is carried forward.
 // Never carry the approval footer, reviewer identity or previous verification into a new check.
-const deskBuild='0.11.0';
+const deskBuild='0.12.0';
 async function encodeWord(file){
  const bytes=new Uint8Array(await file.arrayBuffer());
  let s='';
@@ -37,7 +37,7 @@ function changeDetails(x){
  const impact=x.impact;
  if(!impact)return '';
  const mark=`<div class="digest">${H(impact.before.slice(0,12))} → ${H(impact.after.slice(0,12))}</div>`;
- return `${mark}${versionTable(currentImpact(x))}${changeSummary(x)}`
+ return `${mark}${versionTable(currentImpact(x),impact.paired)}${changeSummary(x)}`
 }
 function previousNotes(x){
  return [...(x.proofs||[]).filter(Boolean),...(x.comments||[]),...x.r.entries.filter(e=>e.reviewer&&e.note).map(e=>({...e,who:e.reviewer}))]
@@ -62,6 +62,7 @@ function previewBody(x,mode){
  const item=e=>`<li>${state(e.status)} ${H(e.revised)}<small>${H(e.reason)}</small></li>`;
  const empty=`<small>${T('无','None')}</small>`;
  return `<p>${H(x.name)} · ${H(x.files[x.primary].name)} <span class="digest">${H(x.files[x.primary].sha.slice(0,12))}</span></p>
+ ${scopeWarning(r)}
  ${info(layoutText(mode),mode==='preserved'?'good':'warn')}
  ${x.firstWord?B('deliveryOriginal:'+x.id,T('下载首次上传的 Word','Download initial Word')):''}
  <div class="preview-grid"><section><h3>${T('本次修订','Edits')} · ${edits.length}</h3>
@@ -106,7 +107,7 @@ $('rebaseWord').addEventListener('change',()=>run(()=>locked(async()=>{
 })));
 async function resumeProject(x){
  reset();p=copy(x);
- if(p.r&&p.r.engine!==deskBuild){
+ if(p.r&&(p.r.engine!==deskBuild||!p.r.inventory)){
   const previous=p.r;
   try{
    const result=await api(payload());
@@ -136,7 +137,7 @@ async function deliveryAction(a,b){
   return bundle(true)
  }
  if(a==='deliveryPreview'){
-  if(x.r.engine!==deskBuild){await resumeProject(x);return toast(T('已使用新版重新核验，请查看后再预览。','Rechecked with this release. Review before previewing.'))}
+  if(x.r.engine!==deskBuild||!x.r.inventory){await resumeProject(x);return toast(T('已使用新版重新核验，请查看后再预览。','Rechecked with this release. Review before previewing.'))}
   const status=await wordPlan(x);
   return deliveryDialog(T('交付预览','Delivery preview'),previewBody(x,status.mode))
  }

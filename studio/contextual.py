@@ -88,15 +88,24 @@ def review(source, rule, candidate, numbers_only=False):
     return result
 
 
-def _hits(vocabulary, text):
+def _hits(vocabulary, text, column=""):
     found = []
     for value in sorted(vocabulary, key=len, reverse=True):
         if not value or len(value)>128:
             continue
         pattern = re.escape(value)
+        if value.isdigit() and column.lower() in ('季度','季','quarter','q') and 1<=int(value)<=4:
+            pattern=r'(?:第?['+'一二三四'[int(value)-1]+value+r']季度|'+pattern+r')'
+        elif value.isdigit() and column.lower() in ('月','月份','month') and 1<=int(value)<=12:
+            pattern=r'(?:0?'+str(int(value))+r'月|'+pattern+r')'
         if re.fullmatch(r'[一二三四]季度', value):
             pattern = '第?' + pattern
-        matches = list(re.finditer(r'(?<![A-Za-z0-9])'+pattern+r'(?![A-Za-z0-9])', text, re.I))
+        # In Chinese a name may directly precede a year. Keep the identifier
+        # boundary for ordinary digits and for Latin or numeric names.
+        right = r'(?![A-Za-z0-9])'
+        if re.fullmatch(r'[\u3400-\u9fff]+',value):
+            right = r'(?:(?![A-Za-z0-9])|(?=[1-9][0-9]{3}年))'
+        matches = list(re.finditer(r'(?<![A-Za-z0-9])'+pattern+right, text, re.I))
         if matches and not any(a<=matches[0].start()<b for a,b,_ in found):
             found.append((matches[0].start(), matches[0].end(), value))
     return sorted(found)
@@ -161,14 +170,14 @@ def extract(source, text, rule, *, mode='auto', excluded=()):
         cells = ['']*len(cols)
         ambiguous = False
         for k in keys:
-            hits = _hits(vocab[k], stub)
+            hits = _hits(vocab[k], stub, cols[k])
             if forced and k in forced.get('keys', {}):
                 hits = []
                 if not disabled:
                     cells[k] = forced['keys'][k]
                     inherited.append(f'分别并列：{cols[k]}={cells[k]}，按明确顺序绑定')
                 # Remove the whole parallel subject list from number parsing.
-                for _,_,value in _hits(vocab[k], stub):
+                for _,_,value in _hits(vocab[k], stub, cols[k]):
                     stub = re.sub(re.escape(value), ' ', stub, flags=re.I)
             elif len(hits)==1:
                 cells[k] = hits[0][2]
@@ -215,7 +224,7 @@ def extract(source, text, rule, *, mode='auto', excluded=()):
         # semantic review. This must not turn unknown/qualified prose into fact.
         residual = claims.CITE.sub(' ', part)
         for k in keys:
-            for a,b,_ in reversed(_hits(vocab[k],residual)):
+            for a,b,_ in reversed(_hits(vocab[k],residual,cols[k])):
                 residual=residual[:a]+' '*(b-a)+residual[b:]
         for term in [*(cols[v] for v in metrics),nums[0],cells[unit] if unit is not None else '']:
             if term:
@@ -241,7 +250,7 @@ def extract(source, text, rule, *, mode='auto', excluded=()):
             previous={};last_metric=None;offset+=len(line);continue
         if re.match(r'^\s*#{1,6}\s',raw):
             title={};title_unit='';previous={};last_metric=None
-        key_hits={k:_hits(vocab[k],raw) for k in keys}
+        key_hits={k:_hits(vocab[k],raw,cols[k]) for k in keys}
         no_metric=not any(re.search(re.escape(cols[v]),raw,re.I) for v in metrics)
         stripped=raw
         for hits in key_hits.values():
@@ -269,7 +278,7 @@ def extract(source, text, rule, *, mode='auto', excluded=()):
             if re.match(r'^(?:以下\s*)?(?:单位\s*[:：为]|金额均以|数值均以)',part):
                 title_unit=''
             # A condition-only prefix is attached only within this sentence.
-            prefix={k:_hits(vocab[k],part) for k in keys}
+            prefix={k:_hits(vocab[k],part,cols[k]) for k in keys}
             remainder=part
             for hits in prefix.values():
                 for a,b,_ in reversed(hits):remainder=remainder[:a]+' '*(b-a)+remainder[b:]

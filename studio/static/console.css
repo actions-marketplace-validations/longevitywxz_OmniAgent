@@ -265,3 +265,21 @@ main:has(#metrics:not([hidden])) header h1,main:has(#feedback:not([hidden])) hea
  .study-tools button{padding:6px 9px}
  .case-filters{gap:5px}.case-filters button{font-size:12px;padding:7px 6px}
 }
+/* Blind review and reconciliation */
+#realPanel pre{background:#f6f8fe;color:#182548;padding:14px;line-height:1.65}
+#realPanel .ballot-action{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
+.ballot-action label{font-size:14px}
+.ballot-modes{border-top:1px solid #e2e6f1;margin-top:15px;padding-top:17px}
+.ballot-work{margin-top:14px;padding:16px;border:1px solid #e0e5f4;border-radius:14px}
+.ballot-work h3{font-size:15px;margin:10px 0}
+.ballot-work .blind-pair>div{border:1px solid #dfe3f1;border-radius:12px;padding:12px}
+#realPanel .blind-pair pre{padding:2px 0 0;background:white;margin:5px 0;max-height:320px}
+.blind-pair b{display:inline-grid;place-items:center;font:600 13px/1.5 system-ui;color:#4338ca;background:#efefff;border-radius:8px;width:28px;height:28px}
+#batchDigest,#receiptSig,#voteReceipts code{display:block;overflow-wrap:anywhere}
+#voteReceipts{display:flex;gap:12px;flex-wrap:wrap}
+.ballot-result{padding:12px 0;border-top:1px solid #e8eaf5}
+.ballot-result summary{font-size:14px}
+#realPanel label{max-width:100%}
+#realPanel button[aria-pressed=true]{background:#5143ce;color:white}
+#realPanel button:disabled{cursor:not-allowed}
+@media(max-width:650px){.ballot-work{padding:9px}.blind-pair{grid-template-columns:1fr}}

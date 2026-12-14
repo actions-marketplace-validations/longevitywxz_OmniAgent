@@ -78,7 +78,13 @@ header{min-height:64px}
 .intro32 p{font-size:16px;max-width:66ch}
 .intro32 .actions{margin:0;gap:8px;flex-wrap:nowrap}
 .intro32 .actions>*{font-size:15px;padding:13px 16px}
-.intro32 .rowlink{font-size:13px;gap:13px;margin-top:8px;justify-content:center}
+.intro32 .rowlink{font-size:13px;gap:10px;margin-top:8px;justify-content:center}
+.benchCompare{font-weight:650;background:#e6e8ff;padding:4px 8px;border-radius:6px}
+.benchCompare .icon{height:15px;width:15px;vertical-align:-3px}
+@media(min-width:981px){
+ .intro32>div:last-child{flex:none}
+ :lang(en) .intro32 h1{font-size:clamp(28px,2.84vw,40px)}
+}
 #share{background:none;border:0;font-size:13px;padding:0;min-height:25px}
 #shareNote:empty{display:none}
 #sales{margin:20px 0 0;scroll-margin-top:4px}
@@ -291,7 +297,7 @@ function landing(){
  <h1>${t('Catch wrong numbers <em>and misquoted rows.</em>','交报告前，找出<em>写错的数字和引错的行。</em>')}</h1>
  <p>${t('Compare your report with its source. Review edits and flag statements that need more evidence.','拿原表对照 AI 写的报告。逐句查看依据，确认修订，单独标记无法核实的内容。')}</p></div>
  <div><div class="actions"><button class="primary" id="trySale">${t('Try 5 examples','试用五个场景')} →</button><a class="btn" href="#local">${t('Compare two CSVs','对照两张 CSV')}</a></div>
- <div class="rowlink"><a href="#install">${t('Check my Word file locally','在本机核对我的 Word')}</a><a href="benchmark.html">${t('Benchmarks','公开评测中心')}</a><button id="share">${icon('share')} ${t('Share','分享')}</button></div><small id="shareNote" role="status"></small></div></section>
+ <div class="rowlink"><a href="#install">${t('Check my Word file locally','在本机核对我的 Word')}</a><a class="benchCompare" href="benchmark.html#compare">${icon('check')} ${t('Compare locally','本地评测我的系统')}</a><button id="share">${icon('share')} ${t('Share','分享')}</button></div><small id="shareNote" role="status"></small></div></section>
  <section id="sales"></section>
  <section class="band"><h2>${t('What can slip through a read-through?','报告里容易漏掉哪些错误？')}</h2><div class="four">
  ${[['number',t('Incorrect values','数值写错'),t('The summary says 90. The workbook says 80.','报告写了 90 万元，原表只有 80 万元。')],['ref',t('Wrong references','引用错行'),t('Two rows share a value. Only one supports this claim.','两行销售额相同，只有一行属于华东一季度。')],['check',t('Mixed conditions','条件混用'),t('A Q2 result appears in a Q1 report.','第一季度的报告里，混入了第二季度的数据。')],['conflict',t('Conflicting records','原始记录冲突'),t('Two values for the same period need review.','同一地区同一季度出现两个金额，交给你复核。')]].map(([ic,k,v])=>`<article class="panel">${icon(ic)}<h3>${k}</h3><p>${v}</p></article>`).join('')}</div></section>
@@ -653,9 +659,10 @@ function init(){
  <div class="panel"><h3>${t('On your computer','电脑本地运行')}</h3><p>${t('Download and open Studio on Windows. In the report workspace, import the Excel source and Word draft, confirm the columns and review each edit. The browser sample exports plain TXT only.','在 Windows 下载并启动 Studio，进入报告工作台，依次导入 Excel 原表和 Word 文稿，确认列后逐项复核、导出修订稿。网页示例仅下载纯文本 TXT。')}</p><a class="btn primary" href="${gh}/releases/latest">${t('Download Studio','下载工作台')} ↗</a> <a href="${gh}/blob/main/docs/studio-guide.md">${t('Setup guide','安装说明')}</a></div></div>
  <div id="dev"><h2>OmniAgent Evidence SDK</h2>
  <p>${t('A draft may pass while the final answer cites the wrong row. Inspect the failed CI check on line 7.','草稿通过后，最终输出还可能改错引用。查看示例 PR 第 7 行被拦截的错误引用。')}</p>
- <pre>python -m pip install omniagent-evidence\nomniagent demo</pre>
- <nav><a href="guide.html">${t('Developer guide','开发指南')}</a><a href="${gh}/blob/main/docs/developer-console.md">${t('Local console','本机控制台')}</a><a href="${gh}/blob/main/docs/connection-lab.md">${t('Agent integrations','Agent 接入')}</a><a href="${gh}-Action-Example/pull/1">${t('Example PR','示例 PR')} ↗</a><a href="https://github.com/marketplace/actions/omniagent-evidence-check">GitHub Actions ↗</a></nav></div>
- <footer><span>OmniAgent 0.11.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
+ <p>${t('For 0.12.0, extract the GitHub source archive for this version and run these commands in the folder containing pyproject.toml.','如需 0.12.0，请从 GitHub 解压对应版本的源码包，在包含 pyproject.toml 的项目目录运行。')}</p>
+ <pre>python -m pip install .\nomniagent demo</pre>
+ <nav><a href="benchmark.html#compare">${t('Compare my system locally','在本机比较我的系统')}</a><a href="guide.html">${t('Developer guide','开发指南')}</a><a href="${gh}/blob/main/docs/developer-console.md">${t('Local console','本机控制台')}</a><a href="${gh}/blob/main/docs/connection-lab.md">${t('Agent integrations','Agent 接入')}</a><a href="${gh}-Action-Example/pull/1">${t('Example PR','示例 PR')} ↗</a><a href="https://github.com/marketplace/actions/omniagent-evidence-check">GitHub Actions ↗</a></nav></div>
+ <footer><span>OmniAgent 0.12.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
  interactions();
  let phase=0;
  function single(n){

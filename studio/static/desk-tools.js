@@ -24,7 +24,9 @@ function templateView(){
 function historyView(){
  const v=p.versions;
  return `<div class="spread"><h1>${T('项目、文件与审阅','Projects, files & review')}</h1>${link('/workspace#dashboard',T('打开经典项目库','Classic project library'))}</div>
- <section class="grid"><article><h2>${T('最近项目','Recent projects')}</h2>${projects(all)}
+ <section class="grid"><article><h2>${T('最近项目','Recent projects')}</h2>
+ ${seriesLinks(p.r?p:all.find(v=>v.r))}
+ ${projects(all)}
  ${all.some(x=>x.impact)?`<h3>${T('本期变化','Changes this period')}</h3>${all.filter(x=>x.impact).map(x=>B('deliveryChanges:'+x.id,x.name+' · '+x.impact.rows.length)).join('')}`:''}
  <details><summary>${T('证据库与我的文件','My files & evidence')}</summary>${all.map(x=>`<h3>${H(x.name)}</h3>${x.files.map(f=>`<p>${H(display(f))} · ${f.rows.length}<br><small>SHA256 ${H(f.sha)}</small></p>`).join('')}`).join('')}</details></article>
  <article><h2>${H(p.name||T('打开项目后查看版本','Open a project to see revisions'))}</h2>

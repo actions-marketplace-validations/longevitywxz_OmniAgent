@@ -87,10 +87,11 @@ def interpret(data,c,raw):
 
 
 def change_hint(text,info):
-    if info.get('semantic',{}).get('operation')!='annual_change':return None
+    if info.get('semantic',{}).get('operation') not in ('annual_change','period_change'):return None
     if info.get('status')!='MISMATCH' or not info.get('result'):return None
     number=Fraction(info['result']);magnitude=insights._format(abs(number))
     suffix='个百分点' if info.get('unit')=='个百分点' else '%'
     replacement='增长'+magnitude+suffix if number>0 else '下降'+magnitude+suffix if number<0 else '持平'
     changed=re.sub(r'(?:增长|下降|提高|提升|增加|减少|降低)(?:了)?[+-]?\d+(?:\.\d+)?(?:%|(?:个)?百分点)',replacement,text,count=1)
+    if changed==text and '持平' in text:changed=text.replace('持平',replacement,1)
     return changed if changed!=text else None

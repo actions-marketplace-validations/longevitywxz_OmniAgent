@@ -29,8 +29,8 @@ async function persist(){
  p.modified=now();await dbop('put',copy(p));all=[copy(p),...all.filter(x=>x.id!==p.id)]
 }
 function go(to){drawer=false;if(location.hash==='#'+to)render();else location.hash=to}
-function pane(name){drawer=false;page=name;render();window.scrollTo(0,0)}
-function reset(){affectedOnly=false;openMap=false;guide=0;issueType="";sortRisk=false;drawer=false;p=fresh();focus=0;undo=[];gen++;only=false;filter=false}
+function pane(name){if(name!=='check')stopTiming();drawer=false;page=name;render();window.scrollTo(0,0)}
+function reset(){stopTiming();affectedOnly=false;openMap=false;guide=0;issueType="";sortRisk=false;drawer=false;p=fresh();focus=0;undo=[];gen++;only=false;filter=false}
 function invalidate(){affectedOnly=false;p.proofs=[];p.excludeContext=[];p.impact=null;issueType="";filter=false;p.r=null;p.edits={};undo=[];gen++;focus=0}
 function sourcePanel(){
  const f=src();
@@ -105,7 +105,7 @@ function readForm(){
  if($('name'))p.name=$('name').value;
  if($('mode'))p.mode=$('mode').value
 }
-function payload(){return {numbersOnly:!!p.numbersOnly,contextMode:p.contextMode||'auto',excludeContext:p.excludeContext||[],source:src(),documentMap:p.files.map((_,i)=>i===p.primary?-1:i>p.primary?i-1:i),others:p.files.filter(x=>x!==src()),text:p.text,rule:src().rule,mode:p.mode,edits:p.edits,comments:p.comments}}
+function payload(){return {priorInventory:p.priorInventory,numbersOnly:!!p.numbersOnly,contextMode:p.contextMode||'auto',excludeContext:p.excludeContext||[],source:src(),documentMap:p.files.map((_,i)=>i===p.primary?-1:i>p.primary?i-1:i),others:p.files.filter(x=>x!==src()),text:p.text,rule:src().rule,mode:p.mode,edits:p.edits,comments:p.comments}}
 async function verify(push=true){
  if(!src()?.rows?.length||!p.text.trim())throw Error(T('请导入原始表格并输入报告。','Select a table and provide a report.'));
  if(!src().rule.keys.length||src().rule.value<0)throw Error(T('请至少选择一个条件和一个指标。','Choose a key and a metric.'));
@@ -199,6 +199,7 @@ function route(){const k=location.hash==='#projects'?'history':location.hash.sli
 async function act(cmd){
  const [a,b,c]=cmd.split(':');const i=Number(b);
  readForm();
+ if(a.startsWith('period'))return periodAction(a,b);
  if(a.startsWith('delivery'))return deliveryAction(a,b);
  if(a.startsWith('focus'))return focusAction(a,b);
  switch(a){

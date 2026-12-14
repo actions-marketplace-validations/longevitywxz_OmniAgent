@@ -1,6 +1,6 @@
 # Excel and Word Office.js add-ins
 
-Release ZIPs already contain `dist`. From the extracted directory run `node serve.mjs --cert YOUR_CERT.pem --key YOUR_KEY.pem`, then sideload `dist/manifest-excel.xml` or `dist/manifest-word.xml`. Catalog manifest version 1.0.0.0 is the Office validator minimum; the product is OmniAgent 0.11.0.
+Release ZIPs already contain `dist`. From the extracted directory run `node serve.mjs --cert YOUR_CERT.pem --key YOUR_KEY.pem`, then sideload `dist/manifest-excel.xml` or `dist/manifest-word.xml`. Catalog manifest version 1.0.0.0 is the Office validator minimum; the product is OmniAgent 0.12.0.
 
 `node build.mjs` builds `dist` plus separate Excel/Word XML manifests. Serve dist on **HTTPS localhost:9443** using a certificate you choose, then sideload the matching manifest via Office's add-in upload/developer workflow. No certificate, Office setting or registry change is made by this repository. For nonlocal deployment, change all manifest URLs to your approved HTTPS host before validation.
 

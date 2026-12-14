@@ -2,7 +2,7 @@
 window.makeConsoleInsights=({L,state,sample,choices,exact,validateEvaluation,groupId,scoreName,passed})=>{
  const annual=clone(window.oaCases.annual), trace=window.oaCases.trace;
  let dataset='annual',filter='all',selection='',versionPair=false,issue='',sourceError=false;
- let mode='synthetic',real=[],realIssue='',inputSeq=0,localSeq=0;
+ let mode='synthetic',inputSeq=0,localSeq=0;
  const context=new Map(),evalFamilies=new Set(),evalIds=new Set();
  const lock=rows=>rows.forEach(r=>{evalFamilies.add(r.family);evalIds.add(r.id)});
  lock([...annual.rows,...trace.rows,...sample.rows]);
@@ -48,7 +48,7 @@ window.makeConsoleInsights=({L,state,sample,choices,exact,validateEvaluation,gro
  function replace(kind,file=null){
   dataset=kind;state.imported=file;state.model=state.compare=null;
   versionPair=false;filter='all';selection='';context.clear();localSeq++;issue='';sourceError=false;
-  if(file)lock(file.rows);
+  if(file){lock(file.rows);ballots.refreshScope()}
   evaluation();
  }
  fetch('/console-run.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(file=>{
@@ -221,95 +221,26 @@ window.makeConsoleInsights=({L,state,sample,choices,exact,validateEvaluation,gro
   const items=state.confirmed.map(x=>kind==='preferences'?x.pair:x.trace).filter(Boolean);
   return [...new Map(items.map(x=>[JSON.stringify(x),x])).values()];
  }
- const reviewKeys=['task','family','purpose','permission','version','code','evidence','a','b','reviews'];
- function validReal(file){
-  if(!exact(file,['kind','rows'])||file.kind!=='real-traces'||!Array.isArray(file.rows)||!file.rows.length||file.rows.length>500)throw Error();
-  const seen=new Set();
-  for(const row of file.rows){
-   if(!exact(row,reviewKeys)||[row.task,row.family,row.version].some(k=>!validText(k))||seen.has(row.task)||
-     !['local-only','redistribution'].includes(row.permission)||!['evaluation','feedback'].includes(row.purpose)||
-     !validText(row.code,60)||!/^[A-Z][A-Z0-9_]*$/.test(row.code)||row.code==='MATCH'||
-     ![row.evidence,row.a,row.b].every(s=>validText(s,40000))||row.a===row.b||
-     !Array.isArray(row.reviews)||row.reviews.length>20||
-     row.reviews.some(v=>!exact(v,['reviewer','choice'])||!validText(v.reviewer)||!['a','b','unsure'].includes(v.choice))||
-     new Set(row.reviews.map(v=>v.reviewer)).size!==row.reviews.length)throw Error();
-   seen.add(row.task);
-  }
-  return file.rows;
- }
- let realSelection=0,realSeq=0;
  const tiles=items=>'<div class="quality-tiles">'+items.map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>';
- const preferred=r=>r.reviews.filter(v=>v.choice!=='unsure');
- const judgeable=r=>preferred(r).length>=2;
- const consistent=r=>judgeable(r)&&new Set(r.reviews.map(v=>v.choice)).size===1;
+ const ballots=window.makeBallotDesk({L,choices,exact,tiles,frac,validText,readFile,evalIds,evalFamilies,state,redraw:quality});
  function quality(){
   const all=state.confirmed,pairs=all.filter(r=>r.pair),dedup=unique('preferences');
-  const seenFamilies=new Set([...evalFamilies,...real.filter(x=>x.purpose==='evaluation').map(x=>x.family)]);
-  const overlap=r=>r.purpose==='feedback'&&(seenFamilies.has(r.family)||evalIds.has(r.task));
-  const selected=real[realSelection];
   const pairTypes=new Set(all.filter(x=>!x.trace.matched).map(x=>x.trace.outcome));
   $('quality').innerHTML='<article class="lab-card"><div class="study-tools"><h2>'+L('反馈数据质量','Feedback quality')+'</h2>'+
-   ['synthetic','real'].map(k=>'<button data-pool="'+k+'" aria-pressed="'+(mode===k)+'">'+(k==='real'?L('受控真实轨迹','Controlled real traces'):L('合成回归','Synthetic regression'))+'</button>').join('')+'</div>'+
+   ['synthetic','real'].map(k=>'<button data-pool="'+k+'" aria-pressed="'+(mode===k)+'">'+(k==='real'?L('独立双审','Blind review'):L('合成回归','Synthetic regression'))+'</button>').join('')+'</div>'+
    (mode==='synthetic'?tiles([
     [L('原始确认事件','Confirmed events'),all.length],[L('唯一偏好模板','Unique templates'),dedup.length],
     [L('重复偏好对','Repeated pairs'),pairs.length-dedup.length],[L('故障类型','Failure types'),pairTypes.size],
     [L('唯一轨迹','Unique traces'),unique('traces').length],[L('真实独立任务','Independent tasks'),0],
     [L('独立人工裁决','Independent reviews'),frac(0,all.length)],[L('训练金标','Training gold'),0]])+
     '<p>'+L('相同版本、源表、规则与偏好方向仅导出一份。确认替代数据不会产生真实任务或独立偏好标签。','Export keeps one copy per version, policy, source and preference direction. Approving a fixture does not create a real task or independent preference label.')+'</p>':
-   tiles([
-    [L('申报任务 ID','Declared task IDs'),real.length],[L('来源家族','Families'),new Set(real.map(x=>x.family)).size],
-    [L('故障类型','Failure types'),new Set(real.map(x=>x.code)).size],
-    [L('人工已审','Human review'),frac(count(real,x=>x.reviews.length>0),real.length)],
-    [L('双审方向一致','Agreement · 2+ choices'),frac(count(real,consistent),count(real,judgeable))],
-    [L('用途重叠 · 隔离','Overlaps · isolated'),count(real,overlap)],
-    [L('许可再分发','Redistribution declared'),count(real,r=>r.permission==='redistribution')],
-    [L('可训练金标','Training gold'),0],
-    [L('核实独立任务','Verified independent tasks'),L('未核实','Unverified')],
-    [L('独立裁决','Independent adjudication'),L('未核实','Unverified')],
-    [L('双审任务','Double reviewed'),frac(count(real,judgeable),real.length)],
-    [L('可训练偏好','Training-ready pairs'),0]])+
-    '<p>'+L('独立任务数未经宿主核实。按申报任务号与家族检查本页用途重叠，评测与重叠任务只读。审核员编号和分发许可均为本地声明，独立裁决与跨会话隔离须由宿主证明。仅在内存查看，不训练、不上传、不导出原文。','Task independence is unverified. Evaluation tasks and overlaps by declared ID or family are read-only. Reviewer IDs and distribution rights are declarations. The host must verify independent adjudication and isolation across sessions. In memory only. No training, uploads or raw exports.')+'</p>')+'</article>';
+   ballots.summary())+'</article>';
   $('quality').querySelectorAll('[data-pool]').forEach(b=>b.onclick=()=>{mode=b.dataset.pool;quality()});
   $('syntheticPanel').hidden=mode!=='synthetic';
   $('realPanel').hidden=mode!=='real';
-  if(mode!=='real')return;
-  const blocked=selected&&(overlap(selected)||selected.purpose==='evaluation');
-  $('realPanel').innerHTML='<article class="lab-card"><h2>'+L('同一任务的两个候选','Two candidates from the same task')+'</h2>'+
-   '<p>'+L('仅导入已获本地审阅许可的失败轨迹。每个任务一行。标识使用代号，移除不必要的个人信息。再次导入会替换当前真实轨迹和本页新增判断。','Use authorized local review data only. One row per task. Use aliases and remove personal information. Import replaces this panel and any session reviews.')+'</p>'+
-   '<label><input type="checkbox" id="rights"> '+L('我已获许可在本机审阅这些材料','I have permission to review this material locally')+'</label>'+
-   '<div class="toolbar"><button id="realImport" disabled>'+L('导入真实轨迹','Import real traces')+'</button><input type="file" accept=".json" id="realFile" hidden>'+
-   '<button id="realTemplate">'+L('下载空白格式','Download blank template')+'</button><button id="forgetReal">'+L('清空真实轨迹','Clear real traces')+'</button></div>'+
-   '<p class="bad" role="alert" id="realError">'+(realIssue?L('导入被拒绝。请核对许可、用途、重复任务、人工意见和内容。','Rejected. Check permission, purpose, task uniqueness, reviews and content.'):'')+'</p>'+
-   '<details><summary>'+L('允许字段和选项','Allowed fields and options')+'</summary><pre>permission = local-only | redistribution\npurpose = feedback | evaluation\nreviews = [{ "reviewer": "...", "choice": "a" | "b" | "unsure" }]</pre></details>'+
-   (selected?'<div class="toolbar"><select id="realChoose">'+choices(real.map((x,i)=>[String(i),x.task+' · '+x.family+(overlap(x)?' ⚠':'')]),String(realSelection))+'</select>'+
-    '<span>'+esc([selected.version,selected.code,selected.permission,selected.purpose].join(' · '))+'</span></div>'+
-    '<h3>'+L('依据','Evidence')+'</h3><pre>'+esc(selected.evidence)+'</pre><div class="lab-pair"><div>A<pre>'+esc(selected.a)+'</pre></div><div>B<pre>'+esc(selected.b)+'</pre></div></div>'+
-    (blocked?'<p class="warning" id="isolated">'+L('评测或重叠任务，已隔离。','Evaluation or overlapping task. Isolated.')+'</p>':
-     '<div class="toolbar"><label>'+L('审核员代号','Reviewer alias')+' <input id="judgeId" maxlength="100"></label><select id="choice"><option value="unsure">'+L('无法判断','Unsure')+'</option><option value="a">A</option><option value="b">B</option></select>'+
-     '<button id="judge">'+L('确认并记录判断','Confirm judgment')+'</button></div><p id="reviewWarn" class="bad"></p>')+
-    '<details><summary>'+L('已记录意见','Recorded reviews')+' · '+selected.reviews.length+'</summary><pre>'+esc(pretty(selected.reviews))+'</pre></details>':'')+'</article>';
-  $('rights').onchange=()=>{$('realImport').disabled=!$('rights').checked};
-  $('realTemplate').onclick=()=>download('local-review-template.json',{kind:'real-traces',rows:[Object.fromEntries(reviewKeys.map(k=>[k,k==='reviews'?[]:k==='permission'?'local-only':k==='purpose'?'feedback':'']))]});
-  $('realImport').onclick=()=>$('realFile').click();
-  $('realFile').onchange=async e=>{
-   const token=++realSeq;
-   try{
-    const file=await readFile(e.target.files[0]);if(token!==realSeq)return;
-    if(!$('rights').checked)throw Error();
-    real=validReal(file);realSelection=0;realIssue='';
-   }catch{if(token!==realSeq)return;realIssue='invalid'}
-   quality();
-  };
-  $('forgetReal').onclick=()=>{realSeq++;real=[];realSelection=0;realIssue='';quality()};
-  if(selected)$('realChoose').onchange=e=>{realSelection=Number(e.target.value);quality()};
-  if(selected&&!blocked)$('judge').onclick=()=>{
-   const reviewer=$('judgeId').value.trim();
-   if(!validText(reviewer)||selected.reviews.length>=20||selected.reviews.some(x=>x.reviewer===reviewer)){
-    $('reviewWarn').textContent=L('请使用非空、未重复的代号。每题最多 20 人。','Use a new reviewer alias. Up to 20 per task.');return;
-   }
-   selected.reviews.push({reviewer,choice:$('choice').value});quality();
-  };
+  if(mode==='real')ballots.render();
+  else $('realPanel').replaceChildren();
  }
- function clear(){real=[];realSeq++;localSeq++;realSelection=0;mode='synthetic';context.clear()}
+ function clear(){ballots.clear();localSeq++;mode='synthetic';context.clear()}
  return {evaluation,quality,unique,clear};
 };

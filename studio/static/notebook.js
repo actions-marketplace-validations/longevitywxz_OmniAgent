@@ -77,7 +77,7 @@ function snapshot(){
   return {claim:c,result:r,correction:correction(c,r,i,p.changes),proof:r.evidence_rows.map(k=>({file:f.name,sheet:f.sheet,sha:f.sha,ref:'R'+(k+1),line:f.lines[k],cells:f.rows[k]}))}
  });
  return {pendingDetail:breakdown(p.items,p.decisions,file),project:p.name,time:now(),report:p.text,reportFile:p.reportFile,reportSha:p.reportSha,sources,entries,tally,
- unresolved:entries.filter(x=>unresolved(x.result)).length,unparsed:copy(p.skips),manual:copy(p.changes),version:'0.11.0'}
+ unresolved:entries.filter(x=>unresolved(x.result)).length,unparsed:copy(p.skips),manual:copy(p.changes),version:'0.12.0'}
 }
 function summary(a){return `${a.entries.length} 条声明 · ${a.unresolved} 条待复核 · ${a.unparsed.length} 个未核验片段`}
 function deliver(a){

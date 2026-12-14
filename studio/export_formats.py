@@ -133,6 +133,8 @@ def details(metadata):
 def scope(metadata):
     calc, conflicts = details(metadata)
     hints = []
+    if metadata.get('scopeGap'):
+        hints.append('上期内容未对应，请核对本期范围')
     if metadata.get('numbersOnly'):
         hints.append('仅核数值，不要求引用')
     if calc or conflicts:

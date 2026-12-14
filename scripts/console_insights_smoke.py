@@ -96,16 +96,15 @@ def check(page,home,output,width,locale,archive):
     page.check('#rights')
     doc=download('#realTemplate')
     row=doc['rows'][0]
-    row.update(task='qa-test',family='isolated',version='test',code='MISMATCH',
+    row.update(task='qa-test',family='isolated',version='test',code='MISMATCH',author='author',
                evidence='Synthetic fixture',a='First',b='Second')
     doc['rows'].append(dict(row,task='qa-other',family='year-revenue'))
     page.set_input_files('#realFile',payload(doc))
     expect(page.locator('#realChoose option')).to_have_count(2)
-    for reviewer in ('X','Y'):
-        page.fill('#judgeId',reviewer)
-        page.select_option('#choice','b')
-        page.click('#judge')
-    assert '100.0%' in page.locator('#quality').inner_text()
+    page.fill('#judgeId','X')
+    page.select_option('#choice','b')
+    page.click('#judge')
+    assert page.is_disabled('#judge')
     assert page.locator('#quality b').last.text_content()=='0'
     page.select_option('#realChoose',index=1)
     page.wait_for_selector('#isolated')
