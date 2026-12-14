@@ -1,30 +1,41 @@
-# Report review · 报告复核
+# 报告核验 · Report review
 
-[Install / 安装](installation.md) · [Sales walkthrough](clips/sales.mp4) · [Developer console](developer-console.md) · [Classic workspace](studio-guide.md)
+[安装 / Install](installation.md) · [字段与上下文](contextual.md) · [计算与一致性](insights.md) · [文件格式](export-formats.md) · [Developer console](developer-console.md) · [Classic workspace](studio-guide.md)
+
+## 用自己的文件核验
+
+1. 从工作台选择“检查自己的文件”，将 Excel 与 Word 一起拖入，或先选原表，再粘贴报告。只有报告时可直接进入“内部一致性”，查找同一指标的不同表述。浏览器官网的 CSV 示例与本机 Studio 的文档处理范围不同。
+2. 确认推荐的工作表和列。地区、时间、版本等用作条件。销售额、利润等可以同时选为指标。保留区分记录所需的全部条件，否则可能合并不同记录。支持一个共享单位列，多个计量口径请分开核验。其他表按字段名和完整条件匹配。若只有辅助表含目标行，请切换主表。
+3. 默认同时检查数值和引用。R1 指当前表的首条数据记录，Excel 坐标按实际物理行显示。只关心数值时，可勾选“只核对数值”。仍会检查已有的显式引用、语义限定与来源冲突。该模式下通过的无引声明会注明未添加引用。
+4. 选择只检查、建议修正或自动修正。检查每条声明的来源和继承条件。可关闭继承，也可对单项撤回并复核。J / K 切换待办，点击正文定位单元格。“接受并处理下一项”与批量预览都会重新核验。明确单一来源可同时建议改值和补引。缺单位、含糊指代、冲突或无法识别的段落仍需人工判断。
+5. 查看计算明细、内部冲突和未覆盖段落。自动复算使用主表及支持的明确句式。也可以[手工复算](calculations.md)。同一报告没有发现内部矛盾，只能说明未检出冲突。请勿据此推断原始数据正确。
+6. 复制摘要或下载 Word、带修订痕迹的 Word、Excel 证据、PDF 摘要、JSON 或 ZIP。ZIP 内含原稿、修订稿、HTML 修改记录、Excel 和 JSON。另两个格式单独下载。导出会对当前文本复核。Word 主要处理正文和表格段落，手动编辑原文或换表时采用已修改的正文可能重建排版，交付前请打开检查。
+
+## 复用、协作和版本
+
+- 证据库支持复用表格和更新主表。手动选取新版后自动复核上次修订稿，保留旧项目和旧批注，展示证据、数值、引用和判定变化。工作表和列必须一致。版本对照按声明顺序排列，段落增删或重排后请检查原文。
+- 浏览器不在后台监控文件。需要按目录运行时参见[定期检查](schedule.md)。项目保存在当前浏览器和端口，换设备、端口或浏览器不自动同步。
+- 模板按同名、同序字段复用。批注文件按原表、映射和原文匹配。审阅人姓名为自填信息，导入批注不会采纳其他人的通过结论。共享前请确认文件中的数据适合交给接收方。
+- XLSX 隐藏工作表不参与检查。公式与错误单元格保留原文供审阅，无法作为已观测的数值使用。Word 和 PDF 补充段落可用于人工说明。
 
 ## Check a report
 
-1. Drop an original Excel or CSV file. Choose its worksheet. Each table has its own R1, the first data record after the header. Keep every identifying column, one value and an optional unit. Ignoring conditions may merge unrelated observations.
-2. Paste the report or drop a DOCX into the text area. The importer reads main-body text, including table paragraphs. Open the structured table separately from its narrative. Additional tables are matched by field name and all chosen keys. Select a different primary sheet if a claim belongs there. PDF and Word passages can inform human notes. They do not authorize numeric claims by themselves.
-3. Select check only, suggest or automatic. Automatic edits require a simple statement and an unambiguous supporting value or citation. A corrected citation can still leave a unit pending. Use J and K to visit open issues, point at a highlighted claim to see its source and click its citation to scroll to the row. Compare the original and revision, apply or undo changes.
-4. To record external evidence, enter your name, the verified unit and a specific source or reason. To resolve a cross-file discrepancy, record why the selected primary source applies. Manual evidence stays visible, including contradictory sources, and never counts toward an automatic all-clear. Ambiguous or skipped statements stay in the revision.
-5. Review the full text before delivery. A ZIP contains original and revised Word files, an HTML change log, an XLSX evidence workbook and JSON. The server reruns the checks at export. For an unchanged DOCX upload the original bytes are preserved. Edits to the input box establish a new plain-text original. See the JSON export notice for formatting fallback. Unsupported document parts, layout and subjective prose require a human.
-6. Each check saves a local project in this browser and origin. Resume from Workspace. Select Projects for evidence, version comparison and deletion. Classic projects remain available under Help → Classic workspace. This does not synchronize between ports, devices or browsers.
+Drop Excel and Word together, or paste a report after selecting a CSV. Confirm the primary sheet, every identifying key, one or more metrics and an optional shared unit. Each sheet numbers data records from R1. The evidence pane shows physical cell coordinates. Inspect inferred context per claim. In values-only mode missing citations are optional. Existing citations still have to match. Use J and K to review open issues, preview proposed edits, undo changes and recheck before exporting.
 
-## Collaborate by file
+Without a source, use Consistency to find possible disagreements. With a source, inspect recomputed results and uncovered passages separately. Formula cells and document passages need human review. Exports reflect the selected scope. Check Word formatting and pending items before sharing.
 
-Save a field mapping and export the team rules in Templates. Review the field names before reuse. Column order and names must agree. Share a notes file with another reviewer working from the same source table, mapping and original report. Names are self-declared. Comments are merged without accepting the sender's conclusions. Shared files and reports may include personal data. Exchange them only with authorized recipients. There is no identity service, real-time synchronization or permission server.
-
-## 中文操作
-
-1. 拖入 CSV 或 Excel，选主表与工作表。R1 从首条数据起算。选齐条件列、一个数值列及可选的单位列。其他文件按同名字段与完整条件匹配。若只有辅助表含目标行，请切换主表并复核。文档摘录仅用于人工补证。
-2. 粘贴报告，或将 Word 拖至文本框。选择只检查、建议修正或自动修正。点击引用编号定位原表，悬停声明高亮单元格，用 J/K 查看异常。修改引用不会补造缺失的单位。
-3. 人工补证需审阅人和依据，跨来源冲突需明确选用主表的理由。未覆盖和人工项独立显示。按当前文本重查后生成五份文件。若原文被手动编辑，将用当前输入重新生成原稿。Word 主体支持段落和表格，格式重建提示见 JSON。请人工检查页面布局和未覆盖内容。
-4. 复用规则请从模板页导出与导入。批注按原始表内容、字段映射和原文匹配，文件交换不会导入别人的通过结论。项目历史保存在当前浏览器及当前端口，换电脑或换端口不会自动同步。请在项目页按需删除本地记录。
-5. [复算](calculations.md)可手工指定来源引用，增长率按先旧后新。复算结果独立展示，不改变正文状态。[定期任务](schedule.md)只在你明确运行时检查指定目录。
+Projects stay in the current browser and origin. Choose an updated file in Evidence to create a new checked project while retaining the previous one. Version comparison follows statement order. Inspect insertions and reordering manually. Share mappings only across matching column layouts. Notes require matching source data, mapping and original text. Names are self-declared and shared decisions require review.
 
 ## Reading the exported decision · 如何理解导出状态
 
-In 核验结果.json, entries[].code records the original check, entries[].recheck checks the revised text against the primary table, and entries[].status includes the current decision with cross-source and manual evidence. Use metadata.complete for the whole selected scope. A corrected citation may still require unit review. The revised Word footer marks open reviews. Forward the whole ZIP so readers can inspect the evidence.
+In the JSON report, `entries[].code` records the original check, `entries[].recheck` checks the revised text against the primary table, and `entries[].status` includes cross-source and manual evidence. Read `metadata.complete` together with the mode, uncovered passages and computation results.
 
-原句错引时 code 会保留 CITATION_KEY_MISMATCH。修订后看 status，主表独立重验看 recheck。只有自动匹配全部声明且没有未覆盖片段时 metadata.complete 才为真。修订稿页脚提示当前范围或复核要求，转发时请附上完整核验包。
+原始错误看 `code`，修订后的综合判定看 `status`，主表重验看 `recheck`。整份报告是否满足所选范围看 `metadata.complete`。人工补证、未覆盖、未解决计算或内部冲突均需要额外确认。
+
+## 0.10.0 · 逐项复核
+
+按 J / K 跳到前后待办。点击“改引并下一项”后重新核验整份报告，仍有问题时保留在列表中。更正引用不会替你确认缺失的单位。R1 指第一条数据，Excel 的标题行单独计入物理位置。
+
+选择“更新原表”时，工作表名和列必须一致。原项目保留，当前修订文本在新快照上全量复算。点“仅看受影响项”筛选发生变化的值、状态、原文、证据或计算依赖，筛选不降低核验范围。增删或重排声明需要对照版本表，系统按顺序比较。变更口径请先确认字段，新版本不沿用旧人工审批。
+
+点未覆盖句，填写审阅人、证据位置及解释，可另选附件。仅保留附件名称与 SHA-256。点“复核清单”可下载独立 JSON，内含人工说明、声明位置及已选证据。清单可能包含原文，分享前应自行检查。附件和人工说明均不把未覆盖句变成自动通过。核验记录保存在本浏览器当前来源的 IndexedDB。

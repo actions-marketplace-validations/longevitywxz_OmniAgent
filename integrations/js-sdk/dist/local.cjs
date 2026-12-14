@@ -92,7 +92,7 @@ async function auditTables(options){
  }
  if(complete){if(badSource.length)coverageIssues.push({code:'SOURCE_KEY_MISSING',rows:badSource});const missingKeys=[...groups.keys()].filter(k=>!used.has(k)).map(k=>JSON.parse(k));if(missingKeys.length)coverageIssues.push({code:'MISSING_ITEM',keys:missingKeys})}
  const passed=rows.filter(r=>r.status==='COMPLETE').length,ok=passed===rows.length&&!coverageIssues.length;
- return {version:'0.9.0',scope:'local-csv-basic',allowed:ok,code:rows.find(r=>r.status!=='COMPLETE')?.code||coverageIssues[0]?.code||'MATCH',rows,evidence,source_sha:sourceSha,claims_sha:claimsSha,source_columns:source.columns,claim_columns:claims.columns,sha_scope:{source:src.scope,claims:ans.scope},coverage:{mode:complete?'complete-source-key-groups':'submitted-rows',issues:coverageIssues,unresolved_source_rows:badSource,unchecked_source_groups:[...groups.keys()].filter(k=>!used.has(k)).length},summary:{total:rows.length,passed,rejected:rows.length-passed}}
+ return {version:'0.10.0',scope:'local-csv-basic',allowed:ok,code:rows.find(r=>r.status!=='COMPLETE')?.code||coverageIssues[0]?.code||'MATCH',rows,evidence,source_sha:sourceSha,claims_sha:claimsSha,source_columns:source.columns,claim_columns:claims.columns,sha_scope:{source:src.scope,claims:ans.scope},coverage:{mode:complete?'complete-source-key-groups':'submitted-rows',issues:coverageIssues,unresolved_source_rows:badSource,unchecked_source_groups:[...groups.keys()].filter(k=>!used.has(k)).length},summary:{total:rows.length,passed,rejected:rows.length-passed}}
 }
-const api=Object.freeze({version:'0.9.0',parseCSV,auditTables});if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.OmniAgent=api;
+const api=Object.freeze({version:'0.10.0',parseCSV,auditTables});if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.OmniAgent=api;
 })(globalThis);

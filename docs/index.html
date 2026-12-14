@@ -1,39 +1,391 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OmniAgent · Evidence Lab</title>
 <style>
-*{box-sizing:border-box}body{background:#f5f7fb;color:#14213f;font:16px/1.6 Inter,system-ui,"Microsoft YaHei",sans-serif;margin:0}main{width:min(1080px,92%);margin:auto;padding:26px 0}
-a{color:#4438ca;text-decoration:none}a:hover{text-decoration:underline}header,nav,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header{justify-content:space-between}strong.logo{font-size:22px;letter-spacing:-.8px}strong.logo:before{content:'◇';background:#4438ca;color:white;border-radius:9px;margin-right:9px;padding:2px 9px}
-h1{font-size:clamp(34px,4.2vw,56px);line-height:1.08;letter-spacing:-.04em;margin:44px 0 14px;max-width:900px}h2{margin:0 0 16px;line-height:1.23;font-size:24px}p{margin:10px 0}small{color:#4c5d7d}section{margin:16px 0;padding:26px;background:white;border:1px solid #dbe1ef;border-radius:15px;min-width:0}
-button,select{border:1px solid #c9d0ef;border-radius:8px;padding:9px 14px;font:inherit;color:#3730a3;background:white;cursor:pointer}button.primary,button:hover{color:white;background:#4f46e5}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
-.pair{display:grid;grid-template-columns:1fr 1.18fr;gap:16px;margin-top:14px}
-.output{padding:14px;border-left:3px solid #d97706;background:#fff7ed;color:#9a3412;margin:19px 0}.pass{background:#ecfdf5;color:#065f46;border-color:#059669}
-mark{background:#ffedd5;color:#9a3412;padding:3px 6px;border-radius:4px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;font-size:14px}.scroll{overflow:auto}pre,code{font:14px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{padding:13px;background:#f4f7fd;border-radius:6px}#track{background:#14213f;color:white;min-height:126px}#track b{color:#67e8c4}#track i{color:#ffb895;font-style:normal}#flow button{padding:5px 10px;font-size:14px}.link{display:inline-block;color:#4338ca;font-weight:600}footer{margin:22px 0}
-@media(max-width:780px){.pair{display:block}header nav{gap:8px;font-size:13px}h1{margin-top:26px}section{padding:17px}h2{font-size:21px}button,select{font-size:14px}}
-#local .well{display:grid;gap:10px;margin:8px 0;padding:22px;background:#f8fafc;border:1px dashed #818cf8;border-radius:12px;min-width:0}#local input,#local select{max-width:100%}#local label{display:block;overflow-wrap:anywhere}#csv-fields{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}#csv-result{max-height:440px;overflow:auto;margin:16px 0}#csv-result td{overflow-wrap:anywhere}#local{scroll-margin-top:15px}</style></head><body><main><header><strong class="logo">OmniAgent</strong><nav><a href="guide.html" id="docs">Docs</a><a href="https://github.com/longevitywxz/OmniAgent">GitHub ↗</a><button id="lang">中文</button></nav></header>
-<div id="demo"></div><section id="local"></section></main>
-<script>
+*{box-sizing:border-box}html{scroll-padding:18px}body{margin:0;background:#f7f8fa;color:#172033;font:16px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+:root{--brand:#5146e5;--line:#e5e7eb;--dim:#58667e;--good:#15803d;--bad:#c62530}
+a{color:#4338ca;text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(23px,2.4vw,31px);line-height:1.32;letter-spacing:-.035em;margin-bottom:20px}
+h3{font-size:18px;margin-bottom:8px}p,small{color:var(--dim)}small{font-size:14px}main,header{width:min(1160px,92%);margin:auto}
+header,nav,.tools,.topline,.actions,.brand,.rowlink{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.topline{justify-content:space-between}.bar{background:white;border-bottom:1px solid var(--line)}
+header{min-height:72px}header nav{gap:26px;font-size:14px;font-weight:600}
+header a{color:#42506a}.brand{gap:10px;font-weight:750;font-size:21px;color:#172033;letter-spacing:-.045em}
+.brand svg{width:35px}.brand small{padding-left:12px;border-left:1px solid var(--line);font-weight:500;letter-spacing:0}
+button,select,.btn{font:inherit;font-size:14px;line-height:1.3;color:#3730a3;border:1px solid #ccd1e3;background:white;padding:10px 15px;min-height:41px;border-radius:9px;cursor:pointer;font-weight:600;max-width:100%}
+button.primary,.btn.primary{color:white;background:var(--brand);border-color:var(--brand)}
+button:hover,.btn:hover{background:#eef2ff;text-decoration:none}button.primary:hover,.btn.primary:hover{background:#352cb4}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+#lang{min-height:34px;padding:6px 13px}section{margin-top:58px}
+.hero{display:grid;grid-template-columns:1fr 1.03fr;align-items:center;gap:6%;padding:60px 0 56px;margin:0}
+h1{font-size:clamp(43px,4.35vw,63px);line-height:1.09;letter-spacing:-.055em;font-weight:740;text-wrap:balance;margin-bottom:24px}
+h1 em{display:block;font-style:normal;color:#4438ca}
+:lang(zh) h1{font-size:clamp(35px,3.75vw,52px);line-height:1.28;letter-spacing:-.035em}
+.copy>p{font-size:18px;line-height:1.72;max-width:47ch}
+.actions{margin:26px 0 12px}.actions>*{padding:13px 18px;font-size:16px;display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
+.copy .rowlink{font-size:14px;margin-top:20px;gap:20px}
+.sheet{background:white;border:1px solid #dde1ef;box-shadow:0 9px 32px #2438780d;border-radius:16px;overflow:hidden}
+.sheet .topline{border-bottom:1px solid var(--line);padding:15px 22px;background:#eff0ff;color:#35309d;font-size:15px}
+.sheet .topline small{color:#5146e5}
+.icon{width:21px;height:21px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sheet .body{padding:14px 24px 20px}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:14px}td,th{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:550;color:#64748b}td:last-child,th:last-child{text-align:right}
+.sales td:first-child{color:#64748b}.sales td:last-child{font-weight:650}.sales tr.point{background:#f0fdf4}
+.report{padding:15px 0 0}.report p{text-wrap:pretty;font-size:17px;color:#172033;margin:6px 0 12px}
+.report b{font-weight:650}.report sup{color:#5146e5;font-size:12px;font-weight:650}.report .err{color:#b91c1c;background:#fee2e2;border-radius:4px}
+.report ins{color:var(--good);font-weight:650;text-decoration:none}.report del{color:#991b1b}
+#saleOutcome p{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:4px;padding:4px 0}#saleOutcome b{color:var(--bad)}#saleOutcome b.right{color:var(--good)}
+#saleOutcome{margin:0 0 10px}.sheet button{min-height:40px}
+.sheet .tools{gap:8px}#again{border:none;padding-inline:6px}
+@keyframes reveal{from{opacity:.2;transform:translateY(5px)}}
+.hero+.band{margin:0;border-top:1px solid #dfe3eb;padding-top:42px}
+.four,.three,.pair{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel,details.box,#local{padding:24px;border-radius:14px;background:white;border:1px solid var(--line);min-width:0}
+.four .icon{color:var(--brand);width:27px;height:27px;margin-bottom:11px}
+.panel p,.four p{font-size:15px;margin-bottom:12px}.pair .panel h2,details h2{font-size:22px}
+.panel small{display:block;margin-top:10px}
+.steps{counter-reset:num}.steps>div:before{counter-increment:num;content:'0' counter(num);color:var(--brand);display:block;font-size:15px;font-weight:700;border-top:2px solid #c7d2fe;padding-top:10px;margin-bottom:6px}
+.scroll{max-width:100%;overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;background:#f3f5f9;color:#25304a;border-radius:10px;line-height:1.7;font-size:13px}pre b{color:#15803d}pre i{font-style:normal;color:var(--bad)}
+mark{background:#fff1c7;color:#78350f;border-radius:4px;padding:2px 6px}
+.output{color:#944707;background:#fff7ed;padding:12px;margin:12px 0;border-radius:8px}.pass{color:#166534;background:#f0fdf4}
+#local,details.box,#samples{margin-top:22px}details.box summary{font-size:18px;font-weight:650;color:#3730a3;cursor:pointer}
+#local .well{display:grid;gap:10px;margin:12px 0;padding:20px;background:#f8fafc;border:1px dashed #818cf8;border-radius:12px;min-width:0}
+#local input,#local select{max-width:100%}#local label{overflow-wrap:anywhere;display:block}#local nav{margin:10px 0}
+#csv-fields{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}#csv-result{max-height:440px;overflow:auto;margin:16px 0}#csv-result td{overflow-wrap:anywhere;white-space:normal}
+#counts{margin-top:12px}#tables nav{margin:10px 0}footer{padding:32px 0;color:var(--dim);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+#shareNote{overflow-wrap:anywhere}#dev{background:#17223c;color:white;margin-top:24px;padding:24px;border-radius:14px}
+#dev a{color:#c7d2fe}#dev p{color:#d6dcf7;margin-bottom:10px}#dev nav{gap:16px}
+#csv-run{margin-top:10px}#flow{gap:5px}#flow button{padding:8px}
+@media(max-width:960px){.hero{grid-template-columns:1fr;gap:24px;padding:40px 0}h1{font-size:46px}.copy>p{max-width:60ch}.four{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{gap:13px}.brand small{display:none}.three{grid-template-columns:1fr}}
+@media(max-width:680px){
+main,header{width:92%}header{min-height:58px;gap:4px}header nav{gap:8px}header nav>a:not(#getApp){display:none}.brand{font-size:18px;gap:6px}.brand svg{width:28px}
+.hero{padding:28px 0 32px;gap:22px}.sheet .body{padding:10px 14px 16px}.sheet .topline{padding:13px 14px;font-size:14px}
+h1{font-size:clamp(32px,9vw,42px);margin-bottom:12px}:lang(zh) h1{font-size:clamp(27px,7.7vw,37px)}
+.copy>p,.report p{font-size:16px}.actions{margin:15px 0 9px;gap:8px}.actions>*{padding:10px 12px;font-size:14px;min-height:43px;gap:4px}
+.copy small,.sheet small{font-size:12px}.copy .rowlink{margin-top:10px;font-size:13px}td,th{padding:6px;font-size:13px}
+.pair{grid-template-columns:minmax(0,1fr)}section{margin-top:38px}.panel,#local,details.box,#dev{padding:16px}
+.four:not(.steps){grid-template-columns:minmax(0,1fr)}#saleOutcome p{font-size:13px;flex-wrap:wrap}
+#local .well{padding:12px}.sheet button{font-size:14px}#dev nav{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body{background:#f3f6fb;color:#17294a}
+header,main{width:min(1210px,93%)}
+header{min-height:64px}
+.brand small{font-size:13px;font-weight:500}
+.intro32{margin:0;padding:32px 0 26px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #dce4f0}
+.intro32 h1,:lang(zh) .intro32 h1{font-size:clamp(29px,3vw,43px);line-height:1.22;letter-spacing:-.045em;margin:0 0 9px;text-wrap:balance}
+.intro32 h1 em{display:inline}
+.intro32 p{font-size:16px;max-width:66ch}
+.intro32 .actions{margin:0;gap:8px;flex-wrap:nowrap}
+.intro32 .actions>*{font-size:15px;padding:13px 16px}
+.intro32 .rowlink{font-size:13px;gap:13px;margin-top:8px;justify-content:center}
+#share{background:none;border:0;font-size:13px;padding:0;min-height:25px}
+#shareNote:empty{display:none}
+#sales{margin:20px 0 0;scroll-margin-top:4px}
+.head32,.notes32,.dock32,.split32 h3{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.head32{margin:0 0 14px}.head32 h2{font-size:22px;margin:0 0 3px}.head32 p,.notes32 small{font-size:14px}
+.head32 nav,.notes32 nav,.dock32 nav{gap:7px;flex:none}
+.desk32{background:white;border:1px solid #d7dfef;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px #1d366705}
+.split32{display:grid;grid-template-columns:20% 42% 38%;min-height:338px}
+.split32>div{min-width:0}
+.split32>div+div{border-left:1px solid #dce4f0}
+.split32 h3{font-size:15px;padding:13px 20px;justify-content:flex-start;margin:0;border-bottom:1px solid #dce4f0}
+.split32 h3 small{margin-left:auto;font-size:13px;font-weight:400}
+.queue32{background:#f9fbff}
+.icon{width:18px;height:18px}
+#saleOutcome{padding:10px;margin:0}
+.item32{line-height:1.65;display:flex;align-items:baseline;text-align:left;gap:10px;width:100%;border:1px solid transparent;color:#17294a;background:none;font-weight:400;padding:11px;margin-bottom:5px;font-size:15px}
+.item32[aria-pressed=true]{background:#f1f1ff;border-color:#e2e0ff}
+#saleOutcome .item32[aria-pressed=true]{background:#eaeaff;box-shadow:inset 3px 0 var(--brand);border-color:#d4d2ff}
+#saleOutcome b{color:inherit}
+#saleOutcome .item32{flex-wrap:wrap;gap:4px}
+#saleOutcome .item32:before{content:'!';font-weight:650;font-size:12px;text-align:center;line-height:17px;width:17px;height:17px;border-radius:100%;border:1px solid currentColor;color:#c3462d;margin-right:4px}
+#saleOutcome .item32.correct:before{content:'✓';color:#00765b}
+#saleOutcome .item32.manual:before{content:'?';color:#9a6100}
+#saleOutcome small{flex-basis:100%;padding-left:27px;font-size:13px}
+#salesText{padding:22px;overflow-wrap:anywhere}
+#salesText h4{font-size:20px;letter-spacing:-.02em;margin:0 0 14px 28px}
+#salesText .item32{font-size:16px}
+.item32 mark, .dock32 del{color:#9f321c;background:#ffebe6;border-bottom:2px solid #d17053;border-radius:4px;padding:1px 3px}
+.manual mark{color:#814c00;background:#fff6de;border-bottom:1px dashed #ac7c2c}
+.correct mark,.dock32 ins{background:#dcf7ed;color:#00684f;border-bottom:0;text-decoration:none}
+#salesText textarea,#local textarea{display:block;width:100%;font:inherit;font-size:14px;padding:8px;border-radius:6px;border:1px solid #b7c5de;resize:vertical}
+#salesText label{font-size:13px}
+.evidence32{padding:18px}
+.sales{table-layout:fixed;border-collapse:collapse}
+.sales td,.sales th{padding:8px 4px;text-align:center;white-space:normal;overflow-wrap:anywhere;border:1px solid #dee6f0}
+.sales th,.sales td:first-child{background:#f6f9fc}
+.sales thead tr:first-child th{font-size:12px;padding-block:3px}
+.sales th:first-child{width:9%}
+.target td,.dock32 ins{background:#eafaf5;color:#06614b}
+.miss td{background:#fff2ec;color:#9d371c}
+.target .hot,.miss .hot{font-weight:700;outline:2px solid #089c75;outline-offset:-2px;background:#d4f6eb}
+.miss .hot{outline-color:#e88a70;background:#ffe4db}
+#whySale{font-size:14px;line-height:1.65;margin-top:16px;color:#273956;border-top:1px dashed var(--line);padding-top:12px}
+.dock32{padding:16px 20px;border-top:1px solid #dce4f0;min-height:76px}
+.dock32 strong{margin-right:10px}.dock32 ins{padding:3px 6px;border-radius:4px}
+.notes32{margin-top:12px;flex-wrap:wrap}.notes32 button{min-height:35px;font-size:13px;padding:7px 12px}
+.notes32 nav{flex-shrink:1}
+body.own #demo,body.own #install{display:none}
+body.own #local{margin-bottom:38px}
+#local .well{background:#f8faff;border:1px solid #dce4f0}
+#local h2{margin:4px 0 10px}
+#local .well h3{margin:0}
+#local .well small{overflow-wrap:anywhere}
+#local .well button{justify-self:start}
+#local select{min-width:0;text-overflow:ellipsis}
+#local .well textarea{font-family:Consolas,monospace}
+#local .well nav{margin:0}
+#local .well p,#local .well label,#local .well button{font-size:14px}
+#csv-panel{padding-top:10px}
+#csv-panel h3{margin:12px 0 4px}
+#csv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}
+#csv-fields label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 6px;background:#f5f7fc;padding:12px;border-radius:8px}
+#csv-fields select{grid-column:1/-1;width:100%}
+#csv-fields input{width:16px;height:16px}
+#csv-fields small{grid-column:1/-1;font-size:13px}
+#csv-result{max-height:none;overflow:visible;overflow-wrap:anywhere}
+#csv-result p{font-size:15px;margin-top:5px;color:#334764}
+#csv-result .exception{color:#a33823}
+.summary32{margin:15px 0;padding:16px;background:#f2f5fb;border:1px solid var(--line);border-radius:10px}
+.record32{padding:12px 4px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:24% 1fr;gap:8px}
+.record32 small{display:block;font-size:13px}
+.record32 strong{display:block;color:#006e54}
+.csvTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#csv-back{display:none}body.own #csv-back{display:inline}
+#csv-hint{color:#9c3909}
+#csv-download{margin-top:10px}
+#csv-all{width:17px;height:17px;vertical-align:-3px}
+[hidden]{display:none!important}
+@media(max-width:980px){
+ .intro32{flex-wrap:wrap;gap:12px;padding:24px 0 20px}
+ .intro32 .rowlink{justify-content:flex-start}
+ .split32{grid-template-columns:52% 48%}
+ .queue32{grid-column:1/-1}.queue32 h3{display:none}
+ #saleOutcome{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+ #saleOutcome .item32{margin-bottom:0}
+ .split32 .draft32{border-left:0}
+ #salesText{padding:12px}.evidence32{padding:12px}
+ .dock32{flex-wrap:wrap}
+}
+@media(max-width:700px){
+ header{gap:3px}.brand{font-size:17px}
+ .intro32 h1,:lang(zh) .intro32 h1{font-size:clamp(26px,7.6vw,34px)}
+ .intro32 .actions{flex-wrap:wrap;gap:5px}
+ .intro32 .actions>*{font-size:14px;padding:10px}
+ :lang(zh) .intro32 h1 em{display:block;font-size:min(7.25vw,34px)}
+ .intro32 p{font-size:14px}.intro32 .rowlink{gap:10px}
+ .split32{display:block}.split32 .sheet32{border-top:1px solid var(--line);border-left:0}
+ .split32 h3{padding:8px 12px;font-size:14px}
+ .head32{flex-wrap:wrap;gap:6px}.head32 button{min-height:34px;padding:7px 9px;font-size:13px}
+ .head32 h2{font-size:18px}
+ #saleOutcome{padding:7px;gap:3px}
+ #saleOutcome .item32{padding:5px;display:block;line-height:1.4;font-size:13px;text-align:center}
+ #saleOutcome .item32:before{display:none}#saleOutcome small{display:block;padding:2px 0 0;font-size:12px}
+ #salesText{padding:7px}#salesText h4{display:none}
+ #salesText .item32{padding:6px;font-size:14px;margin:0;min-height:36px}
+ .sales td,.sales th{padding:4px 2px;font-size:13px}
+ #whySale{padding-top:7px;margin-top:7px}
+ .dock32{padding:10px;gap:8px;font-size:14px}
+ .dock32 nav{gap:4px;flex:1 1 100%}.dock32 button{padding:8px;font-size:13px;flex-grow:1}
+ .record32{display:block}.record32 strong{margin-top:5px}
+ #tables td{white-space:normal;overflow-wrap:anywhere;font-size:12px;padding:5px 2px}
+ #local{padding:12px}#local .well{margin:0;padding:12px}#local .pair{margin:15px 0;gap:10px}
+}
+</style></head><body><div class="bar"><header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#4f46e5"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="#c7d2fe" stroke-width="4" d="M12 15h9m-9 9h6m-6 9h9c9 0 5-18 14-18"/><path stroke="white" stroke-width="4" d="m26 29 4 4 8-9"/><circle fill="#fff" cx="35" cy="15" r="3.5"/></g></svg>OmniAgent<small id="brandLabel"></small></div>
+<nav><a href="#cases" id="casesLink"></a><a href="#install" id="getApp"></a><a href="#dev" id="devLink"></a><a href="guide.html" id="docs"></a><button id="lang">中文</button></nav></header></div><main>
+<div id="demo"></div><section id="local"></section><section id="install"></section></main>
+<script src="oa-browser.js"></script><script>
 const $=id=>document.getElementById(id);
-let zh=(localStorage.getItem('oa-demo-lang')||navigator.language).toLowerCase().startsWith('zh');
+let zh=navigator.language.toLowerCase().startsWith('zh');try{zh=(localStorage.getItem('oa-demo-lang')||navigator.language).toLowerCase().startsWith('zh')}catch{}
 const t=(a,b)=>zh?b:a;
+const gh='https://github.com/longevitywxz/OmniAgent',site='https://longevitywxz.github.io/OmniAgent/';
+const pict={
+ report:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h4',file:'M3 4h18v16H3z M3 10h18M3 15h18M10 4v16',
+ number:'M5 9h14M4 15h14M11 4l-4 16M17 4l-4 16',ref:'M10 14l4-4M9 8l2-2a5 5 0 1 1 7 7l-2 2M15 16l-2 2a5 5 0 1 1-7-7l2-2',
+ check:'M3 5h18l-7 8v5l-4 2v-7z',conflict:'M5 5h14M5 19h14M9 2L5 5l4 4M15 15l4 4-4 3',
+ share:'M12 15V3M7 8l5-5 5 5M5 12H3v9h18v-9h-2',lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3'
+};
+const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${pict[k]}"/></svg>`;
+function landing(){
+ const release=gh+'/releases/latest';
+ $('brandLabel').textContent=t('AI report checker','AI 报告核验助手');
+ $('getApp').textContent=t('Get Studio','桌面版');$('devLink').textContent=t('Developers','开发者');
+ $('casesLink').textContent=t('Examples','示例');
+ document.title='OmniAgent · '+$('brandLabel').textContent;
+ return `<section class="intro32"><div>
+ <h1>${t('Catch wrong numbers <em>and misquoted rows.</em>','交报告前，找出<em>写错的数字和引错的行。</em>')}</h1>
+ <p>${t('Compare your report with its source. Review edits and flag statements that need more evidence.','拿原表对照 AI 写的报告。逐句查看依据，确认修订，单独标记无法核实的内容。')}</p></div>
+ <div><div class="actions"><button class="primary" id="trySale">${t('Try a sales brief','试一份销售简报')} →</button><a class="btn" href="#local">${t('Compare two CSVs','对照两张 CSV')}</a></div>
+ <div class="rowlink"><a href="#install">${t('Excel + Word locally','Excel + Word 本机版')}</a><a href="#dev">${t('Connect an agent','接入 Agent')}</a><button id="share">${icon('share')} ${t('Share','分享')}</button></div><small id="shareNote" role="status"></small></div></section>
+ <section id="sales"></section>
+ <section class="band"><h2>${t('What can slip through a read-through?','报告里容易漏掉哪些错误？')}</h2><div class="four">
+ ${[['number',t('Incorrect values','数值写错'),t('The summary says 90. The workbook says 80.','报告写了 90 万元，原表只有 80 万元。')],['ref',t('Wrong references','引用错行'),t('Two rows share a value. Only one supports this claim.','两行销售额相同，只有一行属于华东一季度。')],['check',t('Mixed conditions','条件混用'),t('A Q2 result appears in a Q1 report.','第一季度的报告里，混入了第二季度的数据。')],['conflict',t('Conflicting records','原始记录冲突'),t('Two values for the same period need review.','同一地区同一季度出现两个金额，交给你复核。')]].map(([ic,k,v])=>`<article class="panel">${icon(ic)}<h3>${k}</h3><p>${v}</p></article>`).join('')}</div></section>
+ <section id="cases"><h2>${t('Choose your workflow','从你的工作开始')}</h2><div class="three">
+ <div class="panel"><h3>OmniAgent Studio</h3><p>${t('Review Excel and Word together for weekly updates, consulting decks and financial summaries. Financial judgments need a professional review.','数据与报告复核工作台。将 Excel 与 Word 对照，复查周报、客户简报和财务统计。财务判断仍需专业人员确认。')}</p><a href="${site}clips/sales.mp4">${t('Watch the sales review','看销售报告复核')} ↗</a></div>
+ <div class="panel"><h3>OmniAgent Research</h3><p>${t('Check experiments, course projects and research tables. Two runs scored 91%. Did the reference change?','实验数据与引用核验。复查论文表格、课程实验与模型结果。同样是 91%，引用的是哪个版本？')}</p><a href="#samples">${t('Check the citation','核验实验引用')} ↓</a></div>
+ <div class="panel"><h3>${t('Agent delivery checks','AI Agent 交付前核验')}</h3><p>${t('The draft passed. Did editing change the final number or its source? Check again before release.','工具核验通过了，AI 润色后却改动了引用。交付前，重新检查最终版本。')}</p><a href="#dev">${t('See the integration','查看开发者接入')} ↓</a></div>
+ </div></section>
+ <div id="samples" class="pair">`
+}
+const sampleRows=[['East','Q1',120],['South','Q1',80],['East','Q2',120]];
+const sampleText=(i,cn=zh)=>cn?['华东一季度销售额为120万元[R3]。','华南一季度销售额为90万元[R2]。','增长主要来自新客户。'][i]:['East Q1 sales were 120 × ¥10k [R3].','South Q1 sales were 90 × ¥10k [R2].','New customers drove the growth.'][i];
+let sale={items:[0,1,2].map(i=>sampleText(i)),manual:[],at:0},historySale=[],round=0;
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function sentence(s){
+ const cn=s.match(/^\s*(华东|华南)\s*(第?[一二]季度)\s*(?:销售额|营收|收入)\s*(?:为|是|达到)?\s*(\d{1,10}(?:\.\d{1,8})?)\s*万元\s*(?:\[(R\d{1,4})\])?\s*。?\s*$/);
+ const en=s.match(/^\s*(East|South)\s+(Q1|Q2)\s+sales\s+were\s+(\d{1,10}(?:\.\d{1,8})?)\s*×\s*¥10k\s*(?:\[(R\d{1,4})\])?\s*\.?\s*$/);
+ if(!cn&&!en)return null;
+ let [,reg,q,v,ref='']=cn||en;
+ if(cn){reg=reg==='华东'?'East':'South';q=q.includes('一')?'Q1':'Q2'}
+ return {reg,q,v,ref,cn:!!cn,index:sampleRows.findIndex(x=>x[0]===reg&&x[1]===q)}
+}
+function translateSale(){
+ sale.items=sale.items.map((s,i)=>{
+  if(s===sampleText(i,!zh))return sampleText(i);
+  const x=sentence(s);if(!x||x.cn===zh)return s;
+  const cite=x.ref?'['+x.ref+']':'';
+  return zh?(x.reg==='East'?'华东':'华南')+(x.q==='Q1'?'一季度':'二季度')+'销售额为'+x.v+'万元'+cite+'。':
+    x.reg+' '+x.q+' sales were '+x.v+' × ¥10k '+cite+'.'
+ });
+}
+function interactions(){
+ const title=t('Q1 sales brief','一季度销售简报'),reg=r=>r==='East'?t('East','华东'):t('South','华南'),quarter=q=>q==='Q1'?t('Q1','一季度'):t('Q2','二季度');
+ $('sales').innerHTML='<div class="head32"><div><h2>'+title+'</h2><p id="saleStats"></p></div><nav><button id="editSale">'+t('Edit sentences','编辑简报')+'</button><button id="again">↺ '+t('Reset','重置')+'</button></nav></div>'+
+ '<div class="desk32"><div class="split32"><div class="queue32"><h3>'+t('Review by sentence','逐句复核')+'</h3><div id="saleOutcome"></div></div>'+
+ '<div class="draft32"><h3>'+icon('report')+' draft.docx <small id="reportTitle">'+t('Sample','示例文稿')+'</small></h3><div id="salesText"></div></div>'+
+ '<div class="sheet32"><h3>'+icon('file')+' sales.xlsx <small>'+t('Sample data','示例原表')+'</small></h3><div class="evidence32"><table class="sales"><thead><tr>'+
+ ['','A','B','C','D'].map(c=>'<th>'+c+'</th>').join('')+'</tr><tr>'+['1',t('Region','地区'),t('Period','季度'),t('Sales','销售额'),t('Unit','单位')].map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody id="sourceRows"></tbody></table><p id="whySale"></p></div></div></div>'+
+ '<div class="dock32"><div id="changeSale" role="status"></div><nav><button id="undoSale">↶ '+t('Undo','撤销')+'</button><button id="skipSale">'+t('Next','下一条')+'</button><button class="primary" id="acceptSale"></button></nav></div></div>'+
+ '<div class="notes32"><small>'+icon('lock')+' '+t('Local demo · Edit the three lines using this format. Other statements need review. Open your own Word file in Studio.','本地演示 · 可按示例句式编辑三句，其他表述交人工核实。自有 Word 请用本机版。')+'</small><nav><button id="checkSale">'+t('Apply suggested edits','接受本轮数据修订')+'</button><button id="saveSale" hidden>'+t('Save review','下载修订稿')+'</button></nav></div>';
+ let verdicts=[],editing=false;
+ function remember(){historySale.push(JSON.stringify(sale));if(historySale.length>60)historySale.shift()}
+ function render(){
+  const i=sale.at,active=verdicts[i],a=active.x,ref=a?Number(a.ref.slice(1))-1:-1;
+  $('saleStats').textContent=t('Matched ','一致 ')+verdicts.filter(v=>v.ok).length+'/3 · '+t('Data issues ','数据问题 ')+verdicts.filter(v=>v.fix).length+' · '+t('Outside scope ','未覆盖 ')+verdicts.filter(v=>v.human).length;
+  const buttons=body=>verdicts.map((v,j)=>'<button class="item32 '+(v.ok?'correct':v.fix?'wrong':'manual')+'" data-line="'+j+'" aria-pressed="'+(j===i)+'">'+body(v,j)+'</button>').join('');
+  $('saleOutcome').innerHTML=buttons((v,j)=>{
+   const text=escapeText(v.label);
+   return (v.fix?'<b>'+text+'</b>':'<strong>'+text+'</strong>')+'<small>'+t('Line ','第 ')+(j+1)+t('',' 句')+'</small>'
+  });
+  $('salesText').innerHTML='<h4>'+title+'</h4>'+buttons((v,j)=>{
+    const s=escapeText(sale.items[j]||t('Empty sentence','空句'));
+    const literal=v.fix&&v.old?escapeText(v.old):s;
+    return '<small>'+(j+1)+'</small><span>'+s.replace(literal,()=>'<mark>'+literal+'</mark>')+'</span>'
+  });
+  for(const button of $('sales').querySelectorAll('[data-line]'))button.onclick=()=>{sale.at=Number(button.dataset.line);render()};
+  $('sourceRows').innerHTML=sampleRows.map(([r,q,value],j)=>{
+    const match=a&&a.index===j,wrong=ref===j&&!match;
+    return '<tr class="'+(match?'target':wrong?'miss':'')+'">'+[j+2,reg(r),quarter(q),value,t('¥10k','万元')].map((x,k)=>'<td class="'+((match||wrong)&&k===active.col?'hot':'')+'">'+x+'</td>').join('')+'</tr>'
+  }).join('');
+  $('whySale').textContent=active.reason;
+  $('changeSale').innerHTML='<strong>'+escapeText(active.label)+'</strong> '+(active.fix?'<del>'+escapeText(active.old||t('No ref','缺引用'))+'</del> → <ins>'+escapeText(active.next)+'</ins>':escapeText(active.note||active.reason));
+  $('undoSale').disabled=!historySale.length;
+  $('acceptSale').textContent=active.fix?t('Accept & next →','接受并下一项 →'):active.human&&!sale.manual[i]?t('Flag for review','标记待人工核实'):t('Next issue →','下一个问题 →');
+  $('checkSale').hidden=!verdicts.some(v=>v.fix);
+  $('saveSale').hidden=!historySale.length&&verdicts.some(v=>v.fix);
+  $('acceptSale').disabled=!verdicts.some((v,j)=>v.fix||(v.human&&!sale.manual[j]));
+ }
+ function advance(){
+  const order=[1,2,3].map(n=>(sale.at+n)%3);
+  sale.at=order.find(j=>verdicts[j].fix||(verdicts[j].human&&!sale.manual[j]))??sale.at
+ }
+ async function review(next=false){
+  const ticket=++round;
+  editing=false;
+  $('editSale').textContent=t('Edit sentences','编辑简报');
+  for(const id of ['checkSale','acceptSale','undoSale','skipSale','saveSale','editSale'])$(id).disabled=true;
+  const parsed=sale.items.map(sentence);
+  let rows;
+  try{
+   const answer=await OmniAgent.auditTables({source:'region,period,sales\n'+sampleRows.map(x=>x.join(',')).join('\n'),
+    claims:'region,period,sales,ref\n'+parsed.map(x=>x?[x.reg,x.q,x.v,x.ref].join(','):',,,').join('\n'),keys:[[0,0],[1,1]],value:[2,2],citation:3});
+   rows=answer.rows
+  }catch{
+   if(ticket===round)$('saleStats').textContent=t('Check failed. Use a modern browser with Web Crypto.','核验未完成，请使用支持 Web Crypto 的现代浏览器。');
+   return
+  }
+  if(ticket!==round)return;
+  verdicts=parsed.map((x,i)=>{
+    if(!x||x.index<0)return {x,human:true,label:sale.manual[i]?t('Flagged for review','待人工核实'):t('Outside scope','未覆盖'),
+      reason:x?t('No row covers this region and period.','原表没有这个地区和季度的组合。'):t('The sample verifies sales amounts and citations only. It cannot establish causes.','示例只核对销售额和引用。增长原因需要新老客户的同期销售数据。'),note:t('Keep the text and note the evidence gap.','保留原文，记录缺少依据。')};
+    const correct='R'+(x.index+1),cell='C'+(x.index+2),val=String(sampleRows[x.index][2]);
+    if(rows[i].code==='MATCH')return {x,ok:true,col:3,label:t('Matched','一致'),reason:correct+' · '+cell+' = '+val+t(' × ¥10k',' 万元')};
+    if(x.ref!==correct){
+     const wrong=sampleRows[Number(x.ref.slice(1))-1];
+     const source=wrong?x.ref+' · '+reg(wrong[0])+' '+quarter(wrong[1]):t('Missing or invalid reference','缺少有效引用');
+     return {x,fix:true,col:wrong&&wrong[0]!==x.reg?1:2,label:t('Wrong reference','引用错行'),old:x.ref?'['+x.ref+']':'',next:'['+correct+']',
+       reason:source+t('. Use ', '。本句需要 ')+correct+' · '+reg(x.reg)+' '+quarter(x.q)+' · '+cell+' = '+val};
+    }
+    return {x,fix:true,col:3,label:t('Wrong amount','金额不符'),old:x.v,next:val,reason:correct+' · '+reg(x.reg)+' '+quarter(x.q)+' · '+cell+' = '+val+t(' × ¥10k. The reference is correct.',' 万元，引用行正确。')};
+  });
+  for(const id of ['checkSale','acceptSale','skipSale','saveSale','editSale'])$(id).disabled=false;
+  if(next)advance();render()
+ }
+ function fix(j){
+  const v=verdicts[j];
+  if(v.human)sale.manual[j]=true;
+  else if(v.fix)sale.items[j]=v.old?sale.items[j].replace(v.old,v.next):sale.items[j].replace(/[。.]?\s*$/,v.next+(v.x.cn?'。':'.'))
+ }
+ $('acceptSale').onclick=()=>{const i=sale.at,v=verdicts[i];if(v.fix||(v.human&&!sale.manual[i])){remember();fix(i);review(true)}else{advance();render()}};
+ $('skipSale').onclick=()=>{sale.at=(sale.at+1)%3;render()};
+ $('undoSale').onclick=()=>{if(historySale.length){sale=JSON.parse(historySale.pop());review()}};
+ $('checkSale').onclick=()=>{remember();verdicts.forEach((v,i)=>{if(v.fix)fix(i)});review(true)};
+ $('editSale').onclick=()=>{
+   if(editing){
+    remember();sale.items=[...$('salesText').querySelectorAll('textarea')].map(e=>e.value);sale.manual=[];sale.at=0;review();return
+   }
+   editing=true;
+   $('changeSale').textContent=t('Save your edits to update the review.','保存并复核后将重新生成建议。');
+   $('whySale').textContent=t('Edit a value or a reference, keeping the sentence pattern.','保留示例句式，可更改金额或引用。');
+   $('saleStats').textContent=t('Editing · review paused','编辑中 · 等待复核');
+   $('salesText').innerHTML=sale.items.map((text,i)=>'<label>'+t('Sentence ','第 ')+(i+1)+t('',' 句')+'<textarea maxlength="500" rows="2">'+escapeText(text)+'</textarea></label>').join('');
+   $('editSale').textContent=t('Recheck edits','保存并复核');
+   for(const id of ['acceptSale','skipSale','undoSale','saveSale','checkSale'])$(id).disabled=true;
+   for(const b of $('saleOutcome').querySelectorAll('button'))b.disabled=true;
+   $('salesText').querySelector('textarea').focus()
+ };
+ $('trySale').onclick=()=>{$('sales').scrollIntoView({block:'start'});if(!editing)review()};
+ $('again').onclick=()=>{remember();sale={items:[0,1,2].map(i=>sampleText(i)),manual:[],at:0};review()};
+ $('saveSale').onclick=()=>{
+  const a=document.createElement('a');
+  const notes=verdicts.map((v,i)=>'['+(i+1)+'] '+v.label+' · '+v.reason);
+  a.download='OmniAgent-Q1.txt';a.href=URL.createObjectURL(new Blob([sale.items.join('\n')+'\n\n'+t('Sample review','示例复核记录')+'\n'+notes.join('\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ };
+ review();
+$('share').onclick=async()=>{
+  try{if(navigator.share){await navigator.share({title:'OmniAgent',url:site});return}
+   await navigator.clipboard.writeText(site);$('shareNote').textContent=t('Project link copied','已复制项目链接')
+  }catch(e){if(e.name!=='AbortError')$('shareNote').textContent=site}
+ };
+}
 function init(){
  document.documentElement.lang=zh?'zh-CN':'en';$('lang').textContent=t('中文','EN');$('docs').textContent=t('Docs','文档');
- $('demo').innerHTML=`<h1>${t('The score is right. Is the citation?','同样是 91%，引用对了吗？')}</h1>
- <small>${t('Try the samples or check your own CSV locally.','先体验内置示例，或在浏览器中直接检查自己的 CSV。')}</small>
- <a href="#local">${t('Check my CSV ↓','核验我的 CSV ↓')}</a>
- <div class="pair"><section><h2>${t('Same number, wrong version','同分不等于同一版本')}</h2>
+ $('demo').innerHTML=landing()+`<article class="panel"><h2>${t('Same number, wrong version','同分不等于同一版本')}</h2>
  <p>${t('Claim','报告')}　Model A <mark>v1</mark> · 91% <b id="ref">[R2]</b></p>
  <p>${t('Source','证据')}　Model A <mark id="version">v2</mark> · 91%</p>
- <div class="output" id="result" role="status"></div><nav><button id="test" class="primary"></button><button id="reset">${t('Reset','重置')}</button></nav></section>
- <section><h2>${t('The draft passed. The answer changed.','草稿通过了，最终报告却变了。')}</h2>
+ <div class="output" id="result" role="status"></div><nav><button id="test" class="primary"></button><button id="reset">${t('Reset','重置')}</button></nav></article>
+ <article class="panel"><h2>${t('The draft passed. The answer changed.','草稿通过了，最终报告却变了。')}</h2>
  <nav id="flow">${[t('Draft','草稿'),t('Rewrite','改写'),t('Final check','复核'),t('Repair','修正')].map((name,i)=>`<button data-step="${i}">${name}</button>`).join('')}</nav>
- <pre id="track" role="status"></pre><small>${t('Controlled replay · scripted transitions, no live agent.','构造回放 · 固定步骤，未调用实时 Agent。')}</small></section></div>
- <section><h2>${t('Two tables. Which claims need review?','两张表，哪些声明有问题？')}</h2><button class="primary" id="load">${t('Load sample tables','加载两表示例')}</button>
+ <pre id="track" role="status"></pre><small>${t('Controlled replay · scripted transitions, no live agent.','构造回放 · 固定步骤，未调用实时 Agent。')}</small></article>
+ </div>
+ <section class="panel"><h2>${t('Two tables. Which claims need review?','两张表，哪些声明有问题？')}</h2><button class="primary" id="load">${t('Load sample tables','加载两表示例')}</button>
  <div id="tables" hidden><h3>${t('Original records','原始记录')}</h3><div class="scroll" id="sources"></div><h3>${t('Claims and evidence','报告与证据')}</h3>
  <nav><select aria-label="Filter" id="scope"><option>${t('All','全部')}</option><option>${t('Exceptions only','仅异常')}</option></select><button id="fix">${t('Recheck first claim with R1','将第一条改用 R1 并复核')}</button><button id="download">${t('Download audit','下载样例报告')}</button></nav>
  <p id="counts" role="status"></p><div class="scroll" id="claims"></div></div></section>
- <section><h2>${t('One citation breaks the build','一个引用如何让 CI 失败')}</h2><p>${t('Both builds measured 73 ms. A pull request points to the wrong build. Inspect the real check on line 7.','两次构建的延迟都是 73 ms。示例 PR 只改了引用，查看第 7 行的真实诊断。')}</p>
- <a class="link" href="https://github.com/longevitywxz/OmniAgent-Action-Example/pull/1">${t('Inspect example pull request','查看示例 PR')} ↗</a></section>
- <footer><a href="https://github.com/longevitywxz/OmniAgent/releases/latest">${t('Download Studio and the Python wheel','下载工作台和 Python 安装包')}</a></footer>`;
+
+ <section><h2>${t('From a spreadsheet to a revised report','从原表到修订报告')}</h2><div class="four steps">
+ ${[[t('Import','导入'),t('Open your source and report in Studio.','在桌面版导入原表和报告。')],[t('Verify','核验'),t('Confirm fields and trace each claim.','确认字段，逐句回到原表。')],[t('Revise','修订'),t('Review edits and recheck the result.','接受有依据的建议，复查修改结果。')],[t('Export','导出'),t('Save the revised Word file and edit log.','保存修订 Word、修改记录和证据。')]].map(([k,v])=>`<div><h3>${k}</h3><p>${v}</p></div>`).join('')}
+ </div></section>`;
+ $('install').innerHTML=`<h2>${t('Choose where to check your data','选择适合你的核验方式')}</h2>
+ <div class="pair"><div class="panel"><h3>${t('In this browser','浏览器版')}</h3><p>${t('Compare two small CSV or TSV files here. No account or model. Use the desktop app for Excel and Word.','直接核验两张小型 CSV 或 TSV 表。免安装，不调用模型。Excel 和 Word 请使用桌面版。')}</p><a href="#local">${t('Compare two files','核验我的 CSV')} ↑</a></div>
+ <div class="panel"><h3>${t('On your computer','电脑本地运行')}</h3><p>${t('Download Studio on Windows. Review Excel and Word locally and export revisions. No company file needs to be uploaded for these checks.','在 Windows 下载并运行 Studio，在本机检查 Excel 与 Word，导出修订稿。使用这些本地功能无需上传公司文件。')}</p><a class="btn primary" href="${gh}/releases/latest">${t('Download Studio','下载工作台')} ↗</a> <a href="${gh}/blob/main/docs/studio-guide.md">${t('Setup guide','安装说明')}</a></div></div>
+ <div id="dev"><h2>OmniAgent Evidence SDK</h2>
+ <p>${t('A draft may pass while the final answer cites the wrong row. Inspect the failed CI check on line 7.','草稿通过后，最终输出还可能改错引用。查看示例 PR 第 7 行被拦截的错误引用。')}</p>
+ <pre>python -m pip install omniagent-evidence\nomniagent demo</pre>
+ <nav><a href="https://longevitywxz.github.io/OmniAgent/guide.html">${t('Developer guide','开发指南')}</a><a href="${gh}/blob/main/docs/developer-console.md">${t('Local console','本机控制台')}</a><a href="${gh}/blob/main/docs/connection-lab.md">${t('Agent integrations','Agent 接入')}</a><a href="${gh}-Action-Example/pull/1">${t('Example PR','示例 PR')} ↗</a><a href="https://github.com/marketplace/actions/omniagent-evidence-check">GitHub Actions ↗</a></nav></div>
+ <footer><span>OmniAgent 0.10.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
+ interactions();
  let phase=0;
  function single(n){
   phase=n;$('ref').textContent=n===2?'[R1]':'[R2]';$('version').textContent=n===2?'v1':'v2';
@@ -65,5 +417,7 @@ function init(){
  };
  document.querySelector('[data-step="2"]').click()
 }
-$('lang').onclick=()=>{zh=!zh;localStorage.setItem('oa-demo-lang',zh?'zh':'en');init()};init();
-</script><script src="oa-browser.js"></script><script src="local-csv.js"></script></body></html>
+$('lang').onclick=()=>{const edit=[...document.querySelectorAll('#salesText textarea')].map(e=>e.value);
+ if(edit.length){historySale.push(JSON.stringify(sale));sale.items=edit;sale.manual=[]}
+ zh=!zh;translateSale();try{localStorage.setItem('oa-demo-lang',zh?'zh':'en')}catch{}init()};init();
+</script><script src="local-csv.js"></script></body></html>

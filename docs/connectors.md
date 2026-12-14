@@ -187,7 +187,7 @@ python -B -m connectors.dify.build /ABS/NEW/EMPTY/BUILD-DIRECTORY
 | LangChain Core | 1.9.4；StructuredTool.invoke通过／拒绝。 |
 | LangGraph | 1.3.3；真实StateGraph正确deliver、错引review。 |
 | Dify Plugin | 0.11.1；真实Tool.invoke通过／拒绝，自足构建目录PluginRegistration加载成功；平台未部署。 |
-| OpenAPI | 3.1及3.0.3静态契约均经openapi-spec-validator0.9.0校验。 |
+| OpenAPI | 3.1及3.0.3静态契约均经openapi-spec-validator0.10.0校验。 |
 | REST／CLI | 本地真实HTTP六路由、临时任务淘汰及超过8MiB的合法存储结果读取；README第7行错引及第1条原记录建议验证通过。 |
 
 可选SDK使用独立环境；标准库测试环境不会装齐所有框架，跳过项在测试输出中明确标记。耗时与构造用例不构成真实模型错误率或所有平台UI兼容性的证明。

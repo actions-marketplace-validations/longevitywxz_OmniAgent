@@ -38,6 +38,12 @@ def picture(doc,p):
     return IMAGES[key]
 
 
+class StudioServer(ThreadingHTTPServer):
+    # Several tabs can each open six connections for the first paint.
+    # Windows may refuse scripts while the default five-slot queue drains.
+    request_queue_size = 128
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
@@ -65,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         path=url.path
         args={k:v[0] for k,v in parse_qs(url.query).items()}
         post=self.command=='POST'
-        if not post and path in ('/classic','/desk.js','/desk.css','/desk-tools.js','/desk.html','/console','/console.js','/console.css','/workspace','/work.js','/shell.css','/shell.js','/home.js','/templates.json','/notebook.js','/work.css','/','/inspector','/inspect.css','/inspect.js','/traces.jsonl','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
+        if not post and path in ('/classic','/desk.js','/desk.css','/desk-tools.js','/desk-review.js','/desk-space.js','/desk-next.css','/desk.html','/console','/console.js','/console.css','/console-lab.js','/desk-focus.js','/desk-focus.css','/workspace','/work.js','/shell.css','/shell.js','/home.js','/templates.json','/notebook.js','/work.css','/','/inspector','/inspect.css','/inspect.js','/traces.jsonl','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
             pages = {'/console':'console.html','/workspace':'work.html','/':'tables.html' if 'table' in args else 'desk.html','/classic':'home.html',
                      '/inspector':'inspect.html','/studio':'tables.html','/batch':'batch.html','/paper':'index.html'}
             item=STATIC/pages.get(path,path[1:])
@@ -86,9 +92,17 @@ class Handler(BaseHTTPRequestHandler):
         name=unquote(self.headers.get('X-Pdf-Name','document.pdf'))[:160]
         if post and path=='/api/desk':
             from .desk import process
-            result=process(json.loads(raw))
+            data=json.loads(raw)
+            if data.get('action')=='internal':
+                from .insights import analyze
+                return self.send(analyze({'text':data.get('text','')}))
+            result=process(data)
             if isinstance(result,bytes):
-                return self.send(result,'application/zip')
+                types={'zip':'application/zip','json':'application/json','pdf':'application/pdf',
+                       'xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                       'docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
+                types['tracked']=types['docx']
+                return self.send(result,types[data.get('format','zip')])
             return self.send(result)
         if post and path=='/api/document':
             from .revision import read_docx
@@ -96,6 +110,9 @@ class Handler(BaseHTTPRequestHandler):
         if post and path=='/api/developer':
             from .developer import handle
             return self.send(handle(raw))
+        if post and path=='/api/source':
+            from .workbook import read_source
+            return self.send(read_source(raw,name))
         if post and path=='/api/intake':
             return self.send(read_file(raw, name))
         if post and path in ('/api/extract','/api/review','/api/suggest'):
@@ -212,7 +229,7 @@ def main():
     parser.add_argument('--data',type=Path,default=ROOT/'demo-data')
     parser.add_argument('--open',action='store_true')
     args=parser.parse_args()
-    server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+    server=StudioServer(('127.0.0.1',args.port),Handler)
     server.data=args.data.resolve()
     url=f'http://127.0.0.1:{server.server_port}/'
     print(f'OmniAgent  {url}  (Ctrl+C to stop)',flush=True)

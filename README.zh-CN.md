@@ -1,14 +1,20 @@
-# OmniAgent · AI Agent 的证据核验层
+# OmniAgent · 交报告前，找出写错的数字和引错的行
 
 用原始数据核对 AI 报告中的数值、条件和引用。对已接入的 Agent，宿主可以在最终交付前重新检查实际输出。
 
-[直接检查我的 CSV](https://longevitywxz.github.io/OmniAgent/#local) · [下载 Windows 安装包](https://github.com/longevitywxz/OmniAgent/releases/latest) · [开发者接入](docs/connection-lab.md) · [English](README.md)
+[试一份销售简报](https://longevitywxz.github.io/OmniAgent/) · [直接检查我的 CSV](https://longevitywxz.github.io/OmniAgent/#local) · [下载 Windows 安装包](https://github.com/longevitywxz/OmniAgent/releases/latest) · [开发者接入](docs/connection-lab.md) · [English](README.md)
 
 [![草稿正确，最终引用被改写，重新核验并修正](docs/clips/preview.gif)](https://longevitywxz.github.io/OmniAgent/)
 
+| 我想完成的任务 | 从这里开始 |
+|---|---|
+| 核对周报 | [试改一处错引和一处金额](https://longevitywxz.github.io/OmniAgent/)，或[在本机导入 Excel 和 Word](docs/workspace.md) |
+| 维护模型成绩 | [查看示例 PR](https://github.com/longevitywxz/OmniAgent-Action-Example/pull/1)，对照版本和数据划分 |
+| 接入 Agent | [运行终稿核验](examples/report_gate.py)，在开发者控制台导出回归断言 |
+
 ## 30 秒体验
 
-普通用户可直接使用浏览器内的两表核验。Windows x64 用户可下载 `OmniAgent-Setup-0.9.0.exe`，双击后按向导操作，无需预先安装 Python。安装包未签名，请对照同版 SHA256SUMS.txt 并遵循本机软件安装策略。[完整安装与 Docker 指南](docs/installation.md)
+普通用户可直接使用浏览器内的两表核验。Windows x64 用户可下载 `OmniAgent-Setup-0.10.0.exe`，双击后按向导操作，无需预先安装 Python。安装包未签名，请对照同版 SHA256SUMS.txt 并遵循本机软件安装策略。[完整安装与 Docker 指南](docs/installation.md)
 
 开发者可用 Python 3.11 或更高版本从 [PyPI](https://pypi.org/project/omniagent-evidence/) 安装。
 

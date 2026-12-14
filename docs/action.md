@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: longevitywxz/OmniAgent@v0.9.0
+      - uses: longevitywxz/OmniAgent@v0.10.0
         with:
           source: results.csv
           claims: README.md

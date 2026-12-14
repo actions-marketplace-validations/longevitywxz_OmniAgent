@@ -1,0 +1,75 @@
+/* Review a single issue without leaving the source or losing the next action. */
+#rail details summary{color:#52617a;padding:10px 11px;cursor:pointer}
+#rail details a{margin:3px 0}
+.devjump{font-size:14px;text-decoration:none;color:var(--b);font-weight:600}
+body.reviewing{background:#f3f6fb}
+.reviewing:not(.drawer) #rail{display:none}
+body.reviewing:not(.drawer){padding-left:0}
+.reviewing main{padding:16px 3.6% 54px;max-width:1600px}
+.reviewing header>div{min-height:58px;padding-block:7px}
+.reviewing #results{margin-top:0;scroll-margin-top:65px}
+.reviewing .heading{margin:0 0 14px;gap:8px}
+.heading h1{font-size:23px;margin:0;overflow-wrap:anywhere}
+.summaryline{font-size:14px;color:#516183}
+.triage{display:grid;grid-template-columns:minmax(0,21fr) minmax(0,42fr) minmax(0,37fr);border:1px solid #d9e0ee;background:white;border-radius:16px;box-shadow:0 4px 24px #23385505}
+.triage>*{min-width:0}
+.triage>article,.triage>aside{border:0;border-radius:0;margin:0;box-shadow:none;padding:16px 20px;min-height:300px;height:clamp(340px,calc(100dvh - 325px),690px);overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+.triage h2{font-size:16px;line-height:1.6;margin:0}
+.triage .tasks{padding:11px;border-radius:16px 0 0 0;background:#fbfcff}
+.triage .reading{border-inline:1px solid #d9e0ee}
+.triage #facts{border-radius:0 16px 0 0}
+.triage .spread:first-child{border-bottom:1px solid #e3e9f2;margin-bottom:12px;padding-bottom:10px;min-height:35px}
+.triage button,.extras button{min-height:34px;font-size:13px;padding:6px 10px}
+.tasks .choice{display:block;width:100%;text-align:left;margin-block:7px;padding:10px;background:transparent;border:1px solid transparent}
+.tasks .choice:hover{background:#f1f4fb}
+.tasks .choice.on{background:#edecff;border:1px solid #c6c4ff;box-shadow:inset 4px 0 0 var(--b);color:#201952}
+.tasks .choice small{display:block;margin:6px 0 0 5px;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+.tasks .pill{background:none;font-weight:650;font-size:14px}
+.triage .report{margin:10px 0 18px;padding:10px 0;border:none;background:white;line-height:2.4;font-size:17px;max-height:none;overflow:visible}
+.triage .report [data-point]{padding:4px 2px;border:0;border-radius:5px;cursor:pointer}
+.triage .report [data-point].on{background:#f0efff;box-shadow:0 0 0 1px #dcd9ff}
+.triage .report button{min-height:auto;color:#4239ac;background:#eae9ff;border:none;font-size:14px;line-height:1.6;padding:1px 4px}
+.triage .report .on[data-state="CITATION_KEY_MISMATCH"] button{color:#ad3823;background:#ffe3db}
+.triage #review{padding-top:12px;border-top:1px solid #dce2ee}
+.triage details{margin-top:12px}
+.triage summary{font-size:14px;cursor:pointer;color:#4f5d78}
+.triage pre{overflow-wrap:anywhere;white-space:pre-wrap}
+.triage :is(input:not([type=checkbox]),textarea,select){max-width:100%}
+.sheet{max-height:255px;margin:14px 0}
+.sheet td,.sheet th{font-size:14px;padding:9px 10px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.sheet .expected td{background:#edfbf6}
+.sheet .cited td{background:#fff3ee}
+.sheet .expected .selectedCell{background:#d2f7ed;box-shadow:inset 0 0 0 2px #0d9078;color:#076956}
+.sheet .cited .selectedCell{background:#ffdfd4;box-shadow:inset 0 0 0 1px #d36b4f;color:#96351c}
+.why{border-top:1px solid #dce2ee;padding-top:16px;color:#243451;font-size:15px}
+.decision{grid-column:1/-1;position:sticky;bottom:0;z-index:3;border-top:1px solid #d9e0ee;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 20px;border-radius:0 0 16px 16px;background:#fff;box-shadow:0 -6px 15px #32466505}
+.delta{overflow-wrap:anywhere;min-width:0;max-height:72px;overflow:auto;line-height:1.9;font-size:16px}
+.decision .row{flex-shrink:0}
+.decision button{font-size:14px;min-height:40px;padding:7px 14px}
+.extras{margin-top:14px;gap:7px}
+.extras small{margin-left:auto}
+.scopeDetail{color:#556985;font-size:13px}
+.changeInputs{margin-top:16px}
+.impact{margin-block:10px}
+#results :focus-visible{outline:3px solid #7c72ef;outline-offset:2px}
+@media(max-width:1080px){.triage>article,.triage>aside{padding:12px}.reviewing main{padding-inline:12px}.devjump{font-size:13px}}
+@media(max-width:860px){
+ .triage{display:block}.triage>article,.triage>aside{min-height:0;height:auto;overflow:visible}
+ .triage .tasks{border-radius:16px 16px 0 0}.tasklist{max-height:180px;overflow:auto}
+ .triage .reading{border-inline:none;border-block:1px solid var(--line)}.triage #facts{border-radius:0}
+ .decision{flex-wrap:wrap;padding:10px;gap:6px}.decision .row{flex-shrink:1;gap:5px;max-width:100%}
+ .decision button{padding:6px 9px}.delta{max-height:54px;font-size:14px}.heading .row{gap:5px}
+ .reviewing main{padding-bottom:85px}.extras small{margin-left:0}.devjump{display:none}
+ .triage .report{font-size:16px;line-height:2}.reviewing #head>div{min-height:50px}
+ .sheet th,.sheet td{min-width:0;padding:8px 5px;font-size:13px}
+ .triage .reading .report{margin:4px 0 8px;padding:0;line-height:1.8}
+ .triage .spread:first-child{padding-bottom:5px;margin-bottom:6px}
+ .triage .tasks .choice{margin-block:4px}
+ .tasks .choice small{display:inline;margin:0 0 0 6px}
+ .triage #review{padding-top:7px;scroll-margin-bottom:120px}
+}
+@media(max-width:480px){.heading button,.heading select{padding:6px;font-size:13px}.triage .tasks .choice{padding:6px}.triage #review input{min-width:0}.heading h1{font-size:20px}.decision button{font-size:13px}}
+
+.homejump{font-weight:700;text-decoration:none;color:#5046d5;order:-1}.reviewing .crumb{display:none}@media(max-width:650px){.homejump{display:none}}
+
+.reviewing #live{top:66px;bottom:auto;pointer-events:none}.reviewing .impact .notice{max-width:100%}

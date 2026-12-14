@@ -22,7 +22,7 @@ function problem(e){errorState={raw:String(e.message||e),key:e.i18nKey||(e insta
 function renderProblem(){if(!errorState)return;$('error').hidden=false;$('error').innerHTML=`<span>${esc(t(errorState.key))}</span><details><summary>${esc(t('originalMessage'))}</summary><pre>${esc(errorState.raw)}</pre></details>`}
 async function request(operation,body={}){const resp=await fetch('/api/developer',{method:'POST',headers:{'X-Workspace':'local'},body:JSON.stringify({...body,operation})});const value=await resp.json();if(!resp.ok)throw Error(value.error||resp.status);return value}
 function download(name,x){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([pretty(x)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-function invalid(){seq++;$('events').replaceChildren();$('copy').disabled=true;data=null;phaseIndex=null;noteState=null;diffActive=false;resultState='edited';$('snippets').hidden=true;$('correct').hidden=true;$('code').textContent='';$('result').textContent=t(resultState);$('diff').textContent='';$('error').hidden=true;errorState=null}
+function invalid(){seq++;$('events').replaceChildren();$('copy').disabled=true;data=null;phaseIndex=null;noteState=null;diffActive=false;resultState='edited';$('snippets').hidden=true;$('correct').hidden=true;$('code').textContent='';$('result').textContent=t(resultState);$('diff').textContent='';$('error').hidden=true;errorState=null;window.consoleLab?.preview()}
 function load(x){invalid();formId++;formState(false);for(const k of ['conflict','failure'])$(k).value=x.options?.[k]==='review'?'review':'block';const {source,...policy}=x.policy;$('task').value=x.task;$('src').value=typeof source==='string'?source:Array.isArray(source)?pretty(source):source.text;$('policy').value=pretty(policy);$('draft').value=pretty(x.draft);$('final').value=pretty(x.final)}
 function compare(){const a=JSON.parse($('draft').value),b=JSON.parse($('final').value);if(!Array.isArray(a)||!Array.isArray(b))return t('missingArrays');const parts=[];for(let i=0;i<Math.max(a.length,b.length);i++)for(const k of new Set([...Object.keys(a[i]||{}),...Object.keys(b[i]||{})]))if(a[i]?.[k]!==b[i]?.[k])parts.push('#'+(i+1)+' '+k+'   '+(a[i]?.[k]??'∅')+' → '+(b[i]?.[k]??'∅'));return parts.join('\n')||t('sameInputs')}
 function displayReason(result){
@@ -38,6 +38,7 @@ function displayReason(result){
  return t(Object.hasOwn(messages.en,result.code)?result.code:'unknownDecision')
 }
 function renderResult(){
+ window.consoleLab?.preview();
  showTimeline('events',data);if(!data){$('result').textContent=t(resultState);return}
  const open=$('result').querySelector('details')?.open||false,r=data.decision,rows=r.audit?.rows||[],ids=new Set(rows.flatMap(item=>item.evidence_rows||[]));
  $('result').innerHTML=`<div class="badge ${r.allowed?'ok':''}">${esc(t(r.allowed?'allow':'block'))} · ${esc(r.code)}</div><p>${esc(displayReason(r))}</p>${data.next==='review'?' <strong>'+esc(t('actionStatus'))+' · '+esc(t('review'))+'</strong><br>':''}<small>${esc(t('runLabel'))} ${esc(data.run_id)} · ${esc(data.steps?.at(-1)?.elapsed_ms??'—')} ms</small>${(data.steps||[]).map((s,i)=>`<button data-phase="${i}">${esc(t(s.name==='draft'?'draftCheck':'finalCheck'))} · ${esc(s.code)}</button>`).join('')}<pre id="step" hidden></pre>${rows.slice(0,10).map(item=>`<p>#${item.index+1}　${esc(item.code)}　${item.source==null?esc(t('noSource')):'R'+(item.source+1)} ${item.suggestion==null||item.status==='COMPLETE'?'':'→ '+esc(t('suggestion'))+' R'+(item.suggestion+1)}</p>`).join('')}${[...ids].slice(0,8).map(i=>`<pre>R${i+1}　${esc((r.audit.evidence[i]||[]).map(c=>r.audit.source.columns[c.col]+'='+c.raw).join(' · '))}</pre>`).join('')}<details ${open?'open':''}><summary>${esc(t('fullEvidence'))}</summary><pre>${esc(pretty(r))}</pre></details>`;
@@ -48,14 +49,15 @@ async function run(priorRun){
  try{const raw=$('src').value,input={task:$('task').value,policy:{...JSON.parse($('policy').value),source:raw.trimStart().startsWith('[')?JSON.parse(raw):raw},draft:JSON.parse($('draft').value),final:JSON.parse($('final').value)};
   input.options={conflict:$('conflict').value,failure:$('failure').value};
   const x=await request('replay',{...input,recipes:true});if(seq!==token)return;
+  window.consoleLab?.track(x,priorRun);
   const {templates,encoded,...trace}=x;
   if(priorRun?.applied){trace.priorRun=priorRun;x.priorRun=priorRun}
-  data=x;local.unshift(trace);if(local.length>30)local.pop();renderResult();const rows=x.decision.audit?.rows||[];
+  data=x;local.unshift(trace);if(local.length>30)local.pop();renderResult();window.consoleLab?.refresh();const rows=x.decision.audit?.rows||[];
   $('snippets').hidden=false;$('correct').hidden=!rows.some(item=>item.status!=='COMPLETE'&&item.suggestion!=null);$('diff').textContent=compare();diffActive=true;codeTabs()
  }catch(e){if(seq===token){resultState='staleRun';renderResult();problem(e)}}
 }
 $('result').onclick=e=>{if(e.target.dataset.phase!==undefined&&data){phaseIndex=+e.target.dataset.phase;$('step').hidden=false;$('step').textContent=pretty(data.steps[phaseIndex])}};
-$('correct').onclick=()=>{if(!data)return;const next=clone(data.final);for(const r of data.decision.audit.rows)if(r.suggestion!=null&&r.status!=='COMPLETE')next[r.index][data.policy.citation||'ref']='R'+(r.suggestion+1);$('final').value=pretty(next);run({applied:true,code:data.decision.code,duration:data.timeline.at(-2).duration_ms,run_id:data.run_id})};
+$('correct').onclick=()=>{if(!data)return;const next=clone(data.final);for(const r of data.decision.audit.rows)if(r.suggestion!=null&&r.status!=='COMPLETE')next[r.index][data.policy.citation||'ref']='R'+(r.suggestion+1);$('final').value=pretty(next);run({applied:true,input:data.final,code:data.decision.code,duration:data.timeline.at(-2).duration_ms,run_id:data.run_id})};
 $('tabs').onclick=e=>{if(e.target.tagName==='BUTTON'){tab=e.target.textContent;noteState=null;codeTabs()}};
 $('copy').onclick=async()=>{if(!data||$('copy').disabled)return;try{await navigator.clipboard.writeText($('code').textContent);noteState='copyOk'}catch{getSelection().selectAllChildren($('code'));noteState='copyFallback'}$('note').textContent=t(noteState)};
 $('save').onclick=()=>{const {templates,encoded,...trace}=data;download('repro.json',trace)};$('config').onclick=()=>download('policy.json',data.policy);$('request').onclick=()=>download('request.json',{records:data.final});
@@ -74,8 +76,8 @@ function traces(preserve=false){
  function choose(x,b){active=x;showTimeline('historyEvents',x);for(const it of $('list').children)it.classList.toggle('current',it===b);$('replay').disabled=!x;$('picked').textContent=x?.task||t('noMatch');$('summary').textContent=x?(x.run_id?t('localTrace')+x.run_id:t('fixtureTrace')):'';$('details').textContent=x?pretty(x):''}
  choose(picked,buttons[rows.indexOf(picked)])
 }
-$('search').oninput=traces;$('filter').onchange=traces;$('wipe').onclick=()=>{local=[];traces()};$('replay').onclick=()=>{if(active){load(active);location.hash='play';run()}};$('restore').onclick=()=>$('load').click();
-$('load').onchange=async()=>{invalid();try{const f=$('load').files[0];if(!f||f.size>6*1024*1024)throw appError('caseSize');const x=JSON.parse(await f.text());if(!x?.policy?.source||!Array.isArray(x.final))throw appError('caseFormat');load(x);location.hash='play';await run()}catch(e){problem(e)}};
+$('search').oninput=traces;$('filter').onchange=traces;$('wipe').onclick=()=>{local=[];traces()};$('replay').onclick=()=>{if(active){load(active);location.hash='play';run({isolated:fixtures.includes(active)||active.purpose==='evaluation'})}};$('restore').onclick=()=>$('load').click();
+$('load').onchange=async()=>{invalid();try{const f=$('load').files[0];if(!f||f.size>6*1024*1024)throw appError('caseSize');const x=JSON.parse(await f.text());if(!x?.policy?.source||!Array.isArray(x.final))throw appError('caseFormat');load(x);location.hash='play';await run({isolated:true})}catch(e){problem(e)}};
 const guides=[
  {name:'Python SDK · 3.11+',use:['运行最终报告核验','Verify a final report'],install:'pip install .',cmd:'python examples/report_gate.py',op:'doctor',scope:['核心可用。若导入失败，请确认虚拟环境。','Core verification is available. Check the active virtual environment if import fails.'],path:'examples/report_gate.py'},
  {name:'MCP · SDK 1.30',use:['发现工具并校验一正一负两份报告','Discover tools and check an accepted and a rejected report'],install:'pip install ".[mcp]"',cmd:'oa-mcp --config connectors/host-policy.json',op:'mcp',scope:['本机 stdio 实测。客户端需绝对路径和独立重启。','Local stdio has been tested. Client configuration needs absolute paths and a client restart.'],path:'connectors/smoke_mcp.py'},
@@ -99,8 +101,17 @@ function renderProbe(){
   $('probe').replaceChildren();for(const [name,code] of Object.entries(probeState.value)){const b=document.createElement('button');b.textContent=configCopies[name]?t(configCopies[name]):t('probeCopy',{name});b.onclick=async()=>{try{await navigator.clipboard.writeText(code);configCopies[name]='copied'}catch{configCopies[name]='copyConfigFallback'}b.textContent=t(configCopies[name])};$('probe').append(b,document.createTextNode('\n'+code+'\n'))}
  }else $('probe').textContent=probeState.mode==='raw'?pretty(probeState.value):probeState.mode==='error'?probeState.value:t(probeState.mode==='loading'?'probeLoading':'probeIdle')
 }
-$('connect').onclick=async e=>{const op=e.target.dataset.test;if(!op)return;const id=++probeId;if(op==='doctor')refreshHealth();probeState={mode:'loading'};renderProbe();$('probe').scrollIntoView({block:'nearest'});try{const x=await request(op);if(probeId!==id)return;if(op==='mcp'){healthSeq++;health['MCP Server']={...health['MCP Server'],status:x.decisions?.join(',')==='MATCH,CITATION_KEY_MISMATCH'?'verified':'failed'};drawHealth()}probeState={mode:op==='config'?'config':'raw',value:x};configCopies={};renderProbe()}catch(err){if(probeId!==id)return;if(op==='mcp'){healthSeq++;health['MCP Server']={status:'failed'};drawHealth()}probeState={mode:'error',value:String(err.message||err)};renderProbe()}};
+$('connect').onclick=async e=>{const op=e.target.dataset.test;if(!op)return;const id=++probeId;$('probeLog').open=op!=='flow';if(op==='doctor')refreshHealth();probeState={mode:'loading'};renderProbe();$('probeLog').scrollIntoView({block:'nearest'});try{const x=await request(op);if(probeId!==id)return;if(op==='mcp'){healthSeq++;health['MCP Server']={...health['MCP Server'],status:x.decisions?.join(',')==='MATCH,CITATION_KEY_MISMATCH'?'verified':'failed'};drawHealth()}probeState={mode:op==='config'?'config':'raw',value:x};configCopies={};renderProbe()}catch(err){if(probeId!==id)return;if(op==='mcp'){healthSeq++;health['MCP Server']={status:'failed'};drawHealth()}$('probeLog').open=true;probeState={mode:'error',value:String(err.message||err)};renderProbe()}};
 const dictionary={
+ quick:['快速接入','Quick start'],quickHelp:['按宿主选择路线。核验器无需模型，也可只检查最终提交。','Choose a host. Verification works without a model and can run on the final submission alone.'],
+ localModel:['本地模型','Local model'],stable:['已发布','Released'],example:['可运行示例','Runnable example'],adapt:['需自备模型与适配','Local setup needed'],
+ setupHint:['安装与前置条件。含点号的 pip 命令请从仓库根目录执行。','Setup. Run pip commands containing a local path from the checkout root.'],
+ rejectGuide:['核验失败后不交付。查看 code 和 audit 定位错误，由宿主决定停止、有限重试或转人工。修改后重新核验最新输出。','Withhold rejected reports. Inspect code and audit, then stop, retry within a budget or request review. Check every revised submission again.'],
+ toRecipe:['用当前案例生成代码','Generate from current case'],rawLog:['原始技术日志','Raw technical log'],
+ nodeInput:['输入','Input'],nodeOutput:['输出','Output'],nodeSource:['来源','Source'],nodeDecision:['判定','Decision'],notRecorded:['未记录','Not recorded'],notChecked:['尚未核验','Pending check'],
+ digestOnly:['事件仅显示已记录的调用标识、摘要和状态。','Events show the available call IDs, digests and status.'],
+ sdkSample:['SDK 示例','SDK example'],debug:['回放与调试','Replay & debug'],analysis:['错误分析','Error analysis'],
+
  noUnitCheck:['已核验所选条件、数值与引用，未选择单位列，单位未核验。','Selected conditions, values and references match. Units were not checked.'],
  actionStatus:['本地模拟处置','Local route'],
  ordinary:['普通模式 ↗','Standard workspace ↗'], visual:['可视化配置','Form'],jsonMode:['JSON 编辑器','JSON editor'],
@@ -197,13 +208,70 @@ function refreshOptions(){
  if(!$('formPanel').hidden)$('fieldsNote').textContent=t(!fieldValues().length?'emptyKeys':!$('expected').querySelector(':checked')?'noScope':'fieldHint');
 }
 function showTimeline(id,x){
- const out=$(id);out.replaceChildren();if(!x)return;
+ const out=$(id),opened=[...out.querySelectorAll('details[open]')].map(d=>d.dataset.key);
+ out.replaceChildren();if(!x)return;
  if(!x.timeline){out.textContent=t('rawFixture');return}
- const rows=x.timeline;
- const item=(name,ms,code)=>`<li><span>${esc(name)}${code?' <code>'+esc(code)+'</code>':''}</span><small>${ms==null?'—':esc(ms)+' ms'}</small></li>`;
- const key=n=>({start:'startEvent',source:'sourceEvent',draft:'draftEvent',final:'finalEvent',allow:'allowRoute',block:'blockRoute',review:'review'})[n]||n;
- out.innerHTML=`<h3>${esc(t(x.flow?'flowLabel':'feed'))}</h3><ol>${(x.priorRun?[item(t('finalEvent'),x.priorRun.duration,x.priorRun.code),item(t('retryEvent'),null)]:[]).join('')}${rows.map(e=>item(t(key(e.name)),e.duration_ms,e.code)).join('')}</ol>`+(x.flow?'':'<small>'+esc(t('counter',{n:x.steps.length,r:x.priorRun?1:0}))+'</small>')
+ const key=n=>({start:'startEvent',source:'sourceEvent',draft:'draftEvent',final:'finalEvent',allow:'allowRoute',block:'blockRoute',review:'review',revision:'retryEvent',previous:'finalEvent'})[n]||n;
+ const previous=x.priorRun,feed=x.timeline.map(e=>({...e}));
+ if(previous)feed.unshift({name:'previous',duration_ms:previous.duration,code:previous.code},{name:'revision'});
+ const title=document.createElement('h3'),steps=document.createElement('ol');
+ title.textContent=t(x.flow?'flowLabel':'feed');out.append(title,steps);
+ for(const [i,e] of feed.entries()){
+  const li=document.createElement('li'),node=document.createElement('details'),label=document.createElement('summary');
+  const s=x.steps?.find(it=>it.name===e.name),isDecision=['allow','block','review'].includes(e.name);
+  const bad=e.code&&e.code!=='MATCH'||['block','review','review_required'].includes(e.name);
+  const icon=bad?'×':e.name==='revision'?'↻':'✓';
+  const text=t(key(e.name));node.dataset.key=(x.run_id||e.run_id||'')+'.'+i;
+  li.className=bad?'stop':'done';
+  label.innerHTML=`<span>${icon} ${esc(text)}${e.code?' <code>'+esc(e.code)+'</code>':''}</span><small>${e.duration_ms==null?'—':esc(e.duration_ms)+' ms'}</small>`;
+  node.append(label);li.append(node);steps.append(li);
+  function fill(){
+   if(!node.open||node.children.length>1)return;
+   const notRecorded=t('notRecorded');
+   const fmt=value=>typeof value==='string'?value:value==null?'—':pretty(value);
+   const source=x.flow?(e.source_sha||e.policy_sha):x.policy?.source;
+   const decision=s?s.code:e.code||(['start','source'].includes(e.name)?t('notChecked'):text);
+   const input=x.flow?(e.action_id||e.record_sha||e.task_id||e.run_id):e.name==='previous'||e.name==='revision'?previous.input:s?.input??(isDecision?x.final:e.name==='source'?source:x.task);
+   const output=x.flow?(e.payload_sha||e.report_sha||e.evidence_sha||e.code||e.event):
+    e.name==='source'?{keys:x.policy.keys,value:x.policy.value,unit:x.policy.unit,expected:x.policy.expected}:
+    e.name==='revision'?x.final:e.name==='previous'?previous.code:
+    s?{allowed:s.allowed,code:s.code,report_sha:s.report_sha}:isDecision?x.decision?.output:x.run_id;
+   for(const [field,value] of [['nodeInput',input],['nodeOutput',output],['nodeSource',source],['nodeDecision',decision]]){
+    const h=document.createElement('strong'),body=document.createElement('pre');h.textContent=t(field);body.textContent=value==null&&x.flow?notRecorded:fmt(value);node.append(h,body)
+   }
+   if(x.flow){const tip=document.createElement('small');tip.textContent=t('digestOnly');node.append(tip)}
+  }
+  node.ontoggle=fill;
+  if(opened.includes(node.dataset.key)){node.open=true;fill()}
+ }
+ const foot=document.createElement('small');foot.textContent=x.flow?t('digestOnly'):t('counter',{n:x.steps.length+(previous?1:0),r:previous?1:0});
+ out.append(foot)
 }
+const startRoutes=[
+ ['Python','stable','Python SDK',['只检查最终报告。把 records 换成你准备交付的结构化数据。','Verify only the final report. Replace records with your own structured output.'],
+  'python -m pip install omniagent-evidence',
+  'from omniagent import EvidenceVerifier, Table\nsrc = Table(b"id,v\\nA,91\\n", "source.csv")\ngate = EvidenceVerifier(src, keys=["id"], value="v", unit=None, expected=[{"id":"A"}])\nrecords = [{"id":"A","v":"91","ref":"R1"}]\nresult = gate.verify(records)\nprint(result["allowed"], result["code"])','docs/report-sdk.md'],
+ ['LangChain','example','LangChain',['工具检查可以辅助草稿。用最终一次调用的返回值决定是否交付。','Preview drafts with a tool. Recheck the final response at the delivery boundary.'],'python -m pip install ".[agents]"','python -m connectors.sdk_demo langchain','connectors/sdk_demo.py'],
+ ['LangGraph','example','LangGraph',['在生成节点后接入核验节点。失败时修正再查，或路由到人工。','Route a failed check to repair or human review. Recheck after a revision.'],'python -m pip install ".[agents,policy]"','python -m examples.agent_gate.langgraph_demo','examples/agent_gate/langgraph_demo.py'],
+ ['OpenAI SDK','example','OpenAI Agents SDK',['真实 Runner 与离线响应。用原生输出约束拦下草稿通过后的变化。','Real Runner, controlled offline output. Stop post-draft changes with an output guardrail.'],'python -m pip install ".[openai,policy]"','python -m examples.agent_gate.openai_demo','examples/agent_gate/openai_demo.py'],
+ ['MCP','stable','MCP',['在本机启动工具服务，客户端自行决定是否调用。宿主仍要控制交付。','Expose tools over stdio. The client decides when to call them. Keep final delivery in the host.'],'python -m pip install ".[mcp]"','python -m connectors.smoke_mcp\noa-mcp --config connectors/host-policy.json','docs/connectors.md'],
+ ['GitHub Actions','stable','GitHub Actions',['仓库签出后，按 README 的列名修改映射。PR 中标记数值或引用错误。','After checkout, map your README columns. The check annotates the offending PR lines.'],'actions/checkout@v6','- uses: longevitywxz/OmniAgent@v0.8.1\n  with:\n    source: results.csv\n    claims: README.md\n    keys: model:model,version:version\n    value: accuracy:accuracy\n    citation: ref','docs/action.md'],
+ ['Python','adapt',null,['已有本机 Ollama 与模型时，替换名称再运行。无需远端推理。只想体验流程时运行离线演示。','Replace the name with a model already installed in local Ollama. No hosted provider required. Use demo for a model-free check.'],'python -m pip install .','omniagent demo\npython -m examples.local_agent --model YOUR_LOCAL_MODEL --out result.jsonl --constrained','examples/local_agent.py']
+];
+let currentPath=0;
+function quickView(){
+ const [recipe,status,name,desc,setup,code,path]=startRoutes[currentPath];
+ $('quickTabs').innerHTML=startRoutes.map((route,i)=>`<button data-index="${i}" aria-pressed="${i===currentPath}" class="${i===currentPath?'current':''}">${esc(route[2]||t('localModel'))}</button>`).join('');
+ $('intro').innerHTML=`<div class="toolbar"><h2>${esc(name||t('localModel'))}</h2><span class="tier">${esc(t(status))}</span></div>
+ <p>${esc(dual(desc))}</p><small>${esc(t('setupHint'))}</small><pre>${esc(setup)}</pre><pre id="briefCode">${esc(code)}</pre>
+ <div class="toolbar"><button id="briefCopy" class="go">${esc(t('copy'))}</button>
+ <a href="https://github.com/longevitywxz/OmniAgent/blob/main/${path}">${esc(t('fullCase'))} ↗</a>
+ ${currentPath<6?'<button id="toRecipe">'+esc(t('toRecipe'))+'</button>':''}</div>`;
+ $('briefCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('briefCopy').textContent=t('copyOk')}catch{getSelection().selectAllChildren($('briefCode'));$('briefCopy').textContent=t('copyFallback')}};
+ if($('toRecipe'))$('toRecipe').onclick=()=>{if(!data){location.hash='play';return}tab=recipe;noteState=null;codeTabs();location.hash='repro'}
+}
+$('quickTabs').onclick=e=>{if(e.target.dataset.index!==undefined){currentPath=Number(e.target.dataset.index);quickView()}};
+
 function drawHealth(){
  $('health').innerHTML=Object.entries(health).map(([name,item])=>`<div><strong>${esc(name)}</strong><small class="${esc(item.status)}">${esc(t(item.status==='workflow'?'workflowFound':item.status))} ${esc(item.version||'')}</small></div>`).join('')
 }
@@ -212,9 +280,9 @@ async function refreshHealth(){
 }
 function drawNav(){
  const groups=[
- ['workspaceDev',[['playground','#playground'],['traces','#timeline'],['strategy','#strategy'],['samples','#samples']]],
+ ['workspaceDev',[['quick','#start-here'],['sdkSample','#repro'],['playground','#playground'],['traces','#timeline'],['strategy','#strategy'],['samples','#samples']]],
  ['connections',[['Python SDK','#sdk'],['MCP Server','#mcp'],['REST API','#http'],['frameworks','#frameworks'],['GitHub Actions','#action']]],
- ['engineering',[['history','#history'],['metrics','#metrics'],['logs','#logs'],['environmentDev','#versions']]],
+ ['engineering',[['analysis','#analysis'],['regressionLab','#regression'],['metrics','#metrics'],['feedbackLab','#feedback'],['debug','#debug'],['history','#history'],['logs','#logs'],['environmentDev','#versions']]],
  ['resources',[['API Reference','docs/report-sdk.md'],['Cookbook','docs/cookbook.md'],['projects','examples/README.md'],['Connection lab','docs/connection-lab.md']]]
  ];
  $('devnav').innerHTML=groups.map(([title,items])=>`<nav><strong>${esc(t(title))}</strong>${items.map(([label,target])=>`<a href="${target.startsWith('#')?target:'https://github.com/longevitywxz/OmniAgent/blob/main/'+target}" class="${({'' :'#playground','#play':'#playground','#runs':'#timeline'}[location.hash]||location.hash)===target?'active':''}">${esc(t(label))}${target.startsWith('#')?'':' ↗'}</a>`).join('')}</nav>`).join('');
@@ -230,17 +298,22 @@ function metrics(){
 }
 function route(){
  const id=location.hash.slice(1),indices={sdk:0,mcp:1,http:5,frameworks:2,action:6};
- const key=['runs','history','samples','timeline'].includes(id)?'runs':id==='metrics'?'metrics':['connect','logs','versions'].includes(id)||Object.hasOwn(indices,id)?'connect':'play';
- for(const k of ['play','runs','connect','metrics'])$(k).hidden=k!==key;
+ const key=['quick','start-here'].includes(id)?'quick':['runs','history','samples','timeline','debug'].includes(id)?'runs':['metrics','feedback','regression'].includes(id)?id:['connect','logs','versions'].includes(id)||Object.hasOwn(indices,id)?'connect':'play';
+ for(const k of ['play','runs','connect','metrics','quick','feedback','regression'])$(k).hidden=k!==key;
+ window.consoleLab?.refresh();
  document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+key));
- drawNav();if(key==='runs')traces();if(key==='metrics')metrics();
+ drawNav();
+ if(key==='quick'){quickView();window.scrollTo(0,0)}
+ if(id==='analysis')$('result').scrollIntoView({block:'center'});
+ if(id==='repro')$(data?'snippets':'start').scrollIntoView({block:'start'});
+ if(key==='runs')traces();if(key==='metrics')metrics();
  if(key==='connect'&&!Object.keys(health).length)refreshHealth();
  if(id==='strategy'){$('visual').click();$('visual').focus();$('visual').scrollIntoView({block:'center'})}
  if(Object.hasOwn(indices,id)){
   const card=$('cards').children[indices[id]];card.tabIndex=-1;card.focus();card.scrollIntoView({block:'center'})
  }else if(id==='logs')$('connect').querySelector('[data-test="doctor"]').click();
  else if(id==='versions')$('connect').querySelector('[data-test="config"]').click();
- else if(['history','samples','metrics','play','runs','connect','timeline','playground'].includes(id))window.scrollTo(0,0)
+ else if(['history','samples','metrics','play','runs','connect','timeline','playground','feedback','regression'].includes(id))window.scrollTo(0,0)
 }
 function codeTabs(){
  if(!data||!data.templates)return;
@@ -263,7 +336,7 @@ function applyLanguage(next,persist=false){
  $('console-nav').setAttribute('aria-label',t('consoleNav'));document.querySelector('.policy-kind')?.setAttribute('aria-label',t('policyFormat'));
  $('language').textContent=language==='zh'?'English':'中文';$('language').setAttribute('aria-label',t('switchLanguage'));$('language').title=t('switchLanguage');
  renderResult();if(data)codeTabs();if(diffActive)try{$('diff').textContent=compare()}catch{}
- traces(true);renderGuides();renderProbe();renderProblem();drawNav();metrics();refreshOptions();drawHealth();drawFlow()
+ traces(true);renderGuides();renderProbe();renderProblem();drawNav();quickView();metrics();refreshOptions();drawHealth();drawFlow();window.consoleLab?.refresh()
 }
 $('language').onclick=()=>applyLanguage(language==='zh'?'en':'zh',true);
 window.addEventListener('storage',e=>{if(e.key===localeKey){manualLanguage=['en','zh'].includes(e.newValue);applyLanguage(manualLanguage?e.newValue:browserLanguage())}});

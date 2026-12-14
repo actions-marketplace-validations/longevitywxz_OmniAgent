@@ -95,7 +95,6 @@ def demo():
 
 def studio(argv):
     from importlib import import_module
-    from http.server import ThreadingHTTPServer
     from threading import Timer
     import webbrowser
     parser=argparse.ArgumentParser(prog='omniagent studio',description='Open the local OmniAgent workspace.')
@@ -115,7 +114,7 @@ def studio(argv):
         parser.error('--container is reserved for the Docker image')
     listen='0.0.0.0' if args.container else '127.0.0.1'
     try:
-        server=ThreadingHTTPServer((listen,args.port),app.Handler)
+        server=app.StudioServer((listen,args.port),app.Handler)
     except OSError as exc:
         parser.error(f'Unable to bind port {args.port}. Try --port 8766. {exc}')
     with server:

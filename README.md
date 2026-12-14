@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.svg" width="68" alt="OmniAgent"></p>
 <h1 align="center">OmniAgent</h1>
-<p align="center"><strong>The Evidence Layer for AI Agents</strong><br>Check AI-generated reports against your original data before delivery.</p>
+<p align="center"><strong>Find wrong numbers and citations before you send a report</strong><br>Check AI-generated reports against your original data before delivery.</p>
 
 <p align="center">
 <a href="https://github.com/longevitywxz/OmniAgent/actions/workflows/evidence.yml"><img src="https://github.com/longevitywxz/OmniAgent/actions/workflows/evidence.yml/badge.svg" alt="Tests"></a>
@@ -9,9 +9,15 @@
 <img src="https://img.shields.io/badge/python-3.11%2B-34628b" alt="Python 3.11+">
 </p>
 
-<p align="center"><a href="https://longevitywxz.github.io/OmniAgent/#local"><b>Check my CSV</b></a> · <a href="https://github.com/longevitywxz/OmniAgent/releases/latest">Windows installer</a> · <a href="#quick-start">Python SDK</a> · <a href="docs/connectors.md">Integrations</a> · <a href="README.zh-CN.md">中文</a></p>
+<p align="center"><a href="https://longevitywxz.github.io/OmniAgent/"><b>Try a sales brief</b></a> · <a href="https://longevitywxz.github.io/OmniAgent/#local">Check my CSV</a> · <a href="https://github.com/longevitywxz/OmniAgent/releases/latest">Windows installer</a> · <a href="#quick-start">Python SDK</a> · <a href="docs/connectors.md">Integrations</a> · <a href="README.zh-CN.md">中文</a></p>
 
 [![A draft passes. The final citation changes. OmniAgent blocks delivery until the citation matches.](docs/clips/preview.gif)](https://longevitywxz.github.io/OmniAgent/guide.html)
+
+| Task | Start here |
+|---|---|
+| Check a weekly report | [Review an Excel source and a Word draft](docs/workspace.md), apply individual edits, export the outstanding questions. |
+| Maintain an evaluation table | [Inspect a failing PR](https://github.com/longevitywxz/OmniAgent-Action-Example/pull/1) and compare version and split. |
+| Connect an agent | [Run a passing draft and a changed final answer](examples/report_gate.py). Turn a failure into a replayable test in the [console](docs/developer-console.md). |
 
 ## Try in 30 seconds
 

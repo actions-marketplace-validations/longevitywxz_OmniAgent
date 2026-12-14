@@ -27,3 +27,11 @@ Installed package versions come from the running interpreter. The SDK check exec
 来源冲突和其他失败都可选择拦截或转人工。两者均不交付内容，转人工仅标记本机模拟路由。进入「集成测试」可运行真实 MCP 客户端、离线 Runner 和自动修正示例。时间线采用本机实测耗时，预置案例的缺失耗时不会补造。历史仅保留当前页面最近 30 次。可在离开前导出复现文件。
 
 生成代码包含完整数据，Base64 可逆。请先脱敏再分享。除 GitHub 工作流外，按代码提示安装依赖并保存为 Python 脚本执行。拒绝样例被正确复现时，回归脚本退出 0，实际交付须由宿主检查 `allowed`。生成的 GitHub 工作流在拒绝时退出 1。下载的 `policy.json` 专供 Bridge，不能直接传给 Gate。多文件请使用[独立策略说明](gate.md)。
+
+## 0.10.0 · Reproduce and compare
+
+Use the playground before delivery. The three modes preview logging, review and blocking. A completed run, an accepted final answer and an external delivery are three different states. No message is sent by this preview.
+
+- Open `/console#regression` to generate a synthetic case for the observed failure class. Download the JSON or a Python assertion. Recheck the real final payload in your host too. Substitution preserves the category and can omit conditions specific to the original.
+- Open `/console#metrics` for local experiment comparison and paired failure details. Use the sample format, keep family IDs and distinguish missing cost and time from zero.
+- Open `/console#feedback` to review synthetic correction pairs and trace categories. Confirm the intended use before export. Keep held-out materials separate in your data pipeline. The page cannot enforce isolation across applications.

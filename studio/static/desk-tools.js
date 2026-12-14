@@ -1,7 +1,7 @@
 'use strict';
 const catalog=()=>[
  [T('AI 研究报告','Model evaluation'),['Model','Version','Split','Accuracy','Unit'],[['Model A','v1','Test','91','%'],['Model A','v1','Dev','91','%']],'Model A v1 Test accuracy 91% [R2].'],
- [T('Excel 销售分析','Sales analysis'),en?['Region','Quarter','Sales','Unit']:['地区','季度','销售额','单位'],en?[['East','Q1','120','kUSD'],['South','Q2','120','kUSD'],['South','Q1','80','kUSD']]:[['华东','一季度','120','万元'],['华南','二季度','120','万元'],['华南','一季度','80','万元']],T('华东一季度销售额为120万元 [R2]。华南一季度销售额为90万元 [R3]。整体表现良好。','East Q1 sales 120 kUSD [R2]. South Q1 sales 90 kUSD [R3]. Strong results.')],
+ [T('Excel 销售分析','Sales analysis'),en?['Region','Quarter','Sales','Unit']:['地区','季度','销售额','单位'],en?[['East','Q1','120','kUSD'],['South','Q1','80','kUSD'],['South','Q2','120','kUSD']]:[['华东','一季度','120','万元'],['华南','一季度','80','万元'],['华南','二季度','120','万元']],T('华东一季度销售额为120万元 [R3]。华南一季度销售额为90万元 [R2]。整体表现良好。','East Q1 sales 120 kUSD [R3]. South Q1 sales 90 kUSD [R2]. Strong results.')],
  [T('Agent 最终交付','Agent delivery'),['Service','Build','Latency','Unit'],[['API','v1','72','ms'],['API','v2','72','ms']],'API v1 latency 72 ms [R2].'],
  [T('科研论文','Research paper'),['Sample','Light','Rate','Unit'],[['Cat-A','Xe','28','umol/g/h'],['Cat-A','LED','30','umol/g/h']],'Cat-A Xe rate 28 umol/g/h [R2].'],
  [T('GitHub README 指标','GitHub README'),['Library','Build','P95','Unit'],[['Atlas','v1','73','ms'],['Atlas','v2','73','ms']],'Atlas v1 P95 73 ms [R2].'],
@@ -10,9 +10,9 @@ const catalog=()=>[
  [T('AI 周报','Weekly report'),['Team','Week','Score','Unit'],[['Red','W1','92','pt'],['Red','W2','96','pt']],'Red W1 score 92 pt [R2].'],
  ...templates.map(t=>[t.name,t.columns,t.rows,t.report])
 ];
-async function loadExample(i){
+async function loadExample(i,tourOnly=false){
  reset();const [name,columns,rows,text]=catalog()[i],csv=[columns,...rows].map(r=>r.join(',')).join('\n');
- await upload([new File([csv],'sample-'+(i+1)+'.csv')]);p.name=name;p.text=text;src().rule=keysAuto(src());render();await verify()
+ await upload([new File([csv],'sample-'+(i+1)+'.csv')]);p.name=name;p.text=text;src().rule=keysAuto(src());render();if(!tourOnly)await verify()
 }
 function saved(){return JSON.parse(localStorage.oaRules10||'[]')}
 function templateView(){
@@ -61,9 +61,9 @@ async function calculate(){
  const r=await api({action:'calculate',request:q});
  $('math').innerHTML=`${tag(r.status,r.status==='MATCH'?'good':r.status==='MISMATCH'?'bad':'gray')}<h1 class="space">${H(typeof r.result==='string'?r.result:raw(r.result))} ${H(r.unit)}</h1><pre>${H(r.formula)}</pre>${info((en?r.reason_en:r.reason)||r.status)}<pre>${H(raw(q,null,2))}</pre>`
 }
-function helpView(){return `<h1>${T('帮助与设置','Help & settings')}</h1><section class="grid"><article><h2>${T('第一次核验','First check')}</h2>
+function helpView(){return `<h1>${T('帮助与设置','Help & settings')}</h1><section class="grid"><article><h2>${T('第一次核验','First check')}</h2>${B('tour',T('用示例试一次','Replay guide'),'primary')}
  <p>${T('拖入 CSV 或 Excel，选择工作表。R1 是不含表头的第一条数据，无需事先添加引用列。缺引用时只能定位支持记录。','Drop CSV or Excel and select a sheet. R1 is the first data row after the header. Without references, lookup only finds supporting records.')}</p>
- <p>${T('每张原表选一个数值列。相同列名的辅助表会按完整条件比对。PDF 和 Word 可作为人工补充材料，报告可直接拖入文本框。','Choose a value column. Other sheets with matching fields are compared by all keys. PDF and Word provide context. Drop a report into the text field.')}</p>
+ <p>${T('蓝色条件用于区分记录，紫色指标可多选。相同列名的辅助表会按完整条件比对。PDF 和 Word 可作为人工补充材料，报告可直接拖入文本框。','Choose one or more metrics. Other sheets with matching fields are compared by all keys. PDF and Word provide context. Drop a report into the text field.')}</p>
  <p>${T('J/K 切换异常。核验只覆盖提取的数值句。人工补证独立计数，修订稿仍需复读。','J/K navigates exceptions. Review covers extracted points only. Manual evidence is counted separately. Read the revision before use.')}</p>
  <div class="row">${['MATCH','SEMANTIC_REVIEW','VALUE_MISMATCH','NONE','MANUAL','SOURCE_CONFLICT'].map(state).join('')}</div></article>
  <article><h2>${T('本机工作空间','Local workspace')}</h2>
@@ -76,7 +76,9 @@ async function identity(){
 }
 function valid(x){
  if(!Array.isArray(x?.columns)||!x.columns.every(s=>typeof s==='string')||typeof x.name!=='string'||!Array.isArray(x.rule?.keys))return false;
- const r=x.rule,a=[...r.keys,r.value,...(r.unit===null?[]:[r.unit])];
+ const r=x.rule,vs=metrics(r);
+ if(Object.keys(r).some(k=>!['keys','value','values','unit'].includes(k))||('values' in r&&!Array.isArray(r.values))||new Set(x.columns).size!==x.columns.length||x.columns.some(s=>!s.trim()))return false;
+ if(!Array.isArray(vs)||!vs.includes(r.value))return false;const a=[...r.keys,...vs,...(r.unit===null?[]:[r.unit])];
  return r.keys.length>0&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<x.columns.length)
 }
 const rulesSave=xs=>localStorage.oaRules10=raw(xs.slice(0,100));
@@ -107,7 +109,7 @@ async function more(a,b){
  if(a==='versions'){
   const [x,y]=[0,1].map(n=>p.versions[Number($('ver'+n).value)]);
   const left=x.text.split('\n'),right=y.text.split('\n');
-  $('versionDiff').innerHTML=`<p>${H(x.codes.join(' · '))} → ${H(y.codes.join(' · '))}</p><div class="report">${Array.from({length:Math.max(left.length,right.length)},(_,i)=>left[i]===right[i]?H(left[i]):`<del>${H(left[i])}</del><br><ins>${H(right[i])}</ins>`).join('<br>')}</div>`;return
+  $('versionDiff').innerHTML=versionTable(changeRows(y,x))+`<p>${H(x.codes.join(' · '))} → ${H(y.codes.join(' · '))}</p><div class="report">${Array.from({length:Math.max(left.length,right.length)},(_,i)=>left[i]===right[i]?H(left[i]):`<del>${H(left[i])}</del><br><ins>${H(right[i])}</ins>`).join('<br>')}</div>`;return
  }
  if(a==='notes')return saveJSON({schema:'oa-notes-1',digest:await identity(),notes:p.comments},'OmniAgent-notes.json');
  if(a==='removeProject'&&confirm(T('删除本项目及其本地历史？','Delete this project and local history?'))){await dbop('delete',p.id);all=all.filter(x=>x.id!==p.id);reset();render()}

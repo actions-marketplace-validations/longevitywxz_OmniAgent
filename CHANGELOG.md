@@ -1,5 +1,13 @@
 # Release history
 
+## 0.10.0 · 2026-12-14
+
+- Inspect a claim, its original spreadsheet rows and a proposed change side by side. Step through issues, undo changes and resume unresolved work.
+- Separate point values, growth, differences and directional comparisons. Preserve missing bases, uncertain units and unsupported prose for review.
+- Recheck a replacement source and filter affected statements. Save notes about missing evidence and export a separate checklist.
+- Try an editable sales brief online. Compare submitted accuracy with coverage and see omitted keys without opening JSON.
+- Create sanitized regression examples, compare evaluation runs and review synthetic feedback pairs in the developer console.
+
 ## 0.9.0 · 2026-12-13
 
 - Separate citation repair from statement and unit confirmation. Recheck edited text and keep unresolved claims in the five-file report bundle.

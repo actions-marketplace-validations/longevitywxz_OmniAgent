@@ -9,6 +9,7 @@ import re
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from omniagent.intake import MAX_FILE
+from .export_formats import details, pdf_summary, project, scope, summary, tracked
 
 _FIELDS = {
     'original':'原始声明', 'revised':'修订声明', 'status':'核验状态', 'reason':'理由',
@@ -53,7 +54,7 @@ def _paragraphs(doc):
 
 def read_docx(raw:bytes) -> str:
     """Body paragraphs, including paragraphs inside tables, in document order."""
-    return '\n'.join(p.text for p in _paragraphs(_load(raw)))
+    return '\n'.join(p.text for p in _paragraphs(project(_load(raw))))
 
 
 def _plain(text):
@@ -160,11 +161,14 @@ def _preserve(doc, paragraphs, text):
 def _documents(original, revised, docx):
     if docx is None:
         return _plain(original),_plain(revised),'plain','从纯文本生成 Word，按换行分段。'
+    from docx.oxml.ns import qn
     doc = _load(docx)
+    had_edits = any(True for _ in doc.element.body.iter(qn('w:ins'),qn('w:del')))
+    project(doc)
     paragraphs = list(_paragraphs(doc))
     if '\n'.join(p.text for p in paragraphs) != original:
         raise ValueError('上传的 Word 与核验原文不同。请重新读取原稿后核验。')
-    updated = docx if original == revised else _preserve(doc,paragraphs,revised)
+    updated = docx if original == revised and not had_edits else _preserve(doc,paragraphs,revised)
     if updated is None:
         return docx,_plain(revised),'rebuilt','段落或特殊内容发生变化。修订版已按纯文本重建，请核对版式、表格、图片及页眉页脚。'
     return docx,updated,'preserved','沿用 Word 原文结构；只对主文档段落及表格内的正文进行读回比对。请另行检查版式及其他对象。'
@@ -242,18 +246,33 @@ def _workbook(entries,rows,metadata,info):
                          for j,key in enumerate(columns.values(),1)])
         page.auto_filter.ref = f'A1:{get_column_letter(len(columns))}{n}'
 
-    def details(key):
+    def entry_details(key):
         for n,entry in enumerate(entries,1):
             for line in _records(entry.get(key)):
-                yield dict(line,entry=n)
+                record = dict(line,entry=n)
+                if key == 'dependencies':
+                    record['metric'] = entry.get('metric','')
+                    col, row = entry.get('value_col'), line.get('line')
+                    is_book = str(line.get('name','')).lower().endswith(('.xlsx','.xls'))
+                    if (is_book and line.get('primary') is True and not line.get('cell') and
+                            type(col) is int and 0 <= col < 16384 and type(row) is int and row > 0):
+                        record['cell'] = get_column_letter(col+1)+str(row)
+                yield record
 
     add_detail('逐字段核对',{'声明序号':'entry','字段名称':'column','声明值':'claim','原始值':'raw','状态':'state'},
-               details('fields'))
+               entry_details('fields'))
     add_detail('来源关联',{'声明序号':'entry','来源文件名称':'name','工作表':'sheet','引用':'ref','原始行号':'line',
-                           '关系':'relation','数值':'value','单位':'unit','来源文件 SHA256':'sha'},
-               details('dependencies'))
+                           '关系':'relation','数值':'value','单位':'unit','来源文件 SHA256':'sha',
+                           '指标':'metric','原表单元格':'cell','来源公式（文本）':'formula'},
+               entry_details('dependencies'))
     add_detail('未覆盖',{'原文行号':'line','未核验的原文片段':'text','需人工复核的原因':'reason'},
                _records(metadata.get('unparsed')))
+    calc, conflicts = details(metadata)
+    if calc:
+        add_detail('计算复核',{'行号':'line','原文':'text','状态':'status','公式':'formula','结果':'result',
+                              '依据':'refs','说明':'reason'},calc)
+    if conflicts:
+        add_detail('冲突提示',{'指标':'metric','理由':'reason','相关原文':'items'},conflicts)
     for key,value in {**info,'metadata':metadata}.items():
         append(overview,[key,bounded(_display(value),key)])
     target = BytesIO()
@@ -275,8 +294,9 @@ def _html(entries,rows,metadata,info,original,revised):
     uncovered = table(unparsed,['行号','原文片段','原因']) if unparsed else ''
     coverage = ''
     if 'unparsed' in metadata:
+        open_key = 'unresolved_count' if 'unresolved_count' in metadata else 'pending'
         counts = '　'.join(f'{label} {escape(_display(metadata[key]))}'
-                           for key,label in (('verified','证据匹配'),('human','人工确认'),('pending','待处理'))
+                           for key,label in (('verified','证据匹配'),('human','人工确认'),(open_key,'待处理'))
                            if key in metadata)
         coverage = f'<p><strong>{counts}　未覆盖 {len(unparsed)}</strong></p>'
     style = """body{font:16px/1.65 system-ui;color:#0f172a;margin:4%;max-width:1280px}
@@ -288,6 +308,8 @@ def _html(entries,rows,metadata,info,original,revised):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OmniAgent · 修改记录</title><style>{style}</style>
 <h1>报告修改记录</h1><p>{escape(info['notice'])}</p>
+<p>{escape(info.get('scope',''))}</p>
+<p>{'<br>'.join(escape(line) for line in info.get('summary',[]))}</p>
 <p>已读回比对修订版正文。请按逐项核验结果处理待确认、冲突和未覆盖内容。</p>
 {coverage}<h2>逐项记录 · {len(rows)}</h2><section>{summary}</section>
 {('<h2>未覆盖的原文片段</h2><section>'+uncovered+'</section>') if uncovered else ''}
@@ -297,7 +319,7 @@ def _html(entries,rows,metadata,info,original,revised):
 <details><summary>文件摘要</summary><pre>{escape(_display(info))}</pre></details></html>""".encode('utf8')
 
 
-def _mark_revision(raw, complete):
+def _mark_revision(raw, complete, extra=''):
     """Carry scope on the revision, outside the body that will be read back."""
     from docx.shared import Pt
     from docx.enum.style import WD_STYLE_TYPE
@@ -307,7 +329,7 @@ def _mark_revision(raw, complete):
         doc.styles.add_style(style,WD_STYLE_TYPE.PARAGRAPH)
     message = ('所选项目匹配 / Selected checks matched' if complete else
                '需复核 / Review required')
-    text = 'OmniAgent · ' + message + ' · 详见核验结果.json'
+    text = 'OmniAgent · ' + message + (' · '+extra if extra else '') + ' · 详见核验结果.json'
     seen = set()
     for section in doc.sections:
         footers = [section.footer]
@@ -332,8 +354,10 @@ def _mark_revision(raw, complete):
 
 
 def bundle(original:str, revised:str, entries:list[dict], *, docx:bytes|None=None,
-           metadata:dict|None=None) -> bytes:
-    """Return a five-file ZIP. Text readback is separate from caller-supplied claim checks."""
+           metadata:dict|None=None, format:str='zip') -> bytes:
+    """Export a ZIP or a single file. Readback verifies text, not evidence."""
+    if format not in ('zip','docx','tracked','xlsx','json','pdf'):
+        raise ValueError('Unsupported export format / 不支持的导出格式')
     original,revised = _text(original),_text(revised)
     if not isinstance(entries,list) or any(not isinstance(e,dict) for e in entries):
         raise ValueError('核验明细必须是对象数组。')
@@ -350,18 +374,36 @@ def bundle(original:str, revised:str, entries:list[dict], *, docx:bytes|None=Non
         raise ValueError('核验明细与元数据需为有效 JSON，共不超过 32 MiB。') from exc
 
     first,last,mode,notice = _documents(original,revised,docx)
-    if 'complete' in metadata:
-        last = _mark_revision(last,metadata['complete'] is True)
+    metadata=snapshot['metadata']
+    extra=scope(metadata)
+    complete=metadata.get('complete') is True
+    if mode=='rebuilt':
+        extra=(extra+' · ' if extra else '')+'版式重建，请核对'
+    if 'complete' in metadata or extra or format in ('docx','tracked'):
+        last = _mark_revision(last,complete,extra)
     if read_docx(last) != revised:
         raise ValueError('Word 修订版读回正文与核验文本不一致，已停止导出。')
+    if format=='docx':
+        return last
+    if format=='tracked':
+        return tracked(first,last,original,revised,complete,extra)
     info = dict(mode=mode,notice=notice,text_verified=True,
                 original_sha256=sha256(first).hexdigest(),revised_sha256=sha256(last).hexdigest())
     info['fields'] = dict(code='原句核验结果 / Original claim before edits',
                           status='综合修订、来源和人工依据后的当前状态 / Current decision including manual evidence and conflicts',
                           recheck='仅按主表重验修订句 / Revised claim against the primary table alone',
                           complete='全部声明自动匹配且无未覆盖片段 / All claims matched automatically, no uncovered segments')
-    rows = [_cells(e) for e in snapshot['entries']]
+    info['revised_text_sha256']=sha256(revised.encode()).hexdigest()
+    info['summary']=summary(snapshot['entries'],metadata)
+    info['scope']=extra
+    if format=='pdf':
+        return pdf_summary(snapshot['entries'],metadata,info)
     snapshot['export'] = info
+    if format=='json':
+        return json.dumps(snapshot,ensure_ascii=False,indent=2).encode('utf8')
+    rows = [_cells(e) for e in snapshot['entries']]
+    if format=='xlsx':
+        return _workbook(snapshot['entries'],rows,metadata,info)
     out = BytesIO()
     with ZipFile(out,'w',ZIP_DEFLATED) as archive:
         archive.writestr('原始报告.docx',first)
