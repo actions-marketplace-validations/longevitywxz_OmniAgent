@@ -174,6 +174,23 @@ def _documents(original, revised, docx):
     return docx,updated,'preserved','沿用 Word 原文结构；只对主文档段落及表格内的正文进行读回比对。请另行检查版式及其他对象。'
 
 
+def word_base(data):
+    """Prepare editable body text, without copying an audit decision into the next period."""
+    import base64
+    if not all(isinstance(data.get(k),str) for k in ('docx','text','revised')):
+        raise ValueError('请提供 Word 原件、原文和修订正文。')
+    docx=base64.b64decode(data['docx'],validate=True)
+    old,new=_text(data['text']),_text(data['revised'])
+    _,updated,mode,notice=_documents(old,new,docx)
+    if read_docx(updated)!=new:
+        raise ValueError('Word 读回与修订正文不一致，无法沿用。')
+    result=dict(mode=mode,notice=notice,verified=True,base_sha=sha256(docx).hexdigest(),
+                text_sha=sha256(new.encode()).hexdigest())
+    if mode=='preserved' and data.get('carry') is True:
+        result['docx']=base64.b64encode(updated).decode('ascii')
+    return result
+
+
 def _display(value):
     if isinstance(value,str):
         return value

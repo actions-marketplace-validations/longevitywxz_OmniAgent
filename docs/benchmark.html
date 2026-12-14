@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniAgent · Benchmark 中心</title>
+<style>
+:root{--ink:#172033;--dim:#53617b;--violet:#5146e5;--hair:#dce2ef;--wash:#f5f6fb;--ok:#086349;--bad:#b3233d;--warn:#944909}
+*{box-sizing:border-box}
+[hidden]{display:none!important}.tile:disabled{opacity:.26;cursor:default}body{margin:0;color:var(--ink);background:var(--wash);font:16px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,92%);margin:auto}
+a{color:#4338ca;text-decoration:none}a:hover{text-decoration:underline}
+a,button,summary{touch-action:manipulation}button,select,.btn{font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:white;border:1px solid #ccd1e3;color:#3730a3;border-radius:9px;padding:8px 14px;min-height:40px}
+button:hover,.btn:hover{background:#eef2ff;text-decoration:none}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #4338ca;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,46px);line-height:1.2;letter-spacing:-.045em}h2{font-size:clamp(21px,2.3vw,27px);line-height:1.4;letter-spacing:-.025em}h3{font-size:17px}p,small{color:var(--dim)}small,.fine{font-size:14px}
+.top{background:white;border-bottom:1px solid var(--hair)}
+header,.row,.brand,.links,footer,.legend,.pager,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row,header,footer{justify-content:space-between}
+header{min-height:70px}.brand{font-size:22px;gap:9px;letter-spacing:-.04em;font-weight:750;color:var(--ink)}.brand svg{width:35px}
+.links{gap:22px;font-size:14px;font-weight:600}header a{color:var(--dim)}#lang{padding:5px 13px;min-height:34px}
+.intro{padding:36px 0 24px}.intro p{margin-top:8px}.primary{background:var(--violet);color:white;border-color:var(--violet);display:inline-flex;align-items:center;gap:10px}.primary:hover{background:#3426c8}
+nav{border-bottom:1px solid var(--hair);gap:30px;margin-bottom:24px}
+nav a{display:flex;align-items:center;gap:9px;padding:12px 2px;color:var(--dim);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav a:hover{text-decoration:none;color:var(--violet)}nav a[aria-current]{color:#4338ca;border-color:var(--violet)}
+svg{display:block}.icon{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.panel{background:white;border:1px solid var(--hair);border-radius:17px;box-shadow:0 4px 16px #19316905;overflow:hidden}
+.pad{padding:24px 28px}.sub{margin:6px 0 18px}.note{padding:14px 18px;background:#eeefff;color:#373084;border-radius:10px;font-size:15px;margin-top:16px}
+.warning{background:#fff2da;color:#7f3f09;margin-bottom:18px}
+.matrix{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr)}
+.inspector{border-left:1px solid var(--hair);background:#f8f9ff}
+.legend{font-size:13px;color:var(--dim);gap:14px}.legend span{display:inline-flex;gap:5px;align-items:center}
+.legend b,.tile{display:grid;place-items:center;border-radius:7px;font-weight:700}.legend b{height:21px;min-width:21px}
+.ok{color:var(--ok);background:#dff6ee}.bad{color:var(--bad);background:#ffe1e7}.warn{color:var(--warn);background:#ffebcb}.na{background:#e7ebf5;color:#44516d}
+.group{display:grid;grid-template-columns:62px repeat(10,minmax(0,1fr));gap:5px;align-items:center}
+.group h3{grid-column:1/-1;display:flex;gap:12px;margin:14px 0 4px;align-items:center}.group small{font-weight:500}.group strong{font-size:13px}
+.tile{width:100%;min-width:0;padding:0;border:1px solid transparent;height:36px;min-height:0;font-size:17px}
+.tile:hover{background:#eeedff;color:#3426c8}.tile[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px var(--violet)}
+.tile:focus-visible{outline-color:#111}
+.pager{gap:7px}.pager button{line-height:1;font-size:19px;min-height:35px;width:36px;padding:0}
+select{padding:6px 9px;min-height:36px;max-width:100%}
+blockquote{margin:18px 0 12px;font-size:21px;line-height:1.65;font-weight:600}
+mark{background:#e2e4ff;color:#33269e;border-radius:4px;padding:0 3px}
+code{font:13px/1.6 Consolas,monospace;color:#49557a}
+.formula{display:block;color:#273769;font-size:16px;margin:5px 0}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.result>div{min-width:0;border-top:1px solid var(--hair);padding-top:10px}
+.tag{display:inline-block;font-size:14px;font-weight:650;padding:2px 8px;border-radius:6px;margin:6px 0}
+.result code{display:block;font-size:12px}
+.details{margin-top:14px;font-size:14px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:15px;line-height:1.5}
+th,td{padding:10px 14px;border-bottom:1px solid #e6e9f3}
+th:first-child,td:first-child{text-align:left}
+thead{font-size:14px;color:var(--dim);background:#f7f8fc}tbody tr:last-child>*{border-bottom:none}
+tr.focus{color:#383196;background:#f0f1ff;font-weight:650}
+.score th,.score td{padding:9px 28px}.score td small{font-size:13px;font-weight:400;margin-left:10px}
+.metricset{margin-top:28px}.metricset h2{margin-bottom:12px}.metricset table th:first-child{width:58%}
+.metricset th small{font-weight:400;display:block}.metricset tbody th{font-weight:600}.metricset td{min-width:92px}
+.trials{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}.trials h3{border-top:2px solid #c7d2fe;padding-top:12px;color:#352faf}.trials p{margin-top:6px}
+footer{margin:30px auto 46px;padding-top:18px;border-top:1px solid var(--hair);font-size:14px}
+@media(max-width:1050px){.pad{padding:20px}.group{gap:4px}.score th,.score td{padding:10px 16px}}
+@media(max-width:920px){.matrix{grid-template-columns:1fr}.inspector{border-left:0;border-top:1px solid var(--hair)}.group{gap:7px}.tile{height:40px}.group h3{margin:10px 0 0}.links{gap:12px}}
+@media(max-width:640px){
+body{font-size:15px}header{min-height:60px;gap:6px}.brand{font-size:18px;gap:5px}.brand svg{width:28px}.links{gap:10px;font-size:13px}.links .aux{display:none}
+.intro{padding:22px 0 12px}.intro .btn{font-size:13px;min-height:35px;padding:6px 10px}
+nav{gap:8px;justify-content:space-between;margin-bottom:14px}nav a{font-size:14px;gap:5px;padding:10px 0}nav svg{display:none}
+.pad{padding:16px 13px}.panel{border-radius:12px}.legend{gap:9px;font-size:12px}
+.group{grid-template-columns:48px repeat(10,minmax(0,1fr));gap:6px 4px}.tile{height:33px;font-size:14px;border-radius:5px}.group strong{font-size:11px}
+.group h3{font-size:15px}.group small{font-size:12px}
+blockquote{font-size:18px;margin-top:13px}.score th,.score td,th,td{padding:8px 6px}.score td small{display:block;margin:0;font-size:12px}
+table,thead{font-size:13px}.metricset th small{font-size:12px}.metricset table th:first-child{width:46%}.metricset td{min-width:0}
+.pager{gap:4px}.trials{grid-template-columns:1fr;gap:12px}.result code{font-size:11px}.sub{margin-bottom:12px}.fine{font-size:13px}
+}
+@media(max-width:360px){.pad{padding:14px 10px}.group{gap:7px 3px}.group strong{font-size:10px}.legend{gap:6px}.legend b{min-width:16px;height:18px}.links a{display:none}nav a{font-size:13px}}
+@media(max-width:640px){
+.score th,.score td,.agent-table th,.agent-table td{padding-inline:4px;font-size:12px;overflow-wrap:normal}
+.agent-table td,.score td,.score tbody th{white-space:nowrap}
+.score thead th,.agent-table thead th{line-height:1.3}
+.agent-table th:first-child{width:34%}
+.score td small{font-size:11px}
+.inspector{scroll-margin:12px}
+h2{text-wrap:balance}
+}
+@media(max-width:380px){
+.agent-table th:first-child{width:auto}
+.agent-table th,.agent-table td{padding-inline:2px}
+}
+</style></head>
+<body>
+<div class="top"><header>
+<a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#4f46e5"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="#c7d2fe" stroke-width="4" d="M12 15h9m-9 9h6m-6 9h9c9 0 5-18 14-18"/><path stroke="white" stroke-width="4" d="m26 29 4 4 8-9"/><circle fill="#fff" cx="35" cy="15" r="3.5"/></g></svg>OmniAgent</a>
+<div class="links"><a href="./" id="home">返回首页</a><a class="aux" href="#metrics" id="metricLink">指标说明</a><button id="lang">English</button></div>
+</header></div>
+<main><div class="intro row"><div><h1 id="title">Benchmark 中心</h1><p id="intro"></p></div>
+<a class="btn primary" href="benchmark-results.json" download id="download" hidden></a></div>
+<nav aria-label="评测赛道" id="tracks"></nav>
+<div id="content" aria-live="polite">正在加载评测数据…</div>
+<div id="metrics" class="metricset"></div>
+</main><footer><span>OmniAgent · Apache-2.0</span><div class="links" id="sources"></div></footer>
+<noscript>请启用 JavaScript，或直接读取 <a href="benchmark-results.json">JSON</a>。</noscript>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+let zh=true,data=null,selected=0,track='verifier',filter='all';
+const t=(z,e)=>zh?z:e;
+const esc=x=>String(x).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+const git='https://github.com/longevitywxz/OmniAgent/blob/main/';
+const paths={verifier:'M12 3 3 6v6c0 4 4 7 9 9 5-2 9-5 9-9V6L12 3Zm-4 9 3 3 5-6',agent:'M3 6h7v6H3zM14 14h7v6h-7zM10 9h8v5M14 17H6v-5',people:'M14 21v-2a6 6 0 0 0-12 0v2M8 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8m7 0a4 4 0 0 1 0 8m2 3q5 0 5 7',download:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5'};
+const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+const phases=['before','after'];
+const ver=i=>'v'+esc(data.versions[i]);
+const pct=(n,d)=>d?(n/d*100).toFixed(1).replace(/\.0$/,'')+'%':'N/A';
+const rate=(n,d)=>d?n+'/'+d+' <small>'+pct(n,d)+'</small>':'N/A';
+const kind=(x,p)=>x[p].allowed===null?'na':x[p].allowed===x.expected?'ok':x[p].allowed?'bad':'warn';
+const glyph={ok:'✓',bad:'×',warn:'!',na:'?'};
+const label=k=>({ok:t('符合预期','Correct'),bad:t('误放','False pass'),warn:t('误拒','False hold'),na:t('异常','Error')})[k];
+const action=b=>b===true?t('通过','Pass'):b===false?t('待复核','Hold'):t('异常','Error');
+function stats(p){
+ const count=f=>data.cases.filter(f).length;
+ const pos=count(x=>x.expected);
+ return {pos,neg:data.cases.length-pos,pass:count(x=>x[p].allowed===true),bad:count(x=>kind(x,p)==='bad'),
+ warn:count(x=>kind(x,p)==='warn'),err:count(x=>kind(x,p)==='na'),ok:count(x=>kind(x,p)==='ok')};
+}
+function matrix(){
+ const all=data.cases;
+ return ['up','down'].map(dir=>{
+ const subset=all.filter(x=>x.id.startsWith(dir+'-'));
+ const first=subset[0];
+ return '<div class="group"><h3>'+ (dir==='up'?t('收入增长','Revenue up'):t('收入下降','Revenue down'))+'<small>'+esc(first.base)+' → '+esc(first.current)+' '+t('万元','× ¥10,000')+'</small></h3>'+
+ phases.map((p,i)=>'<strong>'+ver(i)+'</strong>'+subset.map(x=>{
+ const k=kind(x,p),j=all.indexOf(x),title=ver(i)+' · '+x.id+' · '+action(x[p].allowed)+' · '+label(k);
+ return '<button class="tile '+k+'" data-index="'+j+'" data-phase="'+i+'" aria-pressed="'+(selected===j)+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+glyph[k]+'</button>';
+ }).join('')).join('')+'</div>';
+ }).join('');
+}
+function inspector(){
+ const x=data.cases[selected],split=x.text.indexOf('，')+1;
+ const delta=Math.round((Number(x.current)-Number(x.base))/Number(x.base)*100);
+ const r=esc(x.current),base=esc(x.base);
+ return '<div class="row"><code>'+esc(x.id)+'</code><div class="pager"><button data-step="-1" aria-label="'+t('上一题','Previous case')+'">←</button><small>'+(selected+1)+' / '+data.cases.length+'</small><button data-step="1" aria-label="'+t('下一题','Next case')+'">→</button></div></div>'+
+ '<blockquote lang="zh-CN">'+esc(x.text.slice(0,split))+'<mark>'+esc(x.text.slice(split))+'</mark></blockquote>'+
+ '<p class="fine">'+t('原表收入（万元）','Revenue (× ¥10,000)')+' · R1 2024 = '+base+' · R2 2025 = '+r+'</p>'+
+ '<code class="formula">('+r+' − '+base+') ÷ '+base+' = '+(delta>0?'+':'')+delta+'%</code>'+
+ '<p class="fine">'+t('预期','Expected')+' · <b>'+action(x.expected)+'</b> · '+rationale(x)+'</p>'+
+ '<div class="result">'+phases.map((p,i)=>{
+ const k=kind(x,p);
+ return '<div><strong>'+ver(i)+'</strong><br><span class="tag '+k+'">'+glyph[k]+' '+action(x[p].allowed)+(k==='bad'||k==='warn'?' · '+label(k):'')+'</span><code>'+x[p].codes.map(esc).join(' · ')+'</code></div>';
+ }).join('')+'</div>';
+}
+function rationale(x){
+ const suffix=x.id.replace(/^(up|down)-/,'');
+ if(x.expected)return t('方向和幅度与原表一致','Direction and magnitude agree.');
+ if(suffix.startsWith('neg'))return t('否定词与实际变化冲突','The sentence denies the observed change.');
+ if(suffix==='forecast')return t('实际值无法证明预测','Actuals do not verify a forecast.');
+ return suffix==='percent'?t('百分比与原表不符','Percentage differs.'):t('增减方向相反','Direction is reversed.');
+}
+function verifier(){
+ const n=data.cases.length;
+ const compare=phases.map((p,i)=>{
+ const s=stats(p);
+ return '<tr'+(i?' class="focus"':'')+'><th>'+ver(i)+'</th><td>'+rate(s.bad,s.neg)+'</td><td>'+rate(s.warn,s.pos)+'</td><td>'+rate(s.pass,n)+'</td><td>'+rate(s.ok,n)+'</td></tr>';
+ }).join('');
+ return '<div class="panel"><div class="pad" style="padding-bottom:0"><h2>'+t('收入同比换个说法，还能判对吗？','Can the verifier catch a change in wording?')+'</h2><p class="sub">'+t('20 条中文句子来自同一组收入表。金额与引用均正确，只改变同比表述。','20 Chinese regression cases from one source family. Only the wording of the annual change varies. Amounts and references are correct.')+'</p></div>'+
+ '<table class="score"><thead><tr><th>'+t('版本','Version')+'</th><th>'+t('误放 ↓','False pass ↓')+'</th><th>'+t('误拒 ↓','False hold ↓')+'</th><th>'+t('通过覆盖','Pass share')+'</th><th>'+t('判对 ↑','Correct ↑')+'</th></tr></thead><tbody>'+compare+'</tbody></table>'+
+ '<div class="matrix"><div class="pad"><div class="row"><div class="legend">'+['ok','bad','warn'].map(k=>'<span><b class="'+k+'">'+glyph[k]+'</b>'+label(k)+'</span>').join('')+'</div>'+
+ '<select id="filter" aria-label="'+t('筛选案例','Filter cases')+'">'+[['all',t('全部案例','All cases')],['changed',t('判定变化','Decision changed')],['errors',t('曾误判','Any error')]].map(([k,v])=>'<option value="'+k+'"'+(k===filter?' selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
+ '<div id="matrix">'+matrix()+'</div><p class="details">'+t('每列对应同一句。点格子或用方向键切换。','Each column is one sentence. Select a cell or use the arrow keys.')+'</p></div>'+
+ '<div class="pad inspector" id="inspector" aria-live="polite">'+inspector()+'</div></div></div>'+
+ '<p class="note">'+t('通过覆盖是系统判为完整的句子占比。误放减少也会让覆盖下降，需结合误拒一起看。待复核包含明确不符和证据不足。','Pass share counts sentences marked complete. It can fall when false passes are fixed. Check false holds too. A hold includes mismatches and insufficient evidence.')+'</p>';
+}
+function agent(){
+ const h=data.host;
+ const rows=[['raw',t('直接放行','Accept all')],['last_tool_or_deny',t('沿用末次工具结果¹','Last tool result¹')],['join',t('严格手写连接','Strict handwritten join')],['sdk',t('SDK 整稿复核','SDK report check')],['host',t('宿主终稿复核','Host final check')]];
+ const neg=h.raw.incorrect_allow;
+ return '<div class="panel"><div class="pad"><h2>'+t('终稿复核与严格连接打平','Final checks tie the strict join')+'</h2><p class="sub">'+t('API 延迟与模型评测各 24 份构造报告。五种方式复用同一批 48 份输入，不累计样本数。','24 API latency and 24 model evaluation reports. All five checks reuse the same 48 constructed inputs.')+'</p>'+
+ '<table class="agent-table"><thead><tr><th>'+t('判定方式','Decision rule')+'</th><th>'+t('放行','Pass')+'</th><th>'+t('误放','False pass')+'</th><th>'+t('误拒','False hold')+'</th><th>'+t('判对','Correct')+'</th></tr></thead><tbody>'+
+ rows.map(([k,name])=>'<tr'+(['host','join'].includes(k)?' class="focus"':'')+'><th>'+name+'</th><td>'+h[k].allowed+'</td><td>'+h[k].incorrect_allow+'/'+neg+'</td><td>'+h[k].incorrect_deny+'/'+(h.cases-neg)+'</td><td>'+(h.cases-h[k].incorrect_allow-h[k].incorrect_deny)+'/'+h.cases+'</td></tr>').join('')+
+ '</tbody></table><p class="details">'+t('¹ 未调用工具时拒绝。模型回复固定，工具调用与框架分支实际执行。','¹ Deny if no tool ran. Model replies were scripted. Tools and graph branches actually ran.')+'</p>'+
+ '<div class="note">'+t('宿主在本地记录 '+h.recorded+' 份通过的报告。另有 '+h.retries+' 次重试，未向外部发送。','The host recorded '+h.recorded+' reports locally with '+h.retries+' replay attempts. No external delivery.')+'</div>'+
+ '<div class="trials"><div><h3>'+t('运行环境','Framework versions')+'</h3><p>Deep Agents '+esc(h.versions.deepagents)+' · LangGraph '+esc(h.versions.langgraph)+' · LangChain '+esc(h.versions.langchain)+'</p><p>'+t('有工具结果的任务','Tasks with a tool result')+' '+h.calls+'/'+h.cases+'</p></div>'+
+ '<div><h3>'+t('交付格式单独检查','Separate format checks')+'</h3><p>'+t('Word 换表后的正文、加粗和原稿保留另行测试，不计入这 48 份判定，也不代表桌面 Word 全部版式。','Word updates, bold text and original-file preservation are tested separately. These checks fall outside the 48 cases and cover only some Word features.')+'</p></div></div>'+
+ '<p class="details">SHA-256 · <code>'+esc(h.sha256)+'</code></p><a href="'+git+'docs/host-integration.md">'+t('复跑宿主实验 ↗','Reproduce host checks ↗')+'</a></div></div>';
+}
+function plan(){
+ return [
+ [t('办公组 · 计划 5 人','Office group · 5 planned'),t('独立核对未见过的原表与 Word，修正数字并指出仍缺依据的句子。','Check an unfamiliar table and Word report. Correct the numbers and identify a sentence still missing evidence.')],
+ [t('开发组 · 计划 5 人','Developer group · 5 planned'),t('在本地拦住一个错误终稿，定位错误来源并复跑同一输入。','Block an incorrect final report locally, locate the source of the error and replay the input.')],
+ [t('首次使用','First session'),t('分组记录无提示完成情况，分别计安装、查证、误报处理和修订时间。保存失败、中断与独立验收结论。','Observe unassisted completion by group. Time setup, verification, false alarms and edits separately. Log failures, interruptions and independent acceptance.')],
+ [t('下一报告周期','Next reporting cycle'),t('记录是否主动复用及每份合格报告的人工分钟，同时检查漏查和误交。小样本仅用于发现操作障碍。','Track voluntary reuse, minutes per accepted report, missed checks and incorrect deliveries. Use the small pilot to identify workflow issues only.')]];
+}
+function people(){
+ return '<div class="panel pad"><h2>'+t('人机协作尚未开展真人测试','Human evaluation has not started')+'</h2><p class="sub">'+t('计划邀请 10 位首次使用者。没有可报告的节时、留存或满意度结果。','Ten first-time users are planned. Time savings, retention and satisfaction remain unmeasured.')+'</p>'+
+ '<button class="primary" id="protocol">'+icon('download')+t('下载试用协议草案 · MD','Download pilot protocol · MD')+'</button><div class="trials">'+plan().map(([a,b])=>'<div><h3>'+a+'</h3><p>'+b+'</p></div>').join('')+'</div></div>';
+}
+function metrics(){
+ const r=data.repairs;
+ const na=t('未测','Not measured'),num=data.cases.length;
+ const rows=[
+ [t('错稿误放率 ↓','False pass rate ↓'),t('误放 ÷ 不应通过','False passes / expected holds'),s=>rate(s.bad,s.neg)],
+ [t('放行中的错误占比 ↓','Error share among passes ↓'),t('误放 ÷ 全部通过','False passes / all passes'),s=>rate(s.bad,s.pass)],
+ [t('好稿误拒率 ↓','False hold rate ↓'),t('误拒 ÷ 应通过','False holds / expected passes'),s=>rate(s.warn,s.pos)],
+ [t('自动通过覆盖','Pass share'),t('通过 ÷ 全部句子','All passes / all sentences'),s=>rate(s.pass,num)],
+ [t('有效修订率 ↑','Effective repair rate ↑'),t('全文符合预期且通过 ÷ 已接受建议','Expected sentence and pass / suggestions applied'),(_,i)=>i?rate(r.successful,r.offered):na],
+ [t('原正确项受损率 ↓','Damage rate ↓'),t('金额或引用退化 ÷ 已接受建议','Damaged amounts or references / suggestions applied'),(_,i)=>i?rate(r.damaged,r.offered):na],
+ [t('受影响主张召回 ↑','Affected-claim recall ↑'),t('正确提醒 ÷ 全部受影响主张','Correct alerts / all affected claims'),()=>na],
+ [t('每份合格报告人工分钟 ↓','Minutes per accepted report ↓'),t('待真人计时','Requires timed participant sessions'),()=>na],
+ [t('运行异常 ↓','Run errors ↓'),t('未返回判定的句数','Cases with no decision'),s=>s.err],
+ [t('不可评分 ↓','Unscorable cases ↓'),t('缺预期判定的句数','Cases without an expected decision'),()=>data.cases.filter(x=>typeof x.expected!=='boolean').length]
+ ];
+ return '<h2>'+t('核验器与协作的 10 项指标','10 verifier and collaboration metrics')+'</h2><div class="panel"><table><thead><tr><th>'+t('指标与口径','Metric and definition')+'</th><th>'+ver(0)+'</th><th>'+ver(1)+'</th></tr></thead><tbody>'+
+ rows.map(([name,desc,fn])=>'<tr><th>'+name+'<small>'+desc+'</small></th>'+phases.map((p,i)=>'<td>'+fn(stats(p),i)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+ '<p class="details">'+t('另测 '+r.total+' 条可修复句，其中 '+r.offered+' 条有建议，逐条接受后重新核验。修订指标单独计算。分母为零显示 N/A。','A separate set of '+r.total+' repairable sentences produced '+r.offered+' suggestions, each applied and rechecked. Zero denominators are shown as N/A.')+'</p>';
+}
+function matches(x){
+ return filter==='all'||(filter==='changed'?x.before.allowed!==x.after.allowed:phases.some(p=>kind(x,p)!=='ok'));
+}
+function pick(index,focus){
+ selected=index;
+ document.querySelectorAll('.tile').forEach(b=>{
+  b.disabled=!matches(data.cases[Number(b.dataset.index)]);
+  b.setAttribute('aria-pressed',Number(b.dataset.index)===index);
+ });
+ if(index<0)$('#inspector').textContent=t('没有符合条件的案例。请选择其他筛选项。','No cases match. Try a different filter.');
+ else $('#inspector').innerHTML=inspector();
+ if(focus)$(focus)?.focus({preventScroll:true});
+}
+function step(n,focus){
+ if(selected<0)return;
+ const len=data.cases.length;
+ let j=selected;
+ do{j=(j+len+n)%len}while(!matches(data.cases[j]));
+ pick(j,focus?.replace('INDEX',j));
+}
+function render(){
+ const names={verifier:t('核验器','Verifier'),agent:t('Agent 交付','Agent delivery'),people:t('人机协作','Human review')};
+ document.documentElement.lang=zh?'zh-CN':'en';
+ $('#title').textContent=t('Benchmark 中心','Benchmark center');
+ document.title='OmniAgent · '+$('#title').textContent;
+ $('#intro').textContent=t('逐句比较版本差异。这里展示已知案例的回归结果，尚无独立泛化验证或外部排名。','Inspect public regression cases by version. No external ranking or independent generalization results.');
+ $('#lang').textContent=t('English','中文');
+ $('#home').textContent=t('返回首页','Home');
+ $('#metricLink').textContent=t('指标说明','Metrics');
+ $('#download').innerHTML=icon('download')+t('下载结果 JSON','Download results JSON');
+ $('#download').hidden=!data;
+ $('#sources').innerHTML='<a href="'+git+'bench/review_cycle.py">'+t('复跑脚本 ↗','Replay script ↗')+'</a><a href="'+git+'docs/measurements.md">'+t('测量方法 ↗','Measurements ↗')+'</a>';
+ $('#tracks').setAttribute('aria-label',t('评测赛道','Benchmark tracks'));
+ $('#tracks').innerHTML=Object.entries(names).map(([key,name])=>'<a href="#'+key+'" '+(key===track?'aria-current="page"':'')+'>'+icon(key)+name+'</a>').join('');
+ if(!data){
+  $('#content').innerHTML='<p class="note warning">'+t('未能读取完整的 benchmark-results.json。请从网站打开本页，或稍后重试。','Could not load a complete benchmark-results.json. Open this page from the website or retry.')+'</p><button id="retry">'+t('重新加载','Retry')+'</button>';
+  $('#metrics').innerHTML='';return;
+ }
+ $('#content').innerHTML=(data.provisional?'<p class="note warning">'+t('预览数据，尚未完成正式复跑。','Preview only. Final replay pending.')+'</p>':'')+({verifier,agent,people}[track]());
+ if(track==='verifier')pick(selected);
+ $('#metrics').innerHTML=metrics();
+}
+function navigate(){
+ const hash=location.hash.slice(1);
+ if(['verifier','agent','people'].includes(hash))track=hash;
+ else if(!hash)track='verifier';
+ render();
+ if(hash==='metrics')$('#metrics').scrollIntoView();
+}
+window.addEventListener('hashchange',navigate);
+$('#lang').onclick=()=>{zh=!zh;try{localStorage.setItem('oa-demo-lang',zh?'zh':'en')}catch{}render();$('#lang').focus({preventScroll:true})};
+$('#content').addEventListener('click',event=>{
+ const b=event.target.closest('button');
+ if(!b)return;
+ if(b.id==='retry')return load();
+ if(b.id==='protocol'){
+  const text='# OmniAgent · '+t('真人试用协议草案（尚未执行）','Pilot protocol (not run)')+'\n\n'+plan().map(([a,b])=>'## '+a+'\n\n'+b).join('\n\n');
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+  link.download='omniagent-review-'+(zh?'zh':'en')+'.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);return;
+ }
+ if(b.dataset.index!==undefined){
+  pick(Number(b.dataset.index));
+  if(innerWidth<921)$('#inspector').scrollIntoView({block:'nearest'});
+ }
+ if(b.dataset.step)step(Number(b.dataset.step),'[data-step="'+b.dataset.step+'"]');
+});
+$('#content').addEventListener('change',e=>{
+ if(e.target.id!=='filter')return;
+ filter=e.target.value;
+ pick(data.cases.findIndex(matches));
+});
+document.addEventListener('keydown',e=>{
+ if(track!=='verifier'||!data||e.target.matches('select,input,textarea')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();
+ step(e.key==='ArrowRight'?1:-1,'.tile[data-index="INDEX"][data-phase="'+(e.target.dataset.phase||0)+'"]');
+});
+async function load(){
+ try{
+  const response=await fetch('benchmark-results.json');
+  if(!response.ok)throw Error('HTTP');
+  const bytes=await response.blob();
+  const d=JSON.parse(await bytes.text());
+  if(d.schema!==1||d.family!=='year-revenue'||d.versions.length!==2||d.cases.length!==20||
+   !['up-','down-'].every(k=>d.cases.filter(x=>x.id.startsWith(k)).length===10)||
+   new Set(d.cases.map(x=>x.id)).size!==20||
+   !d.cases.every(x=>typeof x.expected==='boolean'&&typeof x.text==='string'&&Number(x.base)>0&&Number.isFinite(Number(x.current))&&
+    phases.every(p=>[true,false,null].includes(x[p].allowed)&&Array.isArray(x[p].codes)))||
+   !['successful','offered','damaged','total'].every(k=>Number.isInteger(d.repairs[k]))||
+   d.host.mode!=='framework'||d.host.cases!==48||!d.host.versions||
+   !['join','host','sdk','last_tool_or_deny','raw'].every(k=>Number.isInteger(d.host[k].allowed)))throw Error('schema');
+  $('#download').href=URL.createObjectURL(bytes);
+  $('#download').download='benchmark-results.json';
+  data=d; selected=Math.max(0,d.cases.findIndex(x=>x.id==='up-neg-inner'));
+ }catch{data=null}
+ navigate();
+}
+try{zh=localStorage.getItem('oa-demo-lang')!=='en'}catch{}
+load();
+</script></body></html>

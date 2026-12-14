@@ -154,7 +154,7 @@ async function run(){
 function render(){
  const t=tr;
  const saved=el('panel')&&!el('panel').hidden?Object.fromEntries([...el('panel').querySelectorAll('input,select')].map(n=>[n.id,n.type==='checkbox'?n.checked:n.value])):null;
- host.innerHTML='<div class="csvTitle"><h2>'+t('Compare two CSVs','对照两张 CSV')+'</h2><a id="csv-back" href="#sales">'+t('← Back to sample','← 返回销售简报')+'</a></div>'+
+ host.innerHTML='<div class="csvTitle"><h2>'+t('Compare two CSVs','对照两张 CSV')+'</h2><a id="csv-back" href="#sales">'+t('← Back to examples','← 返回场景示例')+'</a></div>'+
  '<p>'+t('Files stay in this tab. No uploads or model calls. Use UTF-8 CSV or TSV up to 1 MiB, 2,000 data rows and 32 columns per file.','仅在当前页面内存中处理，不上传，不调用模型。每张 UTF-8 CSV 或 TSV 限 1 MiB、2000 行数据和 32 列。')+'</p>'+
  '<div class="pair">'+kinds.map((k,i)=>'<div class="well"><h3><label for="csv-'+k+'">'+(i?t('2 · Claims','2 · 待核验表'):t('1 · Source','1 · 原始数据'))+'</label></h3>'+
  '<input type="file" id="csv-'+k+'" accept=".csv,.tsv"><label for="csv-'+k+'text">'+t('Or paste a table with headers','或粘贴含表头的表格')+'</label>'+
@@ -165,7 +165,7 @@ function render(){
  '<small>'+t('R1 means the first data row. With no reference column only the selected fields are checked. Coverage counts submitted groups even if a value is wrong.','R1 表示第一条数据。未选引用列时只核对选定字段。覆盖按提交过的条件组合计数，数值出错也算已提交。')+'</small><nav><button class="primary" id="csv-run">'+t('Check locally','本地核验')+'</button><button id="csv-download" hidden>'+t('Save JSON','导出 JSON')+'</button></nav></div><div id="csv-result" role="status"></div>';
  for(const k of kinds){
   const file=el(k),input=el(k+'text'),claim=k==='claims';
-  const grid=t(['Region,Quarter,Revenue,Unit','East,Q1,120,10k','South,Q1,80,10k','East,Q2,120,10k'],['地区,季度,销售额,单位','华东,一季度,120,万元','华南,一季度,80,万元','华东,二季度,120,万元']);
+  const grid=t(['Region,Quarter,Revenue,Unit','East,Q1,120,¥10k','South,Q1,80,¥10k','East,Q2,120,¥10k'],['地区,季度,销售额,单位','华东,一季度,120,万元','华南,一季度,80,万元','华东,二季度,120,万元']);
   const template=grid.map((s,i)=>s+(claim?','+(i?'R'+i:t('Ref','引用')):'')).join('\r\n');
   input.placeholder=template;input.value=texts[k]||'';
   input.oninput=()=>{invalidate(k);texts[k]=input.value;file.value=''};

@@ -11,6 +11,8 @@
 
 <p align="center"><a href="https://longevitywxz.github.io/OmniAgent/"><b>Try a sales brief</b></a> · <a href="https://longevitywxz.github.io/OmniAgent/#local">Check my CSV</a> · <a href="https://github.com/longevitywxz/OmniAgent/releases/latest">Windows installer</a> · <a href="#quick-start">Python SDK</a> · <a href="docs/connectors.md">Integrations</a> · <a href="README.zh-CN.md">中文</a></p>
 
+**Reviewing older reports?** If a report checked with 0.10.0 contained a negated annual change such as “同比没有增长20%”, reopen it in 0.11.0 and recheck before delivery. [Compare 20 statements and 48 fixed reports](https://longevitywxz.github.io/OmniAgent/benchmark.html) · [Reproduce the checks](docs/measurements.md)
+
 [![A draft passes. The final citation changes. OmniAgent blocks delivery until the citation matches.](docs/clips/preview.gif)](https://longevitywxz.github.io/OmniAgent/guide.html)
 
 | Task | Start here |

@@ -85,8 +85,10 @@ def smoke(page,base,out,locale,width):
     assert len(traces['rows'])==2 and len(pairs['rows'])==1
     assert '798233' not in json.dumps([pairs,traces])
     route('metrics')
+    page.locator('#evalReset').evaluate("button=>button.parentElement.open=true")
+    page.click('#evalReset')
     page.select_option('#compareSystem',index=2)
-    page.click('[data-drill="1"]')
+    page.click('[data-drill="3"]')
     assert 'RUN_ERROR' in page.locator('#failureDetail').inner_text()
     snap('evaluation')
     sample=save(page,'#evalTemplate',out/f'evaluation-{width}.json')

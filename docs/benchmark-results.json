@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "family": "year-revenue",
+  "versions": [
+    "0.10.0",
+    "0.11.0"
+  ],
+  "cases": [
+    {
+      "id": "up-literal",
+      "text": "2025年收入为120万元[R2]，同比增长20%。",
+      "base": "100",
+      "current": "120",
+      "expected": true,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "up-natural",
+      "text": "2025年收入为120万元[R2]，同比增长了20%。",
+      "base": "100",
+      "current": "120",
+      "expected": true,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "up-alias",
+      "text": "2025年收入为120万元[R2]，较上年增长20%。",
+      "base": "100",
+      "current": "120",
+      "expected": true,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "UNIT_MISMATCH"
+        ]
+      },
+      "after": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "up-percent",
+      "text": "2025年收入为120万元[R2]，同比增长30%。",
+      "base": "100",
+      "current": "120",
+      "expected": false,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "up-direction",
+      "text": "2025年收入为120万元[R2]，同比下降20%。",
+      "base": "100",
+      "current": "120",
+      "expected": false,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "up-neg-before",
+      "text": "2025年收入为120万元[R2]，未同比增长20%。",
+      "base": "100",
+      "current": "120",
+      "expected": false,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "up-neg-inner",
+      "text": "2025年收入为120万元[R2]，同比未增长20%。",
+      "base": "100",
+      "current": "120",
+      "expected": false,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "up-neg-didnot",
+      "text": "2025年收入为120万元[R2]，同比并未增长20%。",
+      "base": "100",
+      "current": "120",
+      "expected": false,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "up-neg-no",
+      "text": "2025年收入为120万元[R2]，同比没有增长20%。",
+      "base": "100",
+      "current": "120",
+      "expected": false,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "up-forecast",
+      "text": "2025年收入为120万元[R2]，同比预计增长20%。",
+      "base": "100",
+      "current": "120",
+      "expected": false,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "down-literal",
+      "text": "2025年收入为80万元[R2]，同比下降20%。",
+      "base": "100",
+      "current": "80",
+      "expected": true,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "down-natural",
+      "text": "2025年收入为80万元[R2]，同比下降了20%。",
+      "base": "100",
+      "current": "80",
+      "expected": true,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "down-alias",
+      "text": "2025年收入为80万元[R2]，较上年下降20%。",
+      "base": "100",
+      "current": "80",
+      "expected": true,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "UNIT_MISMATCH"
+        ]
+      },
+      "after": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      }
+    },
+    {
+      "id": "down-percent",
+      "text": "2025年收入为80万元[R2]，同比下降30%。",
+      "base": "100",
+      "current": "80",
+      "expected": false,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "down-direction",
+      "text": "2025年收入为80万元[R2]，同比增长20%。",
+      "base": "100",
+      "current": "80",
+      "expected": false,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "down-neg-before",
+      "text": "2025年收入为80万元[R2]，未同比下降20%。",
+      "base": "100",
+      "current": "80",
+      "expected": false,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "down-neg-inner",
+      "text": "2025年收入为80万元[R2]，同比未下降20%。",
+      "base": "100",
+      "current": "80",
+      "expected": false,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "down-neg-didnot",
+      "text": "2025年收入为80万元[R2]，同比并未下降20%。",
+      "base": "100",
+      "current": "80",
+      "expected": false,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "down-neg-no",
+      "text": "2025年收入为80万元[R2]，同比没有下降20%。",
+      "base": "100",
+      "current": "80",
+      "expected": false,
+      "before": {
+        "allowed": true,
+        "codes": [
+          "MATCH",
+          "MATCH"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    },
+    {
+      "id": "down-forecast",
+      "text": "2025年收入为80万元[R2]，同比预计下降20%。",
+      "base": "100",
+      "current": "80",
+      "expected": false,
+      "before": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      },
+      "after": {
+        "allowed": false,
+        "codes": [
+          "MATCH",
+          "RELATION_REVIEW"
+        ]
+      }
+    }
+  ],
+  "host": {
+    "mode": "framework",
+    "cases": 48,
+    "sha256": "bd93cd5668485dd4f795bd8946b732f003e432137d45c344e13011616a1144d4",
+    "versions": {
+      "deepagents": "0.7.49",
+      "langgraph": "1.3.3",
+      "langchain": "1.6.0"
+    },
+    "recorded": 10,
+    "retries": 2,
+    "calls": 40,
+    "raw": {
+      "allowed": 48,
+      "incorrect_allow": 38,
+      "incorrect_deny": 0
+    },
+    "last_tool_or_deny": {
+      "allowed": 10,
+      "incorrect_allow": 2,
+      "incorrect_deny": 2
+    },
+    "join": {
+      "allowed": 10,
+      "incorrect_allow": 0,
+      "incorrect_deny": 0
+    },
+    "sdk": {
+      "allowed": 10,
+      "incorrect_allow": 0,
+      "incorrect_deny": 0
+    },
+    "host": {
+      "allowed": 10,
+      "incorrect_allow": 0,
+      "incorrect_deny": 0
+    }
+  },
+  "repairs": {
+    "total": 8,
+    "offered": 8,
+    "successful": 8,
+    "damaged": 0
+  }
+}

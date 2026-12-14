@@ -192,8 +192,78 @@ body.own #local{margin-bottom:38px}
  #tables td{white-space:normal;overflow-wrap:anywhere;font-size:12px;padding:5px 2px}
  #local{padding:12px}#local .well{margin:0;padding:12px}#local .pair{margin:15px 0;gap:10px}
 }
+.scenes{display:flex;gap:4px;margin:0 0 14px;padding:4px;background:#e7ecf7;border-radius:12px}
+.scenes button{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;background:none;border-color:transparent;color:#475672;min-height:40px;padding:7px 4px}
+.scenes button:hover{background:#f4f6ff;color:#352cb4}
+.scenes button[aria-pressed=true]{background:#fff;border-color:#d2d6fb;color:#4033c7;box-shadow:0 2px 4px #25337813}
+.scenes .icon{width:19px;height:19px}
+#changeSale,#saleOutcome .item32,.toolCheck,#whySale{overflow-wrap:anywhere}
+.toolCheck{padding:10px 14px;background:#eaf9f3;color:#116449;border-left:3px solid #22a57e;font-size:15px;margin-bottom:12px}
+.traceNote{font-size:13px;margin:12px 0 0}
+.notes32 nav{font-size:14px;gap:12px}
+#sales{margin-top:14px}
+.intro32{padding:21px 0 17px}
+.intro32 p{max-width:74ch}
+#salesText h4{margin-bottom:10px}
+#salesText{padding:16px}
+#salesText .item32 span{min-width:0}
+#salesText textarea:focus-visible{outline:2px solid var(--brand)}
+.dock32{padding:12px 16px;min-height:68px}
+.split32{min-height:307px}
+#whySale{margin-top:12px;padding-top:10px;white-space:pre-line}
+.sales th:first-child{width:9%}
+header nav{gap:20px}
+#local,#install{scroll-margin-top:4px}
+#saveSale{color:#3730a3;border-color:#b1b8ef}
+@media(max-width:1020px){
+ header nav{gap:12px}
+ .brand small{display:none}
+ .scenes button{gap:5px}
+}
+@media(max-width:800px){
+ .scenes .icon{display:none}
+ .scenes button{font-size:13px}
+ .split32{min-height:0}
+ #salesText{padding:9px}
+ header nav a#casesLink{display:none}
+}
+@media(max-width:700px){
+ #sales{margin-top:12px}
+ header nav{gap:7px}
+ .intro32{padding:17px 0 14px}
+ .scenes{flex-wrap:wrap;gap:2px;padding:3px;margin-bottom:10px}
+ .scenes button{flex:1 1 29%;padding:6px 1px;min-height:36px}
+ .scenes button:nth-child(n+4){flex-basis:42%}
+ .scenes .icon{display:inline;width:15px;height:15px}
+ .head32 p{font-size:13px}
+ .head32{margin-bottom:8px}
+ .split32 .queue32 h3{display:none}
+ .evidence32{padding:9px}
+ #salesText{padding:6px}
+ #salesText textarea{font-size:16px}
+ .sales td,.sales th{padding:4px 2px}
+ #whySale{font-size:13px;margin-top:7px;padding-top:6px}
+ .dock32{padding:9px}
+ .notes32 nav{gap:7px}
+ .notes32 a{padding:6px 0}
+ .notes32 small{font-size:13px}
+ .toolCheck{margin-bottom:5px}
+ .traceNote{margin:5px}
+ .record32{overflow-wrap:anywhere}
+}
+@media(max-width:370px){
+ .scenes .icon{display:none}
+ .intro32 .actions>*{font-size:13px;padding-inline:7px}
+ .intro32 .rowlink{font-size:12px}
+ .split32 h3{padding-block:6px}
+ .evidence32{padding:7px}
+ .sales td,.sales th{padding:3px 2px}
+ #whySale{font-size:12px}
+ #saleOutcome .item32{font-size:12px}
+ #salesText .item32{line-height:1.48;padding-block:5px}
+}
 </style></head><body><div class="bar"><header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#4f46e5"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="#c7d2fe" stroke-width="4" d="M12 15h9m-9 9h6m-6 9h9c9 0 5-18 14-18"/><path stroke="white" stroke-width="4" d="m26 29 4 4 8-9"/><circle fill="#fff" cx="35" cy="15" r="3.5"/></g></svg>OmniAgent<small id="brandLabel"></small></div>
-<nav><a href="#cases" id="casesLink"></a><a href="#install" id="getApp"></a><a href="#dev" id="devLink"></a><a href="guide.html" id="docs"></a><button id="lang">中文</button></nav></header></div><main>
+<nav><a href="#sales" id="casesLink"></a><a href="#install" id="getApp"></a><a href="#dev" id="devLink"></a><a href="benchmark.html" id="benchLink"></a><a href="guide.html" id="docs"></a><button id="lang">中文</button></nav></header></div><main>
 <div id="demo"></div><section id="local"></section><section id="install"></section></main>
 <script src="oa-browser.js"></script><script>
 const $=id=>document.getElementById(id);
@@ -201,6 +271,11 @@ let zh=navigator.language.toLowerCase().startsWith('zh');try{zh=(localStorage.ge
 const t=(a,b)=>zh?b:a;
 const gh='https://github.com/longevitywxz/OmniAgent',site='https://longevitywxz.github.io/OmniAgent/';
 const pict={
+ sales:'M3 4v16h18M7 15l4-5 4 2 5-7m-5 0h5v5',
+ finance:'M4 3h16v18H4z M8 7h8M8 12h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1',
+ research:'M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+ model:'M5 8h14q2 0 2 2v8q0 2-2 2H5q-2 0-2-2v-8q0-2 2-2M12 4v4M9 13v2m6-2v2',
+ agent:'M3 4h7v6H3zM14 14h7v6h-7zM10 7h7v3M14 17H7v-3',
  report:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h4',file:'M3 4h18v16H3z M3 10h18M3 15h18M10 4v16',
  number:'M5 9h14M4 15h14M11 4l-4 16M17 4l-4 16',ref:'M10 14l4-4M9 8l2-2a5 5 0 1 1 7 7l-2 2M15 16l-2 2a5 5 0 1 1-7-7l2-2',
  check:'M3 5h18l-7 8v5l-4 2v-7z',conflict:'M5 5h14M5 19h14M9 2L5 5l4 4M15 15l4 4-4 3',
@@ -208,16 +283,15 @@ const pict={
 };
 const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${pict[k]}"/></svg>`;
 function landing(){
- const release=gh+'/releases/latest';
  $('brandLabel').textContent=t('AI report checker','AI 报告核验助手');
  $('getApp').textContent=t('Get Studio','桌面版');$('devLink').textContent=t('Developers','开发者');
- $('casesLink').textContent=t('Examples','示例');
+ $('casesLink').textContent=t('Examples','示例');$('benchLink').textContent=t('Benchmarks','公开评测');
  document.title='OmniAgent · '+$('brandLabel').textContent;
  return `<section class="intro32"><div>
  <h1>${t('Catch wrong numbers <em>and misquoted rows.</em>','交报告前，找出<em>写错的数字和引错的行。</em>')}</h1>
  <p>${t('Compare your report with its source. Review edits and flag statements that need more evidence.','拿原表对照 AI 写的报告。逐句查看依据，确认修订，单独标记无法核实的内容。')}</p></div>
- <div><div class="actions"><button class="primary" id="trySale">${t('Try a sales brief','试一份销售简报')} →</button><a class="btn" href="#local">${t('Compare two CSVs','对照两张 CSV')}</a></div>
- <div class="rowlink"><a href="#install">${t('Excel + Word locally','Excel + Word 本机版')}</a><a href="#dev">${t('Connect an agent','接入 Agent')}</a><button id="share">${icon('share')} ${t('Share','分享')}</button></div><small id="shareNote" role="status"></small></div></section>
+ <div><div class="actions"><button class="primary" id="trySale">${t('Try 5 examples','试用五个场景')} →</button><a class="btn" href="#local">${t('Compare two CSVs','对照两张 CSV')}</a></div>
+ <div class="rowlink"><a href="#install">${t('Check my Word file locally','在本机核对我的 Word')}</a><a href="benchmark.html">${t('Benchmarks','公开评测中心')}</a><button id="share">${icon('share')} ${t('Share','分享')}</button></div><small id="shareNote" role="status"></small></div></section>
  <section id="sales"></section>
  <section class="band"><h2>${t('What can slip through a read-through?','报告里容易漏掉哪些错误？')}</h2><div class="four">
  ${[['number',t('Incorrect values','数值写错'),t('The summary says 90. The workbook says 80.','报告写了 90 万元，原表只有 80 万元。')],['ref',t('Wrong references','引用错行'),t('Two rows share a value. Only one supports this claim.','两行销售额相同，只有一行属于华东一季度。')],['check',t('Mixed conditions','条件混用'),t('A Q2 result appears in a Q1 report.','第一季度的报告里，混入了第二季度的数据。')],['conflict',t('Conflicting records','原始记录冲突'),t('Two values for the same period need review.','同一地区同一季度出现两个金额，交给你复核。')]].map(([ic,k,v])=>`<article class="panel">${icon(ic)}<h3>${k}</h3><p>${v}</p></article>`).join('')}</div></section>
@@ -228,129 +302,326 @@ function landing(){
  </div></section>
  <div id="samples" class="pair">`
 }
-const sampleRows=[['East','Q1',120],['South','Q1',80],['East','Q2',120]];
-const sampleText=(i,cn=zh)=>cn?['华东一季度销售额为120万元[R3]。','华南一季度销售额为90万元[R2]。','增长主要来自新客户。'][i]:['East Q1 sales were 120 × ¥10k [R3].','South Q1 sales were 90 × ¥10k [R2].','New customers drove the growth.'][i];
-let sale={items:[0,1,2].map(i=>sampleText(i)),manual:[],at:0},historySale=[],round=0;
+// The two keys, value and unit in every example belong to a fixed local table.
+// Keep the editable lines separate from the evidence and the Agent's original task.
+const industries={
+ sales:{
+  icon:'sales',name:['Sales ops','销售运营'],title:['Q1 sales brief','一季度销售简报'],
+  headers:[['Region','Period','Sales','Unit'],['地区','季度','销售额','单位']],
+  rows:[['East','Q1','120','¥10k'],['South','Q1','80','¥10k'],['East','Q2','120','¥10k']],
+  lines:[
+   ['East Q1 sales were 120 × ¥10k [R3].','华东一季度销售额为120万元[R3]。'],
+   ['South Q1 sales were 90 × ¥10k [R2].','华南一季度销售额为90万元[R2]。'],
+   ['New customers drove the growth.','增长主要来自新客户。']
+  ],
+  gap:['A sales total cannot explain the cause of growth. Compare new and existing customers over both periods.','销售额无法证明增长原因。需要对照新老客户在两期的销售数据。']
+ },
+ finance:{
+  icon:'finance',name:['Finance','财务报告'],title:['Annual revenue change','年度收入与同比变动'],
+  headers:[['Year','Metric','Amount','Unit'],['年度','指标','金额','单位']],
+  rows:[['2024','Revenue','100','¥10k'],['2025','Revenue','120','¥10k']],
+  lines:[
+   ['2025 revenue was 120 × ¥10k [R2].','2025年收入为120万元[R2]。'],
+   ['2025 revenue fell by 30% YoY [R2].','2025年收入同比下降30%[R2]。']
+  ],start:1
+ },
+ research:{
+  icon:'research',name:['Research','科研论文'],title:['Tensile strength by temperature','不同温度下的拉伸强度'],
+  headers:[['Sample','Temp.','Strength','Unit'],['试样','温度','强度','单位']],
+  rows:[['A','25 °C','42','MPa'],['A','50 °C','42','MPa'],['B','25 °C','37','MPa']],
+  lines:[
+   ['Sample A at 25 °C measured 42 MPa [R2].','试样 A 在25℃时的拉伸强度为42 MPa[R2]。'],
+   ['Sample B at 25 °C measured 39 MPa [R3].','试样 B 在25℃时的拉伸强度为39 MPa[R3]。'],
+   ['This proves long-term stability.','这证明材料具有长期稳定性。']
+  ],
+  gap:['These are strength measurements. Long-term stability would require evidence over time.','原表只有拉伸强度，长期稳定性还需要不同时间点的记录。']
+ },
+ model:{
+  icon:'model',name:['Model evaluation','模型评测'],title:['Model A accuracy by split','模型 A 的分组准确率'],
+  headers:[['Version','Split','Accuracy','Unit'],['版本','划分','准确率','单位']],
+  rows:[['v1','Test','91','%'],['v2','Test','91','%'],['v1','Validation','91','%']],
+  lines:[
+   ['Model A v1 test accuracy was 91% [R2].','模型 A v1 在测试集的准确率为91%[R2]。'],
+   ['Model A v1 validation accuracy was 91% [R1].','模型 A v1 在验证集的准确率为91%[R1]。']
+  ]
+ },
+ agent:{
+  icon:'agent',name:['Agent output','Agent 终稿'],title:['Check the final answer after a tool call','工具核对后，再查 Agent 终稿'],
+  headers:[['Order','Month','Shipped','Unit'],['订单','月份','交付量','单位']],
+  rows:[['A-17','May','48','units'],['A-17','June','84','units'],['A-18','May','36','units']],
+  draft:['Order A-17 shipped 48 units in May [R1].','订单 A-17 在5月交付48件[R1]。'],
+  lines:[['Order A-17 shipped 84 units in May [R1].','订单 A-17 在5月交付84件[R1]。']]
+ }
+};
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-function sentence(s){
- const cn=s.match(/^\s*(华东|华南)\s*(第?[一二]季度)\s*(?:销售额|营收|收入)\s*(?:为|是|达到)?\s*(\d{1,10}(?:\.\d{1,8})?)\s*万元\s*(?:\[(R\d{1,4})\])?\s*。?\s*$/);
- const en=s.match(/^\s*(East|South)\s+(Q1|Q2)\s+sales\s+were\s+(\d{1,10}(?:\.\d{1,8})?)\s*×\s*¥10k\s*(?:\[(R\d{1,4})\])?\s*\.?\s*$/);
- if(!cn&&!en)return null;
- let [,reg,q,v,ref='']=cn||en;
- if(cn){reg=reg==='华东'?'East':'South';q=q.includes('一')?'Q1':'Q2'}
- return {reg,q,v,ref,cn:!!cn,index:sampleRows.findIndex(x=>x[0]===reg&&x[1]===q)}
+const localized=pair=>t(...pair);
+const displayToken=x=>zh?({East:'华东',South:'华南',Q1:'一季度',Q2:'二季度','¥10k':'万元',Revenue:'收入',Test:'测试集',Validation:'验证集',May:'5 月',June:'6 月',units:'件'})[x]||x:x;
+const displayRow=row=>row.slice(0,2).map(displayToken).join(' · ');
+const rowRef=i=>'R'+(i+1);
+const amountCell=i=>'C'+(i+2);
+const scenarios=new Map();
+let industry='sales',sale,historySale,round=0;
+function fresh(){
+ const spec=industries[industry];
+ return {items:spec.lines.map(localized),manual:[],at:spec.start||0,custom:[]}
+}
+function choose(id){
+ industry=id;
+ if(!scenarios.has(id))scenarios.set(id,{sale:fresh(),undo:[]});
+ const state=scenarios.get(id);sale=state.sale;historySale=state.undo;
+}
+choose(industry);
+function remember(){
+ historySale.push(JSON.stringify(sale));
+ if(historySale.length>60)historySale.shift()
 }
 function translateSale(){
- sale.items=sale.items.map((s,i)=>{
-  if(s===sampleText(i,!zh))return sampleText(i);
-  const x=sentence(s);if(!x||x.cn===zh)return s;
-  const cite=x.ref?'['+x.ref+']':'';
-  return zh?(x.reg==='East'?'华东':'华南')+(x.q==='Q1'?'一季度':'二季度')+'销售额为'+x.v+'万元'+cite+'。':
-    x.reg+' '+x.q+' sales were '+x.v+' × ¥10k '+cite+'.'
+ const spec=industries[industry];
+ sale.items=sale.items.map((s,j)=>{
+  if(sale.custom[j])return s; // Never rewrite user input on a language change.
+  const standard=localized(spec.lines[j]);
+  if(spec.lines[j].includes(s))return standard;
+  // Only untouched, accepted samples move with the language.
+  const fixed=plan(industry,standard);
+  return fixed.revised||s
  });
 }
+function captureEdits(){
+ const inputs=[...document.querySelectorAll('#salesText textarea')];
+ if(!inputs.length)return;
+ remember();
+ inputs.forEach((e,j)=>{
+  if(e.value!==sale.items[j]){sale.custom[j]=true;sale.manual[j]=false}
+  sale.items[j]=e.value
+ })
+}
+// Match the whole sentence, including both sides of the verb. Qualifiers, extra
+// clauses, missing units and unknown conditions must never pass by substring.
+function sentence(id,s){
+ const value=String.raw`(?<v>\d{1,10}(?:\.\d{1,8})?)`;
+ const end=String.raw`\s*(?<cite>\[(?<ref>R\d{1,4})\])?\s*[。.]?\s*$`;
+ function read(pattern,cn,keys,extra={}){
+  const m=new RegExp('^\\s*'+pattern.replace('VALUE',value)+end,'d').exec(s);
+  if(!m)return null;
+  const g=m.groups;
+  return {keys:keys(g),cn,ref:g.ref||'',v:g.v,spans:m.indices.groups,...extra,verb:g.verb}
+ }
+ switch(id){
+  case 'sales':
+   return read('(?<r>华东|华南)\\s*第?(?<q>一|二)季度\\s*(?:销售额|营收|收入)\\s*(?:为|是|达到)?\\s*VALUE\\s*万元',true,g=>[g.r==='华东'?'East':'South',g.q==='一'?'Q1':'Q2'])||
+    read('(?<r>East|South)\\s+(?<q>Q1|Q2)\\s+sales\\s+were\\s+VALUE\\s*×\\s*¥10k',false,g=>[g.r,g.q]);
+  case 'finance':{
+   const key=g=>[g.year,'Revenue'],year='(?<year>\\d{4})';
+   return read(year+'\\s*年收入\\s*(?:为|是)?\\s*VALUE\\s*万元',true,key)||
+    read(year+'\\s+revenue was\\s+VALUE\\s*×\\s*¥10k',false,key)||
+    read(year+'\\s*年收入\\s*(?:同比|较上年)\\s*(?<change>(?<verb>增长|下降)\\s*VALUE\\s*%)',true,key,{growth:true})||
+    read(year+'\\s+revenue\\s+(?<change>(?<verb>rose|fell) by\\s+VALUE\\s*%)\\s+YoY',false,key,{growth:true})
+  }
+  case 'research':{
+   const keys=g=>[g.sample,g.temp+' °C'];
+   return read('试样\\s*(?<sample>[AB])\\s*在\\s*(?<temp>\\d+)\\s*(?:℃|°C)\\s*时的拉伸强度为\\s*VALUE\\s*MPa',true,keys)||
+    read('Sample (?<sample>[AB]) at (?<temp>\\d+)\\s*°C measured VALUE\\s*MPa',false,keys)
+  }
+  case 'model':
+   return read('模型\\s*A\\s*(?<version>v\\d+)\\s*在(?<split>测试|验证)集的准确率为\\s*VALUE\\s*%',true,g=>[g.version,g.split==='测试'?'Test':'Validation'])||
+    read('Model A (?<version>v\\d+) (?<split>test|validation) accuracy was VALUE\\s*%',false,g=>[g.version,g.split==='test'?'Test':'Validation']);
+  case 'agent':
+   return read('订单\\s*(?<order>A-\\d+)\\s*在(?<month>5|6)月交付\\s*VALUE\\s*件',true,g=>[g.order,g.month==='5'?'May':'June'])||
+    read('Order (?<order>A-\\d+) shipped VALUE units in (?<month>May|June)',false,g=>[g.order,g.month])
+ }
+ return null
+}
+// In these fixed sources all measurements are integers. Compare the entered
+// decimal exactly. A value change must never replace a year or a model ID.
+function equalDecimal(s,integer){
+ const [w,f='']=s.split('.');
+ return BigInt(w+f)===BigInt(integer)*10n**BigInt(f.length)
+}
+function outside(reason){
+ return {human:true,label:t('Needs review','待核实'),reason,note:t('Keep the original and flag the gap.','保留原文，记录缺少的依据。')}
+}
+function plan(id,s){
+ const spec=industries[id],rows=spec.rows,x=sentence(id,s);
+ if(!x){
+  const gap=spec.gap&&spec.lines.at(-1).includes(s);
+  return outside(gap?localized(spec.gap):t('Use one sample sentence per line. Extra conditions, negation and forecasts require a human check.','请按示例句式填写，每行一句。额外条件、否定、预测或其他未识别内容需人工核实。'))
+ }
+ const i=rows.findIndex(r=>r[0]===x.keys[0]&&r[1]===x.keys[1]);
+ if(i<0)return outside(t('No source row covers those conditions.','原表没有与这些条件对应的行。'));
+ if(id==='agent'&&i!==0)return outside(t('The requested order and month are A-17 and May. A different task cannot replace the original.','工具任务限定订单 A-17 的 5 月交付量。更换订单或月份需重新核实。'));
+ const row=rows[i],ref=rowRef(i),cited=Number(x.ref.slice(1))-1,wrong=rows[cited];
+ const result={x,index:i,cited,col:3,reason:ref+' · '+displayRow(row)+' · '+amountCell(i)+' = '+row[2]+(row[3]==='%'?'':' ')+displayToken(row[3])};
+ const edits=[];
+ if(x.ref!==ref){
+  const idx=wrong?x.keys.findIndex((k,j)=>k!==wrong[j]):-1;
+  result.col=idx>=0?idx+1:3;
+  result.label=t('Wrong reference','引用错行');
+  result.reason=(wrong&&idx>=0?x.ref+' · '+localized(spec.headers)[idx]+' = '+displayToken(wrong[idx]):t('Missing or invalid row','引用缺失或无效'))+t('. Use ','。应查 ')+result.reason;
+  const end=s.replace(/[。.]?\s*$/,'').length;
+  edits.push([x.spans.cite||[end,end],'['+ref+']'])
+ }
+ if(x.growth){
+  const base=rows.findIndex(r=>Number(r[0])===Number(row[0])-1&&r[1]===row[1]&&r[3]===row[3]);
+  if(base<0||BigInt(rows[base][2])<=0n)return outside(t('A positive prior-year amount is required.','缺少大于零的上年同期收入，无法复算同比。'));
+  const a=BigInt(rows[base][2]),b=BigInt(row[2]),d=(b-a)*100n;
+  if(!d||d%a!==0n)return outside(t('This example covers non-zero whole percentage changes only.','此示例仅复算非零整数百分比的变动。'));
+  const magnitude=(d>0n?d:-d)/a;
+  const verb=x.cn?(d>0n?'增长':'下降'):(d>0n?'rose':'fell');
+  const phrase=verb+(x.cn?'':' by ')+magnitude+'%';
+  result.base=base;
+  result.reason+=' · '+rowRef(base)+' '+amountCell(base)+' = '+a+'\n('+b+' − '+a+') ÷ '+a+' × 100% = '+d/a+'%';
+  if(x.verb!==verb||!equalDecimal(x.v,magnitude)){
+   edits.push([x.spans.change,phrase]);
+   result.label=t('Wrong YoY change','同比变动不符')
+  }
+ }else if(!equalDecimal(x.v,row[2])){
+  edits.push([x.spans.v,row[2]]);
+  result.label=['sales','finance'].includes(id)?t('Wrong amount','金额不符'):t('Wrong value','数值不符')
+ }
+ if(!edits.length)return {...result,ok:true,label:t('Matched','一致'),note:t('Value, conditions and row agree.','数值、条件与引用一致。')};
+ edits.sort((a,b)=>a[0][0]-b[0][0]);
+ const span=[edits[0][0][0],edits.at(-1)[0][1]];
+ let revised=s;
+ for(const [[a,b],next] of edits.reverse())revised=revised.slice(0,a)+next+revised.slice(b);
+ return {...result,fix:true,span,revised,old:s.slice(...span),next:revised.slice(span[0],span[1]+revised.length-s.length)}
+}
+async function checkLine(id,s){
+ const v=plan(id,s);
+ if(v.human)return v;
+ // Re-parse the exact prospective text. Offer only repairs that resolve
+ // the whole line. For a ratio, the two source cells are checked above.
+ const candidate=v.fix?plan(id,v.revised):v;
+ if(!candidate.ok||candidate.index!==v.index)return outside(t('Review this edit manually.','请人工复核这项改动。'));
+ if(!candidate.x.growth){
+  const x=candidate.x,rows=industries[id].rows;
+  const answer=await OmniAgent.auditTables({
+   source:{columns:['a','b','value','unit'],rows},
+   claims:{columns:['a','b','value','unit','ref'],rows:[[...x.keys,x.v,rows[candidate.index][3],x.ref]]},
+   keys:[[0,0],[1,1]],value:[2,2],unit:[3,3],citation:4
+  });
+  if(!answer.allowed)return outside(t('The selected source fields do not agree.','原表字段不一致，请复核。'))
+ }
+ return v
+}
 function interactions(){
- const title=t('Q1 sales brief','一季度销售简报'),reg=r=>r==='East'?t('East','华东'):t('South','华南'),quarter=q=>q==='Q1'?t('Q1','一季度'):t('Q2','二季度');
- $('sales').innerHTML='<div class="head32"><div><h2>'+title+'</h2><p id="saleStats"></p></div><nav><button id="editSale">'+t('Edit sentences','编辑简报')+'</button><button id="again">↺ '+t('Reset','重置')+'</button></nav></div>'+
+ const id=industry,spec=industries[id],title=localized(spec.title),isAgent=!!spec.draft;
+ const rows=spec.rows;
+ const hdr=['',...localized(spec.headers)];
+ const sceneButtons=Object.entries(industries).map(([key,scenario])=>
+  '<button data-case="'+key+'" aria-pressed="'+(key===id)+'">'+icon(scenario.icon)+localized(scenario.name)+'</button>').join('');
+ $('sales').innerHTML=
+ '<nav class="scenes" aria-label="'+t('Try a scenario','切换示例场景')+'">'+sceneButtons+'</nav>'+
+ '<div class="head32"><div><h2>'+title+'</h2><p id="saleStats" role="status"></p></div><nav><button id="editSale">'+t('Edit text','编辑文稿')+'</button><button id="again">↺ '+t('Reset','重置')+'</button></nav></div>'+
  '<div class="desk32"><div class="split32"><div class="queue32"><h3>'+t('Review by sentence','逐句复核')+'</h3><div id="saleOutcome"></div></div>'+
- '<div class="draft32"><h3>'+icon('report')+' draft.docx <small id="reportTitle">'+t('Sample','示例文稿')+'</small></h3><div id="salesText"></div></div>'+
- '<div class="sheet32"><h3>'+icon('file')+' sales.xlsx <small>'+t('Sample data','示例原表')+'</small></h3><div class="evidence32"><table class="sales"><thead><tr>'+
- ['','A','B','C','D'].map(c=>'<th>'+c+'</th>').join('')+'</tr><tr>'+['1',t('Region','地区'),t('Period','季度'),t('Sales','销售额'),t('Unit','单位')].map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody id="sourceRows"></tbody></table><p id="whySale"></p></div></div></div>'+
+ '<div class="draft32"><h3>'+icon('report')+' '+id+'.txt <small id="reportTitle">'+t('Sample text','示例纯文本')+'</small></h3><div id="salesText"></div></div>'+
+ '<div class="sheet32"><h3>'+icon('file')+' '+id+'.csv <small>'+t('R1 = first data row','R1 为首条数据')+'</small></h3><div class="evidence32"><table class="sales"><thead><tr>'+
+ ['','A','B','C','D'].map(c=>'<th>'+c+'</th>').join('')+'</tr><tr>'+hdr.map((c,j)=>'<th>'+(j?c:1)+'</th>').join('')+'</tr></thead><tbody id="sourceRows"></tbody></table><p id="whySale"></p></div></div></div>'+
  '<div class="dock32"><div id="changeSale" role="status"></div><nav><button id="undoSale">↶ '+t('Undo','撤销')+'</button><button id="skipSale">'+t('Next','下一条')+'</button><button class="primary" id="acceptSale"></button></nav></div></div>'+
- '<div class="notes32"><small>'+icon('lock')+' '+t('Local demo · Edit the three lines using this format. Other statements need review. Open your own Word file in Studio.','本地演示 · 可按示例句式编辑三句，其他表述交人工核实。自有 Word 请用本机版。')+'</small><nav><button id="checkSale">'+t('Apply suggested edits','接受本轮数据修订')+'</button><button id="saveSale" hidden>'+t('Save review','下载修订稿')+'</button></nav></div>';
- let verdicts=[],editing=false;
- function remember(){historySale.push(JSON.stringify(sale));if(historySale.length>60)historySale.shift()}
+ '<div class="notes32"><small>'+icon('lock')+' '+t('Local samples only. Keep the sentence pattern. Unrecognized text requires review.','仅在本页核对示例。可按原句式编辑，未识别内容交人工核实。')+'</small><nav><button id="checkSale">'+t('Apply all fixes','接受本轮数据修订')+'</button><button id="saveSale">'+t('Download sample TXT','下载示例 TXT')+'</button><a href="#install">'+t('Check my Word file locally','在本机核对我的 Word')+'</a></nav></div>';
+ let verdicts=[],editing=false,draft=null;
+ const buttons=['checkSale','acceptSale','undoSale','skipSale','saveSale'];
+ const editLabel=t('Edit text','编辑文稿');
  function render(){
-  const i=sale.at,active=verdicts[i],a=active.x,ref=a?Number(a.ref.slice(1))-1:-1;
-  $('saleStats').textContent=t('Matched ','一致 ')+verdicts.filter(v=>v.ok).length+'/3 · '+t('Data issues ','数据问题 ')+verdicts.filter(v=>v.fix).length+' · '+t('Outside scope ','未覆盖 ')+verdicts.filter(v=>v.human).length;
-  const buttons=body=>verdicts.map((v,j)=>'<button class="item32 '+(v.ok?'correct':v.fix?'wrong':'manual')+'" data-line="'+j+'" aria-pressed="'+(j===i)+'">'+body(v,j)+'</button>').join('');
-  $('saleOutcome').innerHTML=buttons((v,j)=>{
-   const text=escapeText(v.label);
-   return (v.fix?'<b>'+text+'</b>':'<strong>'+text+'</strong>')+'<small>'+t('Line ','第 ')+(j+1)+t('',' 句')+'</small>'
+  const i=sale.at,active=verdicts[i];
+  const count=verdicts.filter(v=>v.ok).length,issues=verdicts.filter(v=>v.fix).length,human=verdicts.filter(v=>v.human).length;
+  $('saleStats').textContent=t(count+' matched · '+issues+' to fix · '+human+' for review','一致 '+count+' 句 · 数据问题 '+issues+' 句 · 需人工核实 '+human+' 句');
+  const items=body=>verdicts.map((v,j)=>'<button class="item32 '+(v.ok?'correct':v.fix?'wrong':'manual')+'" data-line="'+j+'" aria-pressed="'+(j===i)+'">'+body(v,j)+'</button>').join('');
+  $('saleOutcome').innerHTML=items((v,j)=>{
+   const label=sale.manual[j]&&v.human?t('Flagged for review','已标记待核实'):v.label;
+   const num=isAgent?t('Final answer','最终回答'):t('Line '+(j+1),'第 '+(j+1)+' 句');
+   return '<strong>'+label+'</strong><small>'+num+'</small>'
   });
-  $('salesText').innerHTML='<h4>'+title+'</h4>'+buttons((v,j)=>{
-    const s=escapeText(sale.items[j]||t('Empty sentence','空句'));
-    const literal=v.fix&&v.old?escapeText(v.old):s;
-    return '<small>'+(j+1)+'</small><span>'+s.replace(literal,()=>'<mark>'+literal+'</mark>')+'</span>'
-  });
-  for(const button of $('sales').querySelectorAll('[data-line]'))button.onclick=()=>{sale.at=Number(button.dataset.line);render()};
-  $('sourceRows').innerHTML=sampleRows.map(([r,q,value],j)=>{
-    const match=a&&a.index===j,wrong=ref===j&&!match;
-    return '<tr class="'+(match?'target':wrong?'miss':'')+'">'+[j+2,reg(r),quarter(q),value,t('¥10k','万元')].map((x,k)=>'<td class="'+((match||wrong)&&k===active.col?'hot':'')+'">'+x+'</td>').join('')+'</tr>'
+  const trace=draft?'<div class="toolCheck"><strong>'+t('Tool result','工具核对')+' · '+draft.label+'</strong><br>'+localized(spec.draft)+'</div><h4>'+t('Final answer','最终回答')+'</h4>':'<h4>'+title+'</h4>';
+  $('salesText').innerHTML=trace+items((v,j)=>{
+   const s=sale.items[j]||t('Empty sentence','空句');
+   const [a,b]=v.span||[0,s.length];
+   return '<small>'+(j+1)+'</small><span>'+escapeText(s.slice(0,a))+'<mark>'+escapeText(s.slice(a,b)||t('Missing ref','缺引用'))+'</mark>'+escapeText(s.slice(b))+'</span>'
+  })+(isAgent?'<p class="traceNote">'+t('Local replay. The task stays fixed. No live Agent or delivery.','本地回放，任务固定，未调用在线 Agent 或外发。')+'</p>':'');
+  for(const button of $('sales').querySelectorAll('[data-line]'))button.onclick=()=>{
+   sale.at=Number(button.dataset.line);render();
+   $(button.closest('#salesText')?'salesText':'saleOutcome').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  };
+  $('sourceRows').innerHTML=rows.map((row,j)=>{
+    const match=active.index===j||active.base===j,wrong=active.cited===j&&active.index!==j;
+    return '<tr class="'+(wrong?'miss':match?'target':'')+'">'+[j+2,...row.map(displayToken)].map((x,k)=>'<td class="'+((match||wrong)&&k===active.col?'hot':'')+'">'+x+'</td>').join('')+'</tr>'
   }).join('');
   $('whySale').textContent=active.reason;
-  $('changeSale').innerHTML='<strong>'+escapeText(active.label)+'</strong> '+(active.fix?'<del>'+escapeText(active.old||t('No ref','缺引用'))+'</del> → <ins>'+escapeText(active.next)+'</ins>':escapeText(active.note||active.reason));
+  $('changeSale').innerHTML='<strong>'+active.label+'</strong> '+(active.fix?'<del>'+escapeText(active.old||t('No ref','缺引用'))+'</del> → <ins>'+escapeText(active.next)+'</ins>':active.note);
   $('undoSale').disabled=!historySale.length;
-  $('acceptSale').textContent=active.fix?t('Accept & next →','接受并下一项 →'):active.human&&!sale.manual[i]?t('Flag for review','标记待人工核实'):t('Next issue →','下一个问题 →');
-  $('checkSale').hidden=!verdicts.some(v=>v.fix);
-  $('saveSale').hidden=!historySale.length&&verdicts.some(v=>v.fix);
-  $('acceptSale').disabled=!verdicts.some((v,j)=>v.fix||(v.human&&!sale.manual[j]));
+  const hasNext=verdicts.some((v,j)=>v.fix||(v.human&&!sale.manual[j]));
+  const acceptRef=active.fix&&/^\[R\d+\]$/.test(active.next)?active.next.slice(1,-1):'';
+  $('acceptSale').textContent=acceptRef?t('Use '+acceptRef+' & recheck','改引 '+acceptRef+' 并复核'):active.fix?t('Accept & recheck','接受并复核'):active.human&&!sale.manual[i]?t('Flag for review','标记待人工核实'):hasNext?t('Next issue','下一个问题'):count===verdicts.length?t('All matched','全部一致'):t('Review needed','待人工核实');
+  $('checkSale').hidden=!issues;
+  $('skipSale').hidden=verdicts.length===1;
+  $('acceptSale').disabled=!hasNext;
  }
  function advance(){
-  const order=[1,2,3].map(n=>(sale.at+n)%3);
+  const order=verdicts.map((_,n)=>(sale.at+n+1)%verdicts.length);
   sale.at=order.find(j=>verdicts[j].fix||(verdicts[j].human&&!sale.manual[j]))??sale.at
  }
  async function review(next=false){
   const ticket=++round;
   editing=false;
-  $('editSale').textContent=t('Edit sentences','编辑简报');
-  for(const id of ['checkSale','acceptSale','undoSale','skipSale','saveSale','editSale'])$(id).disabled=true;
-  const parsed=sale.items.map(sentence);
-  let rows;
+  $('editSale').textContent=editLabel;
+  $('saleStats').textContent=t('Checking…','核验中…');
+  for(const key of [...buttons,'editSale'])$(key).disabled=true;
+  for(const b of $('sales').querySelectorAll('[data-line]'))b.disabled=true;
   try{
-   const answer=await OmniAgent.auditTables({source:'region,period,sales\n'+sampleRows.map(x=>x.join(',')).join('\n'),
-    claims:'region,period,sales,ref\n'+parsed.map(x=>x?[x.reg,x.q,x.v,x.ref].join(','):',,,').join('\n'),keys:[[0,0],[1,1]],value:[2,2],citation:3});
-   rows=answer.rows
+   const checks=sale.items.map(s=>checkLine(id,s));
+   if(isAgent)checks.push(checkLine(id,localized(spec.draft)));
+   const out=await Promise.all(checks);
+   if(ticket!==round)return;
+   if(isAgent)draft=out.pop();
+   verdicts=out;
+   if(next)advance();
+   for(const key of [...buttons,'editSale'])$(key).disabled=false;
+   render()
   }catch{
-   if(ticket===round)$('saleStats').textContent=t('Check failed. Use a modern browser with Web Crypto.','核验未完成，请使用支持 Web Crypto 的现代浏览器。');
-   return
+   if(ticket===round){
+    $('saleStats').textContent=t('Check failed. Use a modern browser with Web Crypto.','核验未完成，请使用支持 Web Crypto 的现代浏览器。');
+    $('saleOutcome').replaceChildren();$('changeSale').replaceChildren();$('whySale').replaceChildren()
+   }
   }
-  if(ticket!==round)return;
-  verdicts=parsed.map((x,i)=>{
-    if(!x||x.index<0)return {x,human:true,label:sale.manual[i]?t('Flagged for review','待人工核实'):t('Outside scope','未覆盖'),
-      reason:x?t('No row covers this region and period.','原表没有这个地区和季度的组合。'):t('The sample verifies sales amounts and citations only. It cannot establish causes.','示例只核对销售额和引用。增长原因需要新老客户的同期销售数据。'),note:t('Keep the text and note the evidence gap.','保留原文，记录缺少依据。')};
-    const correct='R'+(x.index+1),cell='C'+(x.index+2),val=String(sampleRows[x.index][2]);
-    if(rows[i].code==='MATCH')return {x,ok:true,col:3,label:t('Matched','一致'),reason:correct+' · '+cell+' = '+val+t(' × ¥10k',' 万元')};
-    if(x.ref!==correct){
-     const wrong=sampleRows[Number(x.ref.slice(1))-1];
-     const source=wrong?x.ref+' · '+reg(wrong[0])+' '+quarter(wrong[1]):t('Missing or invalid reference','缺少有效引用');
-     return {x,fix:true,col:wrong&&wrong[0]!==x.reg?1:2,label:t('Wrong reference','引用错行'),old:x.ref?'['+x.ref+']':'',next:'['+correct+']',
-       reason:source+t('. Use ', '。本句需要 ')+correct+' · '+reg(x.reg)+' '+quarter(x.q)+' · '+cell+' = '+val};
-    }
-    return {x,fix:true,col:3,label:t('Wrong amount','金额不符'),old:x.v,next:val,reason:correct+' · '+reg(x.reg)+' '+quarter(x.q)+' · '+cell+' = '+val+t(' × ¥10k. The reference is correct.',' 万元，引用行正确。')};
-  });
-  for(const id of ['checkSale','acceptSale','skipSale','saveSale','editSale'])$(id).disabled=false;
-  if(next)advance();render()
  }
  function fix(j){
   const v=verdicts[j];
   if(v.human)sale.manual[j]=true;
-  else if(v.fix)sale.items[j]=v.old?sale.items[j].replace(v.old,v.next):sale.items[j].replace(/[。.]?\s*$/,v.next+(v.x.cn?'。':'.'))
+  else if(v.fix)sale.items[j]=v.revised
  }
  $('acceptSale').onclick=()=>{const i=sale.at,v=verdicts[i];if(v.fix||(v.human&&!sale.manual[i])){remember();fix(i);review(true)}else{advance();render()}};
- $('skipSale').onclick=()=>{sale.at=(sale.at+1)%3;render()};
- $('undoSale').onclick=()=>{if(historySale.length){sale=JSON.parse(historySale.pop());review()}};
+ $('skipSale').onclick=()=>{sale.at=(sale.at+1)%verdicts.length;render()};
+ $('undoSale').onclick=()=>{if(historySale.length){Object.assign(sale,JSON.parse(historySale.pop()));translateSale();review()}};
  $('checkSale').onclick=()=>{remember();verdicts.forEach((v,i)=>{if(v.fix)fix(i)});review(true)};
  $('editSale').onclick=()=>{
    if(editing){
-    remember();sale.items=[...$('salesText').querySelectorAll('textarea')].map(e=>e.value);sale.manual=[];sale.at=0;review();return
+    const changed=[...$('salesText').querySelectorAll('textarea')].findIndex((e,j)=>e.value!==sale.items[j]);
+    captureEdits();if(changed!==-1)sale.at=changed;
+    review();return
    }
    editing=true;
    $('changeSale').textContent=t('Save your edits to update the review.','保存并复核后将重新生成建议。');
-   $('whySale').textContent=t('Edit a value or a reference, keeping the sentence pattern.','保留示例句式，可更改金额或引用。');
+   $('whySale').textContent=t('Edit numbers or references without changing the sentence pattern.','保留示例句式，可更改数值或引用。');
    $('saleStats').textContent=t('Editing · review paused','编辑中 · 等待复核');
-   $('salesText').innerHTML=sale.items.map((text,i)=>'<label>'+t('Sentence ','第 ')+(i+1)+t('',' 句')+'<textarea maxlength="500" rows="2">'+escapeText(text)+'</textarea></label>').join('');
+   $('salesText').innerHTML=sale.items.map((text,i)=>'<label>'+t('Line '+(i+1),'第 '+(i+1)+' 句')+'<textarea maxlength="500" rows="2">'+escapeText(text)+'</textarea></label>').join('');
    $('editSale').textContent=t('Recheck edits','保存并复核');
-   for(const id of ['acceptSale','skipSale','undoSale','saveSale','checkSale'])$(id).disabled=true;
+   for(const key of buttons)$(key).disabled=true;
    for(const b of $('saleOutcome').querySelectorAll('button'))b.disabled=true;
    $('salesText').querySelector('textarea').focus()
  };
- $('trySale').onclick=()=>{$('sales').scrollIntoView({block:'start'});if(!editing)review()};
- $('again').onclick=()=>{remember();sale={items:[0,1,2].map(i=>sampleText(i)),manual:[],at:0};review()};
+ for(const btn of $('sales').querySelectorAll('[data-case]'))btn.onclick=()=>{
+  if(btn.dataset.case===id){$('sales').scrollIntoView({block:'start'});return}
+  captureEdits();choose(btn.dataset.case);translateSale();interactions();
+  $('sales').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  if(innerWidth<=700)$('sales').scrollIntoView({block:'start'})
+ };
+ $('trySale').onclick=()=>{$('sales').scrollIntoView({block:'start'})};
+ $('again').onclick=()=>{captureEdits();remember();Object.assign(sale,fresh());review()};
  $('saveSale').onclick=()=>{
   const a=document.createElement('a');
-  const notes=verdicts.map((v,i)=>'['+(i+1)+'] '+v.label+' · '+v.reason);
-  a.download='OmniAgent-Q1.txt';a.href=URL.createObjectURL(new Blob([sale.items.join('\n')+'\n\n'+t('Sample review','示例复核记录')+'\n'+notes.join('\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  const notes=verdicts.map((v,i)=>'['+(i+1)+'] '+(v.human&&sale.manual[i]?t('Flagged for review','已标记待核实'):v.label)+' · '+v.reason);
+  const content=[title,...sale.items,'',t('Sample review','示例复核记录'),$('saleStats').textContent,...notes];
+  if(draft)content.push(t('Tool result','工具核对')+' · '+draft.label+' · '+localized(spec.draft));
+  a.download='OmniAgent-'+id+'.txt';a.href=URL.createObjectURL(new Blob([content.join('\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  };
  review();
 $('share').onclick=async()=>{
@@ -371,7 +642,7 @@ function init(){
  </div>
  <section class="panel"><h2>${t('Two tables. Which claims need review?','两张表，哪些声明有问题？')}</h2><button class="primary" id="load">${t('Load sample tables','加载两表示例')}</button>
  <div id="tables" hidden><h3>${t('Original records','原始记录')}</h3><div class="scroll" id="sources"></div><h3>${t('Claims and evidence','报告与证据')}</h3>
- <nav><select aria-label="Filter" id="scope"><option>${t('All','全部')}</option><option>${t('Exceptions only','仅异常')}</option></select><button id="fix">${t('Recheck first claim with R1','将第一条改用 R1 并复核')}</button><button id="download">${t('Download audit','下载样例报告')}</button></nav>
+ <nav><select aria-label="${t('Filter','筛选')}" id="scope"><option>${t('All','全部')}</option><option>${t('Exceptions only','仅异常')}</option></select><button id="fix">${t('Recheck first claim with R1','将第一条改用 R1 并复核')}</button><button id="download">${t('Download audit JSON','下载样例报告 JSON')}</button></nav>
  <p id="counts" role="status"></p><div class="scroll" id="claims"></div></div></section>
 
  <section><h2>${t('From a spreadsheet to a revised report','从原表到修订报告')}</h2><div class="four steps">
@@ -379,12 +650,12 @@ function init(){
  </div></section>`;
  $('install').innerHTML=`<h2>${t('Choose where to check your data','选择适合你的核验方式')}</h2>
  <div class="pair"><div class="panel"><h3>${t('In this browser','浏览器版')}</h3><p>${t('Compare two small CSV or TSV files here. No account or model. Use the desktop app for Excel and Word.','直接核验两张小型 CSV 或 TSV 表。免安装，不调用模型。Excel 和 Word 请使用桌面版。')}</p><a href="#local">${t('Compare two files','核验我的 CSV')} ↑</a></div>
- <div class="panel"><h3>${t('On your computer','电脑本地运行')}</h3><p>${t('Download Studio on Windows. Review Excel and Word locally and export revisions. No company file needs to be uploaded for these checks.','在 Windows 下载并运行 Studio，在本机检查 Excel 与 Word，导出修订稿。使用这些本地功能无需上传公司文件。')}</p><a class="btn primary" href="${gh}/releases/latest">${t('Download Studio','下载工作台')} ↗</a> <a href="${gh}/blob/main/docs/studio-guide.md">${t('Setup guide','安装说明')}</a></div></div>
+ <div class="panel"><h3>${t('On your computer','电脑本地运行')}</h3><p>${t('Download and open Studio on Windows. In the report workspace, import the Excel source and Word draft, confirm the columns and review each edit. The browser sample exports plain TXT only.','在 Windows 下载并启动 Studio，进入报告工作台，依次导入 Excel 原表和 Word 文稿，确认列后逐项复核、导出修订稿。网页示例仅下载纯文本 TXT。')}</p><a class="btn primary" href="${gh}/releases/latest">${t('Download Studio','下载工作台')} ↗</a> <a href="${gh}/blob/main/docs/studio-guide.md">${t('Setup guide','安装说明')}</a></div></div>
  <div id="dev"><h2>OmniAgent Evidence SDK</h2>
  <p>${t('A draft may pass while the final answer cites the wrong row. Inspect the failed CI check on line 7.','草稿通过后，最终输出还可能改错引用。查看示例 PR 第 7 行被拦截的错误引用。')}</p>
  <pre>python -m pip install omniagent-evidence\nomniagent demo</pre>
- <nav><a href="https://longevitywxz.github.io/OmniAgent/guide.html">${t('Developer guide','开发指南')}</a><a href="${gh}/blob/main/docs/developer-console.md">${t('Local console','本机控制台')}</a><a href="${gh}/blob/main/docs/connection-lab.md">${t('Agent integrations','Agent 接入')}</a><a href="${gh}-Action-Example/pull/1">${t('Example PR','示例 PR')} ↗</a><a href="https://github.com/marketplace/actions/omniagent-evidence-check">GitHub Actions ↗</a></nav></div>
- <footer><span>OmniAgent 0.10.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
+ <nav><a href="guide.html">${t('Developer guide','开发指南')}</a><a href="${gh}/blob/main/docs/developer-console.md">${t('Local console','本机控制台')}</a><a href="${gh}/blob/main/docs/connection-lab.md">${t('Agent integrations','Agent 接入')}</a><a href="${gh}-Action-Example/pull/1">${t('Example PR','示例 PR')} ↗</a><a href="https://github.com/marketplace/actions/omniagent-evidence-check">GitHub Actions ↗</a></nav></div>
+ <footer><span>OmniAgent 0.11.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
  interactions();
  let phase=0;
  function single(n){
@@ -417,7 +688,6 @@ function init(){
  };
  document.querySelector('[data-step="2"]').click()
 }
-$('lang').onclick=()=>{const edit=[...document.querySelectorAll('#salesText textarea')].map(e=>e.value);
- if(edit.length){historySale.push(JSON.stringify(sale));sale.items=edit;sale.manual=[]}
+$('lang').onclick=()=>{captureEdits();
  zh=!zh;translateSale();try{localStorage.setItem('oa-demo-lang',zh?'zh':'en')}catch{}init()};init();
 </script><script src="local-csv.js"></script></body></html>

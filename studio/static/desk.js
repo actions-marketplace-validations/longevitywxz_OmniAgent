@@ -13,7 +13,8 @@ function saveJSON(x,name){dl(new Blob([raw(x,null,2)],{type:'application/json'})
 async function api(data,file){
  const res=await fetch(file?'/api/'+data:'/api/desk',{method:'POST',headers:{'X-Workspace':'local','X-Pdf-Name':encodeURIComponent(file?.name||'')},body:file||raw(data)});
  if(!res.ok)throw Error((await res.json()).error);
- return data?.action==='bundle'?res.blob():res.json()
+ if(data?.action==='bundle')return res.blob();
+ const out=await res.json();if(out?.entries&&out?.digest)out.engine=deskBuild;return out
 }
 const db10=new Promise((ok,no)=>{const q=indexedDB.open('oa-studio-desk',1);q.onupgradeneeded=()=>q.result.createObjectStore('projects',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 async function dbop(op,obj){
@@ -54,6 +55,7 @@ function showReport(r){
   s+=H(chars.slice(pos,e.start).join(''))
   const t=e.revised,ref=/\[[^\]]*\]|【[^】]*】/g;
   let html=H(t).replace(ref,v=>`<button data-act="loc:${i}">${v}</button>`);
+  if(e.relation&&e.status!=='MATCH')html=sentenceMark(html);
   s+=`<span data-point="${i}" data-state="${H(e.status)}" class="${focus===i?'on':''}">${html}</span>`;pos=e.stop
  }
  return s+H(chars.slice(pos).join(''))
@@ -156,13 +158,13 @@ async function upload(items,forceReport=false){
   if(!file||file.size>32*1024*1024)throw Error(T('文件过大','File too large'));
   if(report&&/\.docx$/i.test(file.name)){
    const text=(await api('document',file)).text;
-   p.docx=file;p.report=file.name;p.text=text;invalidate()
+   p.firstWord=null;p.docx=file;p.report=file.name;p.text=text;invalidate()
   }else{
    const parsed=await api(report?'intake':'source',file);
    if(report){
     const t=parsed.map(x=>x.text).filter(Boolean).join('\n');
     if(!t.trim())throw Error(T('未提取到文本','No readable text'));
-    p.docx=null;p.text=t;p.report=file.name;invalidate()
+    p.firstWord=null;p.docx=null;p.text=t;p.report=file.name;invalidate()
    }else{
     for(const f of parsed){
      if(f.rows.length)f.rule=keysAuto(f);p.files.push(f)
@@ -177,14 +179,15 @@ async function upload(items,forceReport=false){
  if(page!=='check')go('check');else render()
  }catch(e){p=before;render();throw e}
 }
-async function bundle(){
- const data=payload();
- if(p.docx){
-  const b=await p.docx.arrayBuffer(),bytes=new Uint8Array(b);
-  let s='';for(let n=0;n<bytes.length;n+=16384)s+=String.fromCharCode(...bytes.slice(n,n+16384));
-  data.docx=btoa(s)
+async function bundle(confirmed=false,override=''){
+ if(p.r?.engine!==deskBuild){await verify();return toast(T('已重查，请确认结果后再导出。','Rechecked. Confirm the new result before exporting.'))}
+ if(p.docx&&!confirmed){
+  const layout=await wordPlan(p);
+  if(layout.mode==='rebuilt')return deliveryDialog(T('请确认版式变化','Review layout changes'),previewBody(p,layout.mode))
  }
- const format=$('format').value,digest=p.r.digest;
+ const data=payload();
+ if(p.docx)data.docx=await encodeWord(p.docx);
+ const format=override||$('format').value,digest=p.r.digest;
  const blob=await api({...data,action:'bundle',format});
  dl(blob,'OmniAgent-'+digest.slice(0,8)+(format==='tracked'?'-tracked.docx':'.'+format));
  p.exports=[{time:now(),format,digest},...p.exports||[]].slice(0,100);await persist()
@@ -196,8 +199,15 @@ function route(){const k=location.hash==='#projects'?'history':location.hash.sli
 async function act(cmd){
  const [a,b,c]=cmd.split(':');const i=Number(b);
  readForm();
+ if(a.startsWith('delivery'))return deliveryAction(a,b);
  if(a.startsWith('focus'))return focusAction(a,b);
  switch(a){
+ case 'showSheet':{
+  const btn=document.querySelector('.mobile-source');
+  btn.setAttribute('aria-expanded',String(btn.getAttribute('aria-expanded')!=='true'));
+  btn.querySelector('span').textContent=btn.getAttribute('aria-expanded')==='true'?'−':'+';
+  if(btn.getAttribute('aria-expanded')==='true')btn.scrollIntoView({block:'start'});return
+ }
  case 'go':go(b);return;
  case 'lang':en=!en;localStorage.oaDeskLang=en?'en':'zh';break;
  case 'new':if(guide)localStorage.oaFirstDone='1';reset();go('check');return;
@@ -225,8 +235,8 @@ async function act(cmd){
  case 'diff':only=!only;break;
  case 'copy':await navigator.clipboard.writeText(p.r.revised);return toast(T('已复制完整修订稿','Revision copied'));
  case 'bundle':return bundle();
- case 'item':case 'loc':focus=i;if(a==='loc'){filter=false;issueType=''}render();highlight(i,a==='loc');if(a==='item'&&innerWidth<=860)$('review').scrollIntoView({block:'nearest'});return;
- case 'open':{const x=all.find(x=>x.id===b);if(!x)return;reset();p=copy(x);if(p.r)focus=firstOpen(p.r);go('check');return}
+ case 'item':case 'loc':focus=i;if(a==='loc'){filter=false;issueType=''}render();highlight(i,a==='loc');centerActive();if(a==='item'&&innerWidth<=860)$('review').scrollIntoView({block:'nearest'});return;
+ case 'open':{const x=all.find(x=>x.id===b);if(!x)return;return resumeProject(x)}
  default:return extraAction(a,b,c)
  }
  render()
@@ -249,7 +259,7 @@ document.addEventListener('keydown',ev=>{
 });
 document.addEventListener('input',ev=>{
  if(ev.target.id==='text'){
-  p.text=ev.target.value;p.docx=null;p.report='';invalidate();$('results')?.remove()
+  p.text=ev.target.value;if(p.docx){p.firstWord??=p.docx;toast(T('手动编辑正文后将按纯文本导出，初始 Word 可在交付预览中下载。','Manual edits switch to plain text. Get the initial Word in Preview.'))}p.docx=null;p.report='';invalidate();$('results')?.remove()
  }
  if(ev.target.id==='inside'){inside=ev.target.value;$('insideResult').innerHTML=''}
  if(ev.target.id==='name')p.name=ev.target.value;

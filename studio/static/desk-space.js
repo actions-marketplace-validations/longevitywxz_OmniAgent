@@ -45,17 +45,17 @@ function dashboard(){
 function tour(){
  const captions=[T('先看原始数据','See the source'),T('阅读 AI 报告','Read the draft'),T('检查数字和引用','Verify the draft'),T('对照依据，逐项修改','Review each issue'),T('第一次核验完成','Review complete')];
  return `<div class="tour"><div class="spread"><strong>${guide} / 5　${captions[guide-1]}</strong>${B('exitTour',T('退出引导','Exit tour'),'quiet')}</div>
- ${guide===1?mapping(src(),true):guide===2?`<div class="report">${H(p.text)}</div>${info(T('这里藏着一处错引和一处错误金额。','Find a wrong citation and an incorrect amount.'))}`:guide===3?H(p.text):guide===4?T('点击下方的接受建议并复核，直至两处数据问题解决。','Apply and recheck both suggestions below.'):T('主观评价仍需你确认。现在可以导出，或检查自己的文件。','The uncovered opinion still needs your review. Export or check your own document.')}
+ ${guide===1?mapping(src(),true):guide===2?`<div class="report">${H(p.text)}</div>${info(T('这里藏着一处错引和一处错误金额。','Find a wrong citation and an incorrect amount.'))}`:guide===3?H(p.text):guide===4?H(tourHint()):T('新客户带来增长的归因仍缺依据。现在可以导出，或检查自己的文件。','The cause of growth still needs evidence. Export or check your own document.')}
  <div class="row space">${guide<4?B('tourNext',guide===3?T('开始核验 →','Verify →'):T('下一步 →','Next →'),'primary'):guide===5?B('new',T('现在检查我的报告','Check my report'),'primary'):''}</div></div>`
 }
-function projects(xs){return xs.map(x=>`<button class="choice" data-act="open:${H(x.id)}"><strong>${H(x.name)}</strong>　${tag(stamp(x.modified))}<br>${counts(x.r)}</button>`).join('')||info(T('尚无记录','No records yet'))}
+function projects(xs){return xs.map(x=>`<button class="choice" data-act="open:${H(x.id)}"><strong>${H(x.name)}</strong>　${tag(stamp(x.modified))}<br>${x.r&&x.r.engine!==deskBuild?T('旧版记录 · 打开后重新核验','Previous release · recheck on open'):counts(x.r)}</button>`).join('')||info(T('尚无记录','No records yet'))}
 function hub(){
  const group=all.filter(x=>x.r),items=group.flatMap(x=>x.r.entries.filter(bad));
  const names={value:T('数值或单位','Value or unit'),cite:T('引用','References'),conflict:T('来源冲突','Conflicts'),review:T('需人工复核','Review')};
  if(page==='issues')return `<h1>${T('问题中心','Issue center')}</h1><p>${group.filter(pending).length} ${T('份报告待处理，未覆盖片段单独列出。','reports need attention. Uncovered text is listed separately.')}</p>
  <div class="row">${Object.entries(names).map(([k,v])=>tag(v+' · '+items.filter(x=>categories(x)===k).length,k==='value'?'bad':'warn')).join('')}${tag(T('计算与一致性','Derived & internal')+' · '+group.reduce((n,x)=>n+rowProblems(x.r),0))}</div>
  ${group.filter(pending).map(x=>`<article class="space"><div class="spread"><h2>${H(x.name)}</h2>${B('open:'+x.id,T('继续核验','Resume'))}</div>${x.r.entries.map((e,i)=>bad(e)?`<button class="choice" data-act="jump:${x.id}:${i}">${state(e.status)} ${H(e.revised)}</button>`:'').join('')}${x.r.unparsed.map(z=>`<p>${state('NONE')} ${H(z.text)}</p>`).join('')}${insightsView(x.r.insights)}</article>`).join('')||info(T('暂无待处理项目。','No pending projects.'))}`;
- if(page==='reports')return `<h1>${T('报告中心','Reports')}</h1><p>${T('下载记录保存在当前浏览器。可重新生成当前版本的报告。','Local export history. Reopen to export the current version.')}</p>${group.map(x=>`<article class="space"><h2>${H(x.name)}</h2><p>${H(summaryText(x.r))}</p>${(x.exports||[]).map(v=>`<p>${stamp(v.time)} · ${H(v.format)} · ${H(v.digest.slice(0,8))}</p>`).join('')}${B('open:'+x.id,T('查看与导出','Open & export'))} ${B('compare:'+x.id,T('比较版本','Compare'))}</article>`).join('')||projects([])}`;
+ if(page==='reports')return `<h1>${T('报告中心','Reports')}</h1><p>${T('下载记录保存在当前浏览器。可重新生成当前版本的报告。','Local export history. Reopen to export the current version.')}</p>${group.map(x=>`<article class="space"><h2>${H(x.name)}</h2><p>${H(summaryText(x.r))}</p>${(x.exports||[]).map(v=>`<p>${stamp(v.time)} · ${H(v.format)} · ${H(v.digest.slice(0,8))}</p>`).join('')}${B('deliveryPreview:'+x.id,T('交付预览','Delivery preview'),'primary')} ${B('open:'+x.id,T('查看与导出','Open & export'))} ${B('compare:'+x.id,T('比较版本','Compare'))}</article>`).join('')||projects([])}`;
  if(page==='evidence'||page==='updates')return `<h1>${navs()[page]}</h1><p>${T('浏览器不在后台读取文件。选择新版本后会对上次修订稿重新核验，保留旧版本及变化。','No background file access. Choose an updated source to recheck the last revision.')}</p>
  ${page==='updates'?link('https://github.com/longevitywxz/OmniAgent/blob/main/docs/schedule.md',T('日、周、月批量命令与设置','Daily, weekly and monthly CLI')):''}
  ${group.map(x=>`<article class="space"><div class="spread"><h2>${H(x.name)}</h2>${B('update:'+x.id,T('更新主表并复核','Replace & recheck'))}</div>${x.files.map((f,i)=>`<div class="spread line"><span>${H(display(f))} · ${f.rows.length} ${T('行','rows')}<br><small>SHA256 ${H(f.sha)}</small></span>${f.rows.length?B('reuse:'+x.id+':'+i,T('用于新报告','Reuse')):''}</div>`).join('')}${x.versions.map(v=>`<small>${stamp(v.time)} · ${H(v.source?.slice(0,12)||'—')} · ${H(v.summary)}</small><br>`).join('')}</article>`).join('')||projects([])}`;
@@ -66,8 +66,19 @@ function hub(){
 }
 let inside='',replaceId='',importInside=false;
 
+function claimSnapshot(e,r){
+ return {metric:e.metric,value:e.actual,ref:e.ref,expect:e.expected,row:e.row,status:e.status,text:e.revised,links:dependencyKey(e,r)}
+}
 function versionRecord(r){
- return {time:now(),text:r.revised,summary:counts(r),codes:r.entries.map(e=>e.status),digest:r.digest,source:src().sha,fields:r.entries.map(e=>({metric:e.metric,value:e.actual,ref:e.ref,expect:e.expected,row:e.row,status:e.status,text:e.revised,links:dependencyKey(e,r)}))}
+ return {time:now(),text:r.revised,summary:counts(r),codes:r.entries.map(e=>e.status),digest:r.digest,source:src().sha,fields:r.entries.map(e=>claimSnapshot(e,r))}
+}
+function currentImpact(x){
+ // The affected indices belong to the source change. Use the latest checked text and status,
+ // including after an undo or reopening a project. Keep the original comparison untouched.
+ return x.impact.rows.map(row=>{
+  const entry=x.r.entries[row.i];
+  return {...row,v:entry?claimSnapshot(entry,x.r):null}
+ })
 }
 function changeRows(x,y){
  const a=x.fields||[],b=y.fields||[];
@@ -87,7 +98,7 @@ function versionTable(rows){
 }
 function impactView(){
  const x=p.impact;
- return `<details class="notice warn"><summary>${T('原表已更新，受影响的声明','Source updated · affected statements')} · ${x.rows.length}</summary><small>${H(x.before.slice(0,12))} → ${H(x.after.slice(0,12))}</small>${versionTable(x.rows)}<p>${T('旧项目和批注保留在“我的项目”。本次以修订稿重新核验，已编辑正文按纯文本导出。','The previous project and notes remain in Projects. Edited text starts a new plain-text original.')}</p></details>`
+ return `<details class="notice warn"><summary>${T('本期变化 · 原表已更新，受影响的声明','Changes · affected statements')} · ${x.rows.length}</summary>${changeDetails(p)}</details>`
 }
 async function replaceSource(file){
  const x=all.find(v=>v.id===replaceId);
@@ -97,16 +108,24 @@ async function replaceSource(file){
  const f=sources.find(y=>y.sheet===old.sheet)||(!old.sheet&&sources.length===1?sources[0]:null);
  if(!f)throw Error(T('工作表名称或字段已变，请新建项目确认列。','Sheet or columns changed. Start a new project and review columns.'));
  if(f.sha===old.sha)return toast(T('文件内容没有变化。','File unchanged.'));
- const prev=p;
+ if(x.r.engine!==deskBuild){await resumeProject(x);return toast(T('已先复核旧版项目，请重新选择更新文件。','Project rechecked. Choose the new source again.'))}
+ const base=await wordForNext(x,f);
+ if(base)return applySource(x,f,base)
+}
+async function applySource(x,f,base){
+ const prev=p,old=x.files[x.primary];
  try{
   reset();p=copy(x);const before=versionRecord(p.r);
   f.rule=copy(old.rule);p.files[p.primary]=f;
   // Keep the original project, its evidence and notes available for audit.
   p.id=crypto.randomUUID();p.exports=[];p.name=x.name+' · '+f.sha.slice(0,6);
-  if(x.text!==x.r.revised){p.docx=null;p.report=''}
+  p.firstWord=x.firstWord||x.docx||null;
+  p.docx=base.file;
+  if(!p.docx)p.report='';
+  p.parentProject=x.id;
   p.text=x.r.revised;p.comments=[];p.proofs=[];p.mode='suggest';invalidate();
   const result=await api(payload());
-  p.impact={before:old.sha,after:f.sha,rows:changeRows(before,versionRecord(result)).filter(z=>z.changes.length)};
+  p.impact={before:old.sha,after:f.sha,notes:previousNotes(x),word:base.mode,rows:changeRows(before,versionRecord(result)).filter(z=>z.changes.length)};
   p.r=result;focus=firstOpen(result);p.versions.unshift(versionRecord(result));p.versions=p.versions.slice(0,30);
   await persist();go('check')
  }catch(err){p=prev;render();throw err}
@@ -144,7 +163,7 @@ async function extraAction(a,b,c){
  case 'insideCheck':
   inside=$('inside').value;if(!inside.trim())throw Error(T('请先导入报告或粘贴文字。','Add text to check.'));
   $('insideResult').innerHTML=insightsView(await api({action:'internal',text:inside}),true);return;
- case 'jump':open();focus=Number(c);go('check');return;
+ case 'jump':open();if(p.r.engine!==deskBuild)return resumeProject(p);focus=Number(c);go('check');return;
  case 'compare':open();go('history');return;
  case 'reuse':{const f=all.find(x=>x.id===b)?.files[+c];if(!f)return;reset();p.files=[copy(f)];go('check');return}
  case 'update':replaceId=b;$('replaceSource').click();return;

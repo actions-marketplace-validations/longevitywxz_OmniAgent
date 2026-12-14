@@ -97,7 +97,7 @@ def suggestion(c,decision,source,rule,ref,numbers_only=False):
     return None
 
 
-def check(data):
+def _check(data):
     source=data["source"]
     rule=rules(source,data.get("rule"))
     text=data["text"]
@@ -282,6 +282,59 @@ def check(data):
                 supported=sum(e["status"]=="SUPPORTED" for e in entries),verified=verified,human=human,pending=len(entries)-verified-human,
                 complete=bool(entries) and verified==len(entries) and not fresh["unparsed"],
                 digest=sha256(revised.encode()).hexdigest())
+
+
+def check(data):
+    """Bounded copy previews; an accepted batch is checked as a whole."""
+    baseline=_check(dict(data,edits={},mode='check'))
+    def repaired(i,trial):
+        entry=trial['entries'][i];old=baseline['entries'][i]
+        if old.get('relation'):return entry['status']=='MATCH'
+        return entry['status'] in ('MATCH','MANUAL','SUPPORTED') or entry['status']=='SEMANTIC_REVIEW' and old['code'] in ('CITATION_KEY_MISMATCH','VALUE_MISMATCH')
+    from .insights import analyze
+    def conflicts(report):
+        return {json.dumps(x,sort_keys=True,ensure_ascii=False) for x in analyze(dict(data,text=report['revised'],rule=report['rule']))['conflicts']}
+    original_conflicts=conflicts(baseline)
+    def safe(trial,indices,protect):
+        return (len(trial['entries'])==len(baseline['entries']) and all(repaired(i,trial) for i in indices)
+                and all(trial['entries'][j]['status']=='MATCH' for j,e in enumerate(protect['entries']) if e['status']=='MATCH')
+                and not (conflicts(trial)-original_conflicts))
+    edits={k:dict(v) for k,v in data.get('edits',{}).items()}
+    requested=[]
+    for key,edit in edits.items():
+        if not edit.get('accept'):continue
+        i=int(key)
+        if not 0<=i<len(baseline['entries']):raise ValueError('修订编号越界。')
+        manual=bool(edit.get('choose') and edit.get('reviewer') and edit.get('note'))
+        hint=baseline['entries'][i].get('suggestion')
+        if manual or hint and hint!=baseline['entries'][i]['original']:requested.append(i)
+        else:edit['accept']=False
+    result=_check(dict(data,edits=edits))
+    checked=sorted(set(requested+[i for i,e in enumerate(result['entries']) if e.get('automatic')]))
+    valid={str(i):True for i in checked}
+    if data.get('mode')!='check' and checked and not safe(result,checked,baseline):
+        raise ValueError('组合修订未修复原问题、破坏正确项或引入内部冲突，请逐项复核。')
+    # Protect the already repaired report, not only the original raw draft.
+    protect=result
+    budget=8
+    offered=0
+    for i,e in enumerate(result['entries']):
+        if e.get('changed') or not e.get('suggestion') or e['suggestion']==e['original']:continue
+        if offered>=budget:continue
+        offered+=1
+        try:
+            preview={k:dict(v) for k,v in edits.items()}
+            preview[str(i)]=dict(original=e['original'],accept=True)
+            trial=_check(dict(data,mode='suggest',edits=preview))
+            if trial['revised']!=result['revised'] and safe(trial,[i],protect):valid[str(i)]=True
+        except (ValueError,KeyError,IndexError):pass
+    for i,e in enumerate(result['entries']):
+        e['suggestion_validated']=str(i) in valid
+        e['preview_deferred']=bool(e.get('suggestion') and str(i) not in valid and offered>=budget)
+        if str(i) not in valid:e['suggestion']=None;e['suggested_ref']=None;e['eligible']=False
+        if e.get('relation'):e['semantic']=e['relation'].get('semantic')
+    result['preview']={'budget':budget,'attempted':offered,'batch_checked':bool(requested),'deferred':sum(e['preview_deferred'] for e in result['entries'])}
+    return result
 
 
 def process(data):

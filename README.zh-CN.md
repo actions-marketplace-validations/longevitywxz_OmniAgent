@@ -4,6 +4,8 @@
 
 [试一份销售简报](https://longevitywxz.github.io/OmniAgent/) · [直接检查我的 CSV](https://longevitywxz.github.io/OmniAgent/#local) · [下载 Windows 安装包](https://github.com/longevitywxz/OmniAgent/releases/latest) · [开发者接入](docs/connection-lab.md) · [English](README.md)
 
+**旧报告复查提示**　如果在 0.10.0 中核验过含“同比没有增长20%”等否定表达的报告，请在 0.11.0 重新打开项目并导出。已下载的文件不会自动更新。[查看逐句评测和 48 份报告回放](https://longevitywxz.github.io/OmniAgent/benchmark.html) · [复跑说明](docs/measurements.md)
+
 [![草稿正确，最终引用被改写，重新核验并修正](docs/clips/preview.gif)](https://longevitywxz.github.io/OmniAgent/)
 
 | 我想完成的任务 | 从这里开始 |
@@ -14,7 +16,7 @@
 
 ## 30 秒体验
 
-普通用户可直接使用浏览器内的两表核验。Windows x64 用户可下载 `OmniAgent-Setup-0.10.0.exe`，双击后按向导操作，无需预先安装 Python。安装包未签名，请对照同版 SHA256SUMS.txt 并遵循本机软件安装策略。[完整安装与 Docker 指南](docs/installation.md)
+普通用户可直接使用浏览器内的两表核验。Windows x64 用户可下载 `OmniAgent-Setup-0.11.0.exe`，双击后按向导操作，无需预先安装 Python。安装包未签名，请对照同版 SHA256SUMS.txt 并遵循本机软件安装策略。[完整安装与 Docker 指南](docs/installation.md)
 
 开发者可用 Python 3.11 或更高版本从 [PyPI](https://pypi.org/project/omniagent-evidence/) 安装。
 

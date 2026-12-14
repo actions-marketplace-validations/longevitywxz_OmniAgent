@@ -1,5 +1,5 @@
 {
-  "name": "@omniagent/evidence", "version": "0.10.0", "description": "Local CSV evidence checks and typed OmniAgent REST client", "license": "Apache-2.0",
+  "name": "@omniagent/evidence", "version": "0.11.0", "description": "Local CSV evidence checks and typed OmniAgent REST client", "license": "Apache-2.0",
   "type": "module", "main": "dist/index.js", "types": "dist/index.d.ts",
   "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}, "./browser": "./dist/local.cjs"},
   "files": ["dist", "README.md"], "engines": {"node": ">=20"},

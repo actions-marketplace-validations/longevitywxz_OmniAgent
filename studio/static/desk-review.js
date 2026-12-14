@@ -93,7 +93,7 @@ async function applyBatch(){
  try{await verify();undo.push(before);render()}catch(err){p.edits=before;throw err}
 }
 function exportView(){
- return `<div class="row"><select id="format" aria-label="${T('导出格式','Export format')}">${[['zip',T('完整报告包 ZIP','Complete ZIP')],['docx',T('修订 Word','Revised Word')],['tracked',T('带修改痕迹 Word','Tracked Word')],['xlsx',T('证据明细 Excel','Evidence Excel')],['pdf',T('核验摘要 PDF','Summary PDF')],['json','JSON']].map(v=>opt(...v)).join('')}</select>${B('bundle',T('下载报告 ↓','Download ↓'),'primary')}</div>`
+ return `<div class="row"><select id="format" aria-label="${T('导出格式','Export format')}">${[['zip',T('完整报告包 ZIP','Complete ZIP')],['docx',T('修订 Word','Revised Word')],['tracked',T('带修改痕迹 Word','Tracked Word')],['xlsx',T('证据明细 Excel','Evidence Excel')],['pdf',T('核验摘要 PDF','Summary PDF')],['json','JSON']].map(v=>opt(...v)).join('')}</select>${B('bundle',draftButton(p.r),'primary')}</div>`
 }
 function steps(){
  const active=p.r?2:files().length?1:0;

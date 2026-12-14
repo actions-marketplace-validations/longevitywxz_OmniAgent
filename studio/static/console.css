@@ -172,3 +172,96 @@ main h1{font-size:clamp(22px,2.2vw,29px);max-width:42ch;line-height:1.35;margin-
  .lab-steps>div,.eval-counts>div{padding:9px}
  .eval-counts strong{font-size:18px}
 }
+/* Developer navigation and paired decision review */
+#devnav .major,#menu{display:none}
+#console-nav a{padding:5px 2px}
+#console-nav a.active{color:#4736cd;box-shadow:inset 0 -2px #5346da}
+main:has(#metrics:not([hidden])) header h1,main:has(#feedback:not([hidden])) header h1{font-size:21px}
+.study-head,.lab-card,#decisionExplorer{padding:18px 22px;border-color:#dfe3ef;border-radius:16px}
+#evalLab,#quality{min-width:0;overflow-wrap:anywhere}
+#evalLab p,#quality p{font-size:13px;color:#51627b;line-height:1.65;margin:8px 0}
+.study-tools,.case-filters{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.study-tools h2{margin:0}.study-tools label{max-width:100%}
+.study-tools button,.case-filters button,#decisionExplorer button{font-size:13px;padding:7px 11px}
+.study-tools button[aria-pressed=true],.case-filters button[aria-pressed=true]{border-color:#5143ce;background:#4b3ec7;color:white}
+#pairedStats{font-weight:600;color:#343159;font-size:14px}
+.metric-strip,.quality-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;margin:16px 0}
+.metric-strip>div,.quality-tiles>div{padding:10px 15px;border-radius:10px;background:#f4f6fd;min-width:0}
+.metric-strip strong,.quality-tiles b{display:block;font-size:17px;line-height:1.6;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.metric-strip>div:first-child{background:#fff3ef;color:#a33126}
+.metric-row{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;font-size:13px;padding:6px;border-bottom:1px solid #e7eaf3}
+.study-head>details{font-size:13px;margin:4px 0;color:#4338ca}
+#decisionExplorer{margin:14px 0;padding:0;overflow:hidden}
+.case-filters{padding:12px 16px;border-bottom:1px solid #e2e6f1;gap:8px}
+.case-layout{display:grid;grid-template-columns:minmax(348px,42%) minmax(0,1fr)}
+#decisionExplorer #failureRows{background:#f9fafe;padding:14px;max-height:550px;gap:5px;display:grid;border-right:1px solid #e2e6f1;overflow:auto;align-content:start}
+#decisionExplorer #failureRows button{font-size:13px;padding:6px 7px}
+.sentence-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;font-size:13px;gap:8px}
+.sentence-row b{font-size:12px;color:#5b6781;margin-bottom:4px}
+.sentence-row>span{overflow-wrap:anywhere}
+#failureRows .case-button.good{background:#e7f8ef;color:#036247;border:1px solid #ade2cc}
+#failureRows .case-button.bad{background:#fff1eb;color:#a33518;border:1px solid #f4cebb}
+#failureRows .case-button.hold{background:#eef1f7;color:#4b5e7b;border:1px solid #dce4ef}
+#failureRows .case-button[aria-pressed=true]{outline:solid 2px #5041d1;outline-offset:1px}
+#failureRows .case-button:hover{filter:brightness(.94)}
+#decisionExplorer #failureDetail{padding:16px 21px;overflow-wrap:anywhere;min-width:0;scroll-margin-top:70px}
+#failureDetail .study-tools button{font-size:17px;padding:3px 11px}
+#failureDetail .study-tools small{margin-right:auto}
+.case-quote{font-size:18px;font-weight:600;line-height:1.65;white-space:pre-wrap;max-height:180px;overflow:auto}
+.case-quote mark,.related mark{color:#963801;background:#fff0c2;border-radius:4px;padding:1px 2px}
+#failureDetail pre{max-height:180px}
+.decision-line{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e5e8f2;font-size:13px}
+.related{margin:10px 0;border-left:3px solid #594cd3;background:#f7f7fe;padding:8px 14px}
+#realPanel pre{white-space:pre-wrap;max-height:240px}
+#evalLab .bad,.bad{color:#ac361f}
+@media(max-width:1230px){#devnav .major,#menu{display:grid}}
+@media(max-width:980px){.metric-strip,.quality-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+ .case-layout{display:flex;flex-direction:column}
+ #decisionExplorer #failureDetail{order:-1;padding:14px}
+ #decisionExplorer #failureRows{border:0;border-top:1px solid #e2e6f1;max-height:520px;padding:12px}
+ .study-head,.lab-card{padding:14px}
+ .study-tools{gap:6px 8px}
+ .metric-strip,.quality-tiles{gap:6px}
+ .metric-strip>div,.quality-tiles>div{padding:7px 10px}
+ .metric-strip strong,.quality-tiles b{font-size:15px}
+ .decision-line{grid-template-columns:1fr 1fr}
+ .decision-line code{grid-column:1/-1}
+ .case-filters{padding:10px}
+ .sentence-row{gap:6px}
+ .case-quote{font-size:16px}
+}
+/* Show one persistent set of task links. Contextual links remain on the rail. */
+#console-nav a{font-size:15px;font-weight:550;color:#4e5971;padding:7px 10px;border-radius:8px}
+#console-nav a.active{color:#4338ca;background:#eeedff;box-shadow:none}
+#console-nav a:hover{background:#f1f1fa;text-decoration:none}
+#devnav nav a{word-break:break-word}
+#metrics,#feedback,#regression,#play,#quick,#runs,#connect{scroll-margin-top:75px}
+#failureDetail .case-quote{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
+#metrics #decisionExplorer{scroll-margin-top:70px}
+#metrics .study-head>details{margin-right:14px}
+@media(min-width:1020px){
+ #console-nav{position:fixed;z-index:6;top:0;left:310px;right:155px;height:60px;display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(4px,1.4vw,24px)}
+ #console-nav a{white-space:nowrap}
+ main:has(#metrics:not([hidden])) header,main:has(#feedback:not([hidden])) header,main:has(#regression:not([hidden])) header{margin:0}
+ main:has(#metrics:not([hidden])) header>div,main:has(#feedback:not([hidden])) header>div,main:has(#regression:not([hidden])) header>div{display:none}
+ .study-head:not(:has(details[open]))>details{display:inline-block}
+ .study-head:not(:has(details[open])) #sourceError:empty{display:none}
+}
+@media(max-width:1019px){
+ #console-nav{gap:6px 10px}
+ #console-nav a{font-size:14px;padding:5px}
+ main:has(#metrics:not([hidden])) header>div,main:has(#regression:not([hidden])) header>div,main:has(#feedback:not([hidden])) header>div{display:none}
+ #metrics,#feedback,#regression{scroll-margin-top:180px}
+ main header{margin-bottom:12px}
+}
+@media(min-width:1020px) and (max-width:1120px){
+ #console-nav a{font-size:14px;padding:6px 4px}
+}
+@media(max-width:500px){
+ #console-nav{display:flex;width:100%;gap:4px;justify-content:space-between}
+ #console-nav a{padding:6px 2px;font-size:13px}
+ #console-nav #language{font-size:12px;padding:6px 7px;min-width:0}
+ .study-tools button{padding:6px 9px}
+ .case-filters{gap:5px}.case-filters button{font-size:12px;padding:7px 6px}
+}

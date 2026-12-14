@@ -25,7 +25,7 @@ function stepReview(n,after=false){
   return toast(T('当前范围没有下一项。','No further items in this view.'))
  }
  focus=n>0?(ids.find(i=>i>focus)??ids[0]):(ids.filter(i=>i<focus).at(-1)??ids.at(-1));
- render();document.querySelector('.tasks .on')?.scrollIntoView({block:'nearest'});
+ render();centerActive();document.querySelector('.tasks .on')?.scrollIntoView({block:'nearest'});
 }
 function gapReason(x){
  if(/原因|来自|由于|贡献|because|due to|driven by/i.test(x.text))
@@ -82,7 +82,8 @@ function facts(e){
 function reviewTop(e){
  const c=calcFor(e);
  return `<div class="row">${state(e.status)}<strong>${H(claimLabel(e))}</strong></div>
- <p>${H(explain(e))}</p>${e.changed?`<div class="editline">${diffText(e.original,e.revised)}</div>`:''}
+ <p>${H(explain(e))}</p>
+ ${e.preview_deferred?info(T('此项等待修改预演。处理完前面的建议后，系统会再次核验。','Preview pending. Resolve earlier suggestions to recheck this claim.')):''}${e.semantic?`<small class="semantic">${H([e.semantic.base_period,e.semantic.current_period].filter(Boolean).join(' → '))}　${e.semantic.polarity==='negative'?T('否定表达','Negated'):e.semantic.qualification?H(e.semantic.qualification):T('年度对照','Annual comparison')}</small>`:''}${e.changed?`<div class="editline">${diffText(e.original,e.revised)}</div>`:''}
  ${(e.inherited?.length||p.excludeContext?.includes(focus))?`<small>${H((e.inherited||[]).join(' · '))}</small>${B('inherit',p.excludeContext?.includes(focus)?T('恢复上下文','Restore context'):T('本项不继承','Discard context'),'quiet')}`:''}
  <details><summary>${T('技术详情','Details')}</summary><code>${H(e.status)} · ${H(e.reason)}</code></details>`
 }
@@ -94,12 +95,12 @@ function results(){
  const e=ids.length?current():null,j=focus-r.entries.length,gap=ids.length?gaps[j]:null;
  const active=e&&!e.changed&&e.suggestion&&p.mode!=='check';
  const total=pending(p);
- const label=active?(e.suggested_ref&&e.status==='CITATION_KEY_MISMATCH'?T(`改引 ${e.suggested_ref} 并下一项`,`Use ${e.suggested_ref} & next`):T('接受并下一项','Apply & next')):'';
+ const label=active?adviceLabel(e):'';
  const diff=e&&(e.changed?e.revised:e.suggestion);
  const details=insightsView({calculations:(r.insights?.calculations||[]).filter(x=>!x.problem_id),conflicts:r.insights?.conflicts||[]});
  return `<section id="results">
- <div class="spread heading"><div><h1>${H(p.name)}</h1><div class="summaryline">${r.verified} ${T('项已核验','verified')} / ${r.entries.length}　·　${T('待处理 ','Open ')}${total}　·　${T('未覆盖 ','Uncovered ')}${r.unparsed.length}　·　${T('人工 ','Manual ')}${r.human}</div></div>
- <div class="row">${!guide?B('focusEdit',T('编辑输入','Edit')):''}${B('focusList',T('复核清单','Checklist'))}${exportView()}</div></div>
+ <div class="spread heading"><div><h1>${H(p.name)}</h1><div class="summaryline">${T('数值与关系 ','Claims ')}${r.verified} ${T('项已核验','verified')} / ${r.entries.length}　·　${T('待处理 ','Open ')}${total}${r.unparsed.length?T('（其中 ',' (incl. ')+r.unparsed.length+T(' 句缺依据）',' uncovered)'):''}${r.human?' · '+r.human+T(' 项人工确认',' manual'):''}</div></div>
+ <div class="row">${!guide?B('focusEdit',T('编辑输入','Edit')):''}${B('deliveryPreview',T('交付预览','Preview'),'quiet')}${B('focusList',T('复核清单','Checklist'))}${exportView()}</div></div>
  ${p.impact?`<div class="row impact">${B('focusImpact',affectedOnly?T('返回全部','Show all'):T('仅看受影响项','Affected only'),'on')}${impactView()}</div>`:''}
  ${details}
  <div class="triage">
@@ -110,13 +111,13 @@ function results(){
  <select aria-label="${T('问题类型','Issue type')}" id="issueType">${['','value','cite','review','conflict','done'].map((k,i)=>opt(k,[T('所有类型','All types'),T('数值','Value'),T('引用','Reference'),T('复核','Review'),T('冲突','Conflict'),T('已处理','Resolved')][i],issueType)).join('')}</select>${B('risk',sortRisk?T('按原文','Order'):T('按程度','Risk'))}</details></article>
  <article class="reading"><div class="spread"><strong>${H(p.report||T('报告正文','Report'))}</strong><small>${T('修订预览','Revision')}</small></div>
  <div class="report">${showReport(r)}</div><div id="review">${e?reviewPanel(e).replace('<details ><summary>','<details id="manualBox"><summary>').replace('<details open><summary>','<details open id="manualBox"><summary>'):gap?gapPanel(gap,j):info(T('当前筛选无项目。','No items in this view.'))}</div></article>
- <aside id="facts">${e?facts(e):gap?`<h2>${T('此句尚缺依据','Missing evidence')}</h2><p>${gapReason(gap)}</p>${info(T('人工说明随复核清单导出，不改变核验结论。','Export notes in the checklist. Verification stays unchanged.'))}`:''}</aside>
+ <button class="mobile-source" data-act="showSheet" aria-controls="facts" aria-expanded="false">${T("查看原表与证据","Source and evidence")} <span>+</span></button><aside id="facts">${e?facts(e):gap?`<h2>${T('此句尚缺依据','Missing evidence')}</h2><p>${gapReason(gap)}</p>${info(T('人工说明随复核清单导出，不改变核验结论。','Export notes in the checklist. Verification stays unchanged.'))}`:''}</aside>
  <div class="decision"><div class="delta">${diff?diffText(e.original,diff):H(gap?T('需人工核对，自动结论保持未覆盖','Review required, still uncovered'):e?.changed?T('已修订','Applied'):e?.revised||'')}</div>
  <div class="row">${B('undo',T('撤销','Undo'),'quiet')}${B('skip',T('跳过','Skip'))}${active?B('advance',label,'primary'):gap?B('focusGap',T('保存人工说明','Save note'),'primary'):e&&bad(e)&&p.mode!=='check'?B('focusNotes',T('补充证据','Add evidence'),'primary'):''}</div></div>
  </div>
  <div class="row extras">${active?B('accept',T('仅接受本项','Apply only')):''}${B('summary',T('复制摘要','Copy summary'))}${B('copy',T('复制修订稿','Copy draft'))}${p.mode!=='check'?B('batchEdit',T('批量修正预览','Preview edits')):''}${B('compare:'+p.id,T('版本记录','Versions'))}${B('update:'+p.id,T('更新原表','Update source'))}
  ${r.entries.some(v=>v.inherited?.length)||p.contextMode==='off'?B('inheritAll',T('应用上下文','Use context'))+B('inheritOff',T('不继承','No context')):''}
  <small>${T('J 下一项　K 上一项','J Next　K Previous')}</small></div>
- <p class="scopeDetail">${H(summaryText(r))}${r.unparsed.length?T(' 未覆盖内容未通过自动核验。',' Uncovered text remains unverified.'):''}</p>
+ ${r.numbersOnly?info(T('仅核对数值，不保证引用完整。','Numbers only. Reference coverage was not required.'),'warn'):''}
  <details><summary>${T('显示原稿','Original report')}</summary><pre>${H(p.text)}</pre></details></section>`
 }

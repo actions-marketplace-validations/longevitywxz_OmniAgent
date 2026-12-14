@@ -1,4 +1,4 @@
-# OmniAgent 0.10.0 接入与生态
+# OmniAgent 0.11.0 接入与生态
 
 从 [GitHub Releases](https://github.com/longevitywxz/OmniAgent/releases/latest) 下载独立组件。Python SDK 通过 PyPI 提供，GitHub Action 可在 Marketplace 使用。Office 等扩展为自建安装文件，需要在目标应用中配置。
 
@@ -77,14 +77,14 @@ submitReport返回job_id／report_id；getJob／getReport读取既有REST临时�
 
 | 组件 | 安装包 | 已实测 | 未实机 |
 | --- | --- | --- | --- |
-| JS／TS | omniagent-evidence-0.10.0.tgz | TypeScript7.0.2构建、2000行、独立浏览器VM、真实REST | 未发布npm |
-| n8n社区节点 | n8n-nodes-omniagent-0.10.0.tgz | 真实n8n-workflow3.5.3类型编译与执行，拒绝默认阻断 | 应用UI安装；非官方节点认证 |
-| VS Code | omniagent-evidence-0.10.0.vsix | 官方vsce打包、真实API声明检查、原Markdown行诊断逻辑 | 扩展宿主侧载 |
-| Chrome／Edge MV3 | omniagent-browser-0.10.0.zip | 构建、仅activeTab/scripting、显式用户选区及离线逻辑 | 扩展管理页安装 |
-| Excel／Word | omniagent-office-0.10.0.zip | 两清单经官方工具本地解析、Office API 类型检查和任务窗格构建，0.9.0 版清单曾通过官方在线校验 | Office侧载与批注写入 |
-| Dify | omniagent-evidence-0.10.0.difypkg | 官方 CLI 0.6.17 打包，解包后用 dify-plugin 0.11.1 注册并执行工具 | daemon侧载、Marketplace签名发布 |
+| JS／TS | omniagent-evidence-0.11.0.tgz | TypeScript7.0.2构建、2000行、独立浏览器 VM，早期版本曾通过真实 REST 联调 | 未发布npm |
+| n8n社区节点 | n8n-nodes-omniagent-0.11.0.tgz | 真实n8n-workflow3.5.3类型编译与执行，拒绝默认阻断 | 应用UI安装；非官方节点认证 |
+| VS Code | omniagent-evidence-0.11.0.vsix | 官方vsce打包、真实API声明检查、原Markdown行诊断逻辑 | 扩展宿主侧载 |
+| Chrome／Edge MV3 | omniagent-browser-0.11.0.zip | 构建、仅activeTab/scripting、显式用户选区及离线逻辑 | 扩展管理页安装 |
+| Excel／Word | omniagent-office-0.11.0.zip | 两清单经官方工具本地解析、Office API 类型检查和任务窗格构建，0.9.0 版清单曾通过官方在线校验 | Office侧载与批注写入 |
+| Dify | omniagent-evidence-0.11.0.difypkg | 官方 CLI 0.6.17 打包，解包后用 dify-plugin 0.11.1 注册并执行工具 | daemon侧载、Marketplace签名发布 |
 
-Office清单版本1.0.0.0是官方验证要求的最小宿主版本，产品显示和发行件仍为0.10.0。ZIP有已构建dist，任务窗格使用HTTPS localhost:9443；serve.mjs只读取操作者显式提供的证书，不生成或安装证书。自行上传Excel／Word XML清单。读取显式选区快照，Word支持原生单表和结构化文本，Excel检查显示值，不复算公式。仅点击评论才写本地批注，不改数值；报告变动须重查。Excel评论需ExcelApi1.10，Word需WordApi1.4。
+Office清单版本1.0.0.0是官方验证要求的最小宿主版本，产品显示和发行件仍为0.11.0。ZIP有已构建dist，任务窗格使用HTTPS localhost:9443；serve.mjs只读取操作者显式提供的证书，不生成或安装证书。自行上传Excel／Word XML清单。读取显式选区快照，Word支持原生单表和结构化文本，Excel检查显示值，不复算公式。仅点击评论才写本地批注，不改数值；报告变动须重查。Excel评论需ExcelApi1.10，Word需WordApi1.4。
 
 浏览器扩展不读整页或后台历史，不上传文件。VS Code只读主动选择的来源，输出Problems诊断，不执行项目脚本或修改报告。未选字段、其他表和正文明确未核验。
 

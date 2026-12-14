@@ -3,16 +3,17 @@
  'use strict';
  const L=(zh,en)=>language==='zh'?zh:en;
  const text={
+  playground:['调试','Debug'],metrics:['评测','Evaluation'],
   title:['草稿通过后，最终输出还可能改错引用','A passing draft can still cite the wrong row in the final output'],
   subtitle:['核对交付前的最后一个版本 · 仅在本机预览，不连接发送渠道','Check the final version locally · No delivery channel is connected'],
   allow:['最终内容符合要求','Final content matches'],block:['最终内容未通过','Final content failed'],
   save:['导出原始用例（含原文）','Export raw case (includes data)'],
-  regressionLab:['回归测试','Regression tests'],feedbackLab:['反馈与偏好','Feedback'],
+  regressionLab:['回归','Regression'],feedbackLab:['反馈','Feedback'],
   sessionTitle:['本页核验耗时','Local run timings']
  };
  for(const [key,[zh,en]] of Object.entries(text)){messages.zh[key]=zh;messages.en[key]=en}
  for(const [id,key] of [['regression','regressionLab'],['metrics','metrics'],['feedback','feedbackLab']]){
-  const a=document.createElement('a');a.href='#'+id;a.dataset.i18n=key;
+  const a=document.createElement('a');a.href='#'+id;a.dataset.i18n=key;a.classList.toggle('active',!$(id).hidden);
   $('console-nav').insertBefore(a,$('language'));
  }
  const state={mode:'block',purpose:'sandbox',version:'',selected:null,outcome:null,busy:false,
@@ -206,7 +207,7 @@
      file.rows.length<1||file.rows.length>5000)throw Error();
   const keys=new Set(),labels=new Map(),systems=new Set();
   for(const r of file.rows){
-   if(!exact(r,fields)||['id','model','family','version','scope'].some(k=>
+   if((!exact(r,fields)&&!(exact(r,[...fields,'repair'])&&exact(r.repair,['changed','resolved','preserved'])&&Object.values(r.repair).every(v=>typeof v==='boolean')))||['id','model','family','version','scope'].some(k=>
     typeof r[k]!=='string'||!r[k].trim()||r[k]!==r[k].trim()||r[k].length>100||/[\u0000-\u001f]/.test(r[k]))||
     typeof r.expected!=='boolean'||![true,false,null].includes(r.actual)||
     typeof r.code!=='string'||!/^[A-Z][A-Z0-9_]{0,59}$/.test(r.code)||
@@ -220,76 +221,8 @@
   if(systems.size>100)throw Error();
   return file;
  }
- const fmt=x=>Number(x.toFixed(6)).toString();
- const sum=(rows,key)=>rows.some(r=>r[key]==null)?L('未完整记录','Incomplete'):fmt(rows.reduce((a,b)=>a+b[key],0));
- const decisionName=x=>x===null?L('运行失败','Run error'):x?L('允许','Allow'):L('拦截','Block');
- const reason=r=>r.actual===null?L('运行失败','Run error'):r.actual?L('误放','False acceptance'):L('误拒','False rejection');
- function evalSummary(rows){
-  const items=[
-   [L('匹配预期','As expected'),rows.filter(passed).length+' / '+rows.length],
-   [L('来源家族','Families'),new Set(rows.map(r=>r.family)).size],
-   [L('误放 / 误拒 / 运行失败','False accept / reject / run error'),[true,false,null].map(a=>rows.filter(r=>!passed(r)&&r.actual===a).length).join(' / ')],
-   [L('调用次数','Calls'),sum(rows,'calls')],
-   [L('成本 · USD','Cost · USD'),sum(rows,'cost_usd')],
-   [L('人工分钟','Human minutes'),sum(rows,'human_minutes')]
-  ];
-  return '<div class="eval-counts">'+items.map(([label,val])=>'<div><small>'+label+'</small><strong>'+val+'</strong></div>').join('')+
-   '</div><p>'+L('判定范围','Scope')+' · '+esc([...new Set(rows.map(r=>r.scope))].join(' / '))+'</p>';
- }
- function evaluation(){
-  const grouped=new Map();
-  for(const r of (state.imported||sample).rows){
-   const k=groupId(r);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(r);
-  }
-  const systems=[...grouped].map(([k,rows])=>[k,scoreName(rows[0])]);
-  if(!grouped.has(state.model))state.model=systems[0][0];
-  if(!grouped.has(state.compare))state.compare=(systems[1]||systems[0])[0];
-  const base=grouped.get(state.model),other=grouped.get(state.compare),idx=new Map(base.map(r=>[r.id,r]));
-  const common=other.filter(r=>idx.has(r.id)),correctBefore=common.filter(r=>passed(idx.get(r.id))).length;
-  const fixed=common.filter(r=>passed(r)&&!passed(idx.get(r.id))),worse=common.filter(r=>!passed(r)&&passed(idx.get(r.id)));
-  const failures=other.filter(r=>!passed(r));
-  const detail=failures.find(r=>r.id===state.drill)||failures[0];
-  const card=(rows,key,label)=>'<article><label>'+label+' <select id="'+key+'">'+choices(systems,state[key])+'</select></label>'+evalSummary(rows)+'</article>';
-  $('evalLab').innerHTML='<article class="lab-card"><div class="toolbar"><h2>'+L('模型与版本对比','Compare systems and versions')+'</h2>'+
-   '<span class="tier">'+(state.imported?L('本地导入','Local import'):L('构造样例 · 非实测','Illustration · synthetic'))+'</span>'+
-   '<button id="evalImport">'+L('导入评测 JSON','Import evaluation JSON')+'</button><input type="file" id="evalFile" hidden accept=".json">'+
-   '<button id="evalTemplate">'+L('下载样例','Download sample')+'</button><button id="evalReset">'+L('恢复样例','Reset sample')+'</button></div>'+
-   '<p>'+L('比较宿主预期与实际判定，允许和拒绝都可能正确。只对相同 ID 的同题样本计算变化。仅在本页查看，不参与反馈或公开排名。','Compare host expectations with decisions. Either allowing or blocking can be correct. Deltas use shared IDs only. No feedback use or public ranking.')+'</p>'+
-   '<details><summary>'+L('文件格式与限制','File format and limits')+'</summary><p>'+
-   L('仅接收 evaluation 类型，最多 5,000 行、100 个系统、2 MiB。每行必须与样例同字段，id 是跨版本稳定题号。actual 为 null 时 code 为 RUN_ERROR。未测费用和分钟用 null，缺一项则总数显示未完整记录。','Evaluation only. Up to 5,000 rows, 100 systems and 2 MiB. Include exactly the sample fields. Use a stable ID across versions. For null actual use RUN_ERROR. Unknown costs and minutes use null and suppress totals.')+'</p><pre>'+esc(pretty({kind:'evaluation',rows:[sample.rows[0]]}))+'</pre></details>'+
-   '<div id="evalError" class="bad" role="alert">'+(state.evalError?L('已拒绝导入，当前数据未替换。请检查用途、字段、重复题号与跨版本预期。','Import rejected. Current data unchanged. Check purpose, fields, duplicate IDs and cross-version labels.'):'')+'</div></article>'+
-   '<div class="lab-pair">'+card(base,'model',L('基准','Baseline'))+card(other,'compareSystem',L('待比较','Candidate'))+'</div>'+
-   '<article class="lab-card"><h2>'+L('同题变化','Matched samples')+'</h2><p id="pairedStats">'+
-   (common.length?L('共同题数 ','Shared ')+common.length+' · '+L('符合预期 ','As expected ')+correctBefore+' → '+common.filter(passed).length+' · '+L('修复 ','Fixed ')+fixed.length+' · '+L('退化 ','Regressions ')+worse.length:L('无共同任务，不能比较变化。','No shared tasks. No paired comparison.'))+'</p>'+
-   '<h3>'+L('待比较系统的失败','Candidate failures')+' · '+failures.length+'</h3>'+
-   (detail?'<div class="lab-pair"><div id="failureRows">'+failures.map((r,i)=>'<button class="'+(r===detail?'current':'')+'" data-drill="'+i+'">'+esc(r.id)+' · '+reason(r)+'</button>').join('')+
-    '</div><div id="failureDetail"><b>'+esc(detail.id)+' · '+reason(detail)+'</b><p>'+esc(detail.family)+' / '+esc(detail.scope)+'</p><p>'+
-    L('预期','Expected')+' '+decisionName(detail.expected)+' · '+L('实际','Actual')+' '+decisionName(detail.actual)+' · <code>'+esc(detail.code)+'</code></p><pre>'+
-    esc(pretty({baseline:idx.get(detail.id)||null,candidate:detail}))+'</pre></div></div>':L('没有偏离预期的记录。','No decisions differ from expectations.'))+'</article>';
-  $('compareSystem').value=state.compare;
-  $('model').onchange=e=>{state.model=e.target.value;evaluation()};
-  $('compareSystem').onchange=e=>{state.compare=e.target.value;state.drill=null;evaluation()};
-  $('failureRows')?.addEventListener('click',e=>{
-   if(e.target.dataset.drill===undefined)return;
-   const top=$('failureRows').scrollTop;
-   state.drill=failures[Number(e.target.dataset.drill)].id;evaluation();
-   $('failureRows').scrollTop=top;
-   if(innerWidth<750)$('failureDetail').scrollIntoView({block:'center'});
-  });
-  function replace(value){
-   state.imported=value;state.evalError=false;state.model=state.compare=state.drill=null;evaluation();
-  }
-  $('evalImport').onclick=()=>$('evalFile').click();
-  $('evalTemplate').onclick=()=>download('evaluation-example.json',sample);
-  $('evalReset').onclick=()=>replace(null);
-  $('evalFile').onchange=async e=>{
-   try{
-    const f=e.target.files[0];if(!f||f.size>2097152)throw Error();
-    replace(validateEvaluation(JSON.parse(await f.text())));
-   }catch{state.evalError=true;evaluation()}
-  };
- }
-
+ const insights=window.makeConsoleInsights({L,state,sample,choices,exact,validateEvaluation,groupId,scoreName,passed});
+ function evaluation(){insights.evaluation()}
  function track(x,origin){
   const source=x.decision?.source_sha;
   const requested=origin?.isolated?'evaluation':state.purpose;
@@ -312,16 +245,16 @@
  }
  function exportConfirmed(kind){
   if(!state.confirmed.length)return;
-  const rows=state.confirmed.map(entry=>kind==='preferences'?entry.pair:entry.trace).filter(Boolean);
+  const rows=insights.unique(kind);
   if(rows.length)download('redacted-'+kind+'.json',{kind:'feedback',format:kind,synthetic_pairs:true,rows});
  }
  function feedback(){
   const x=local.find(r=>r.run_id===state.feedbackId)||local[0],safe=safeTrace(x);
   const paired=safe&&!safe.matched&&!['GROUP_CONFLICT','GROUP_MEASUREMENT_MISSING'].includes(safe.outcome);
   const fixture=paired?template(safe.outcome,state.version):null;
-  const count=state.confirmed.filter(y=>y.pair).length;
+  const count=insights.unique('preferences').length;
   const confirmed=state.confirmed.some(y=>y.id===x?.run_id);
-  $('feedback').innerHTML='<article class="lab-card"><h2>'+L('人工确认后再导出','Review before exporting')+'</h2>'+
+  $('feedback').innerHTML='<div id="quality"></div><section id="syntheticPanel"><article class="lab-card"><h2>'+L('人工确认后再导出','Review before exporting')+'</h2>'+
    '<p>'+L('在 Playground 选择「待确认反馈」后重新核验。评测导入不进入此处。本页按来源快照锁定首次选择的评测或反馈用途，不能互换。关闭后不保留锁定或记录。','Select Feedback candidate in Playground before checking. Evaluation imports stay separate. The first evaluation or feedback purpose for a source snapshot is locked on this page. Records and locks do not persist.')+'</p>'+
    '<a href="#play">'+L('回到 Playground','Go to Playground')+' →</a>'+
    '<div class="toolbar"><label>'+L('本页核验','Page runs')+'<select id="feedbackChoice">'+choices(local.map((r,i)=>[r.run_id,'#'+(i+1)+' · '+purposeName(r.purpose||'sandbox')+' · '+r.decision.code]),x?.run_id)+'</select></label></div>'+
@@ -339,7 +272,8 @@
    '<div class="toolbar"><button id="exportTraces">'+L('脱敏轨迹 JSON ↓','Redacted traces JSON ↓')+'</button>'+
    '<button id="exportPairs">'+L('偏好对 JSON ↓','Preference pairs JSON ↓')+'</button>'+
    '<button id="clearFeedback">'+L('清空已确认记录','Clear confirmed records')+'</button></div>'+
-   '<small>'+L('不包含原始文本、数据、标签或哈希。导出不会自动触发训练或发送。','No original text, data, labels or hashes. Export never starts training or sends anything.')+'</small></article>';
+   '<small>'+L('不包含原始文本、数据、标签或哈希。导出不会自动触发训练或发送。','No original text, data, labels or hashes. Export never starts training or sends anything.')+'</small></article></section><section id="realPanel"></section>';
+  insights.quality();
   $('feedbackStatus').textContent=state.feedbackBusy?L('正在核验…','Checking…'):confirmed?L('已确认','Confirmed'):
    state.feedbackMessage==='failed'?L('示例未重放通过，未收录。','Replay failed. Record not added.'):'';
   $('reviewConsent').disabled=!safe||confirmed||!!state.feedbackBusy;
@@ -377,7 +311,7 @@
  window.consoleLab={track,preview,refresh};
  $('wipe').addEventListener('click',()=>{
   state.confirmed=[];state.feedbackId=null;state.consent=false;state.selected=null;
-  state.outcome=null;refresh();
+  state.outcome=null;insights.clear();refresh();
  });
  if(data&&!data.purpose){track(data);if(local[0])local[0].purpose=data.purpose}
  applyLanguage(language);

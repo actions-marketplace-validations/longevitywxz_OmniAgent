@@ -279,13 +279,14 @@ async function refreshHealth(){
  const n=++healthSeq;try{const info=await request('health');if(n===healthSeq){health=info;drawHealth()}}catch(e){if(n===healthSeq)problem(e)}
 }
 function drawNav(){
- const groups=[
- ['workspaceDev',[['quick','#start-here'],['sdkSample','#repro'],['playground','#playground'],['traces','#timeline'],['strategy','#strategy'],['samples','#samples']]],
- ['connections',[['Python SDK','#sdk'],['MCP Server','#mcp'],['REST API','#http'],['frameworks','#frameworks'],['GitHub Actions','#action']]],
- ['engineering',[['analysis','#analysis'],['regressionLab','#regression'],['metrics','#metrics'],['feedbackLab','#feedback'],['debug','#debug'],['history','#history'],['logs','#logs'],['environmentDev','#versions']]],
- ['resources',[['API Reference','docs/report-sdk.md'],['Cookbook','docs/cookbook.md'],['projects','examples/README.md'],['Connection lab','docs/connection-lab.md']]]
- ];
- $('devnav').innerHTML=groups.map(([title,items])=>`<nav><strong>${esc(t(title))}</strong>${items.map(([label,target])=>`<a href="${target.startsWith('#')?target:'https://github.com/longevitywxz/OmniAgent/blob/main/'+target}" class="${({'' :'#playground','#play':'#playground','#runs':'#timeline'}[location.hash]||location.hash)===target?'active':''}">${esc(t(label))}${target.startsWith('#')?'':' ↗'}</a>`).join('')}</nav>`).join('');
+ const active=['quick','play','regression','metrics','feedback'].find(k=>!$(k).hidden)||($('connect').hidden?'play':'quick');
+ const related=active==='quick'?[['integrations','#connect'],['Python SDK','#sdk'],['MCP Server','#mcp'],['REST API','#http'],['frameworks','#frameworks'],['GitHub Actions','#action'],['environmentDev','#versions']]:
+ active==='play'?[['traces','#runs'],['strategy','#strategy'],['analysis','#analysis'],['history','#history'],['logs','#logs']]:
+ active==='regression'?[['samples','#samples'],['history','#history'],['sdkSample','#repro']]:[];
+ const items=rows=>rows.map(([key,target])=>`<a href="${target}" class="${location.hash===target?'active':''}">${esc(t(key))}</a>`).join('');
+ $('devnav').innerHTML=
+  (related.length?'<nav><strong>'+esc(t(active==='quick'?'connections':active==='play'?'workspaceDev':'regressionLab'))+'</strong>'+items(related)+'</nav>':'')+
+  '<nav><strong>'+esc(t('resources'))+'</strong><a href="https://longevitywxz.github.io/OmniAgent/benchmark.html">'+(language==='zh'?'公开评测中心':'Public benchmarks')+' ↗</a><a href="https://longevitywxz.github.io/OmniAgent/guide.html">'+esc(t('docs'))+'</a><a href="https://github.com/longevitywxz/OmniAgent/blob/main/docs/developer-console.md">Console ↗</a></nav>';
 }
 function menu(open){$('menu').setAttribute('aria-expanded',open);$('devnav').classList.toggle('show',open)}
 $('menu').onclick=()=>menu(!$('devnav').classList.contains('show'));
@@ -301,7 +302,7 @@ function route(){
  const key=['quick','start-here'].includes(id)?'quick':['runs','history','samples','timeline','debug'].includes(id)?'runs':['metrics','feedback','regression'].includes(id)?id:['connect','logs','versions'].includes(id)||Object.hasOwn(indices,id)?'connect':'play';
  for(const k of ['play','runs','connect','metrics','quick','feedback','regression'])$(k).hidden=k!==key;
  window.consoleLab?.refresh();
- document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+key));
+ document.querySelectorAll('#console-nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(key==='connect'?'quick':key==='runs'?'play':key)));
  drawNav();
  if(key==='quick'){quickView();window.scrollTo(0,0)}
  if(id==='analysis')$('result').scrollIntoView({block:'center'});

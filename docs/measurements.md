@@ -1,5 +1,26 @@
 # Evidence and performance
 
+## Annual-change regression · 0.11.0
+
+[Inspect individual cases and results](https://longevitywxz.github.io/OmniAgent/benchmark.html) · [Fixed inputs and results](benchmark-results.json)
+
+These 20 Chinese statements were written after observing a failure. They come from one annual revenue table family. The six positive and fourteen negative examples test two directions and ten forms. A correct refusal includes cases sent to manual review. It does not establish full language understanding.
+
+| Studio | Wrongly accepted / 14 | Positive held / 6 | Total allowed / 20 |
+|---|---:|---:|---:|
+| 0.10.0 | 6 | 2 | 10 |
+| 0.11.0 | 0 | 0 | 6 |
+
+In eight additional correction checks, every proposed edit changed the text, corrected the direction or magnitude, passed a fresh check and preserved the current value and reference. Each check used one correct current amount and one erroneous change. No independent customers or human time measurements contributed to these totals.
+
+Run from a fresh checkout with the Studio extra installed. The output directory must be new.
+
+```sh
+python -m bench.review_cycle --out runs/annual
+```
+
+For comparison, use an isolated environment containing the older wheel and run the same script by its absolute path. The script writes the input digest, actual results and strict decision check. A nonzero exit is expected for earlier failures. Compare results only on the same inputs. The 48 host examples below are counted separately.
+
 ## Draft and final decisions
 
 48 constructed reports across API latency and model evaluation were checked again. The expected scope was fixed before the final output. Direct acceptance admitted 38 wrong reports. Reusing the most recent tool result admitted 2 wrong reports and refused 2 correct ones. A strict handwritten join with coverage, the SDK and the final host check all made zero decision errors on these fixtures. [Protocol and reproduction](host-integration.md).

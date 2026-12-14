@@ -1,7 +1,7 @@
 'use strict';
 const catalog=()=>[
  [T('AI 研究报告','Model evaluation'),['Model','Version','Split','Accuracy','Unit'],[['Model A','v1','Test','91','%'],['Model A','v1','Dev','91','%']],'Model A v1 Test accuracy 91% [R2].'],
- [T('Excel 销售分析','Sales analysis'),en?['Region','Quarter','Sales','Unit']:['地区','季度','销售额','单位'],en?[['East','Q1','120','kUSD'],['South','Q1','80','kUSD'],['South','Q2','120','kUSD']]:[['华东','一季度','120','万元'],['华南','一季度','80','万元'],['华南','二季度','120','万元']],T('华东一季度销售额为120万元 [R3]。华南一季度销售额为90万元 [R2]。整体表现良好。','East Q1 sales 120 kUSD [R3]. South Q1 sales 90 kUSD [R2]. Strong results.')],
+ [T('Excel 销售分析','Sales analysis'),en?['Region','Quarter','Sales','Unit']:['地区','季度','销售额','单位'],en?[['East','Q1','120','kUSD'],['South','Q1','80','kUSD'],['East','Q2','120','kUSD']]:[['华东','一季度','120','万元'],['华南','一季度','80','万元'],['华东','二季度','120','万元']],T('华东一季度销售额为120万元[R3]。华南一季度销售额为90万元[R2]。增长主要来自新客户。','East Q1 sales 120 kUSD [R3]. South Q1 sales 90 kUSD [R2]. Growth came mainly from new customers.')],
  [T('Agent 最终交付','Agent delivery'),['Service','Build','Latency','Unit'],[['API','v1','72','ms'],['API','v2','72','ms']],'API v1 latency 72 ms [R2].'],
  [T('科研论文','Research paper'),['Sample','Light','Rate','Unit'],[['Cat-A','Xe','28','umol/g/h'],['Cat-A','LED','30','umol/g/h']],'Cat-A Xe rate 28 umol/g/h [R2].'],
  [T('GitHub README 指标','GitHub README'),['Library','Build','P95','Unit'],[['Atlas','v1','73','ms'],['Atlas','v2','73','ms']],'Atlas v1 P95 73 ms [R2].'],
@@ -25,6 +25,7 @@ function historyView(){
  const v=p.versions;
  return `<div class="spread"><h1>${T('项目、文件与审阅','Projects, files & review')}</h1>${link('/workspace#dashboard',T('打开经典项目库','Classic project library'))}</div>
  <section class="grid"><article><h2>${T('最近项目','Recent projects')}</h2>${projects(all)}
+ ${all.some(x=>x.impact)?`<h3>${T('本期变化','Changes this period')}</h3>${all.filter(x=>x.impact).map(x=>B('deliveryChanges:'+x.id,x.name+' · '+x.impact.rows.length)).join('')}`:''}
  <details><summary>${T('证据库与我的文件','My files & evidence')}</summary>${all.map(x=>`<h3>${H(x.name)}</h3>${x.files.map(f=>`<p>${H(display(f))} · ${f.rows.length}<br><small>SHA256 ${H(f.sha)}</small></p>`).join('')}`).join('')}</details></article>
  <article><h2>${H(p.name||T('打开项目后查看版本','Open a project to see revisions'))}</h2>
  ${v.length?`<div class="row">${B('go:check',T('继续处理','Resume'))}${B('notes',T('导出批注','Export notes'))}${B('import',T('合并批注','Merge notes'))}${B('removeProject',T('删除本地项目','Delete local project'))}</div>

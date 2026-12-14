@@ -1,5 +1,12 @@
 # Release history
 
+## 0.11.0 · 2026-12-15
+
+- Recheck earlier Studio reports before relying on them. Version 0.10.0 could accept a negation inside a Chinese annual-change clause. Reopen the project and export a new copy if a report used this wording.
+- Preview corrections against a copy of the report. Direction and magnitude change together, with a separate expression for no change.
+- Update a spreadsheet while carrying the edited Word body forward. Review previous comments and the effect on specific claims. Download the first upload separately.
+- Try five editable examples, compare individual verifier decisions, and distinguish repeated feedback events from unique synthetic examples.
+
 ## 0.10.0 · 2026-12-14
 
 - Inspect a claim, its original spreadsheet rows and a proposed change side by side. Step through issues, undo changes and resume unresolved work.

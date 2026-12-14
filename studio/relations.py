@@ -9,6 +9,8 @@ PATTERN=re.compile(r'同比|环比|百分点|占比|比例|相差|差值|之差|
 
 
 def is_relation(text):
+    from .semantic import annual
+    if annual(text):return True
     if not PATTERN.search(text):return False
     if re.search(r'超过|高于|低于|少于|多于',text):
         n=len(list(claims.NUMBER.finditer(insights._unperiod(claims.CITE.sub('',text)))))
@@ -77,13 +79,15 @@ def direction(data,raw):
 
 def evaluate(data,c):
     raw,a,b=sentence(data['text'],c['_start'])
-    info=direction(data,raw) if re.search(r'超过|高于|低于|少于|多于',c['text']) else insights._discover(data,raw,c['line'])
+    from .semantic import annual,interpret,change_hint
+    yearly=annual(c['text'])
+    info=interpret(data,c,raw) if yearly else direction(data,raw) if re.search(r'超过|高于|低于|少于|多于',c['text']) else insights._discover(data,raw,c['line'])
     if info is None:info=dict(status='REVIEW',reason='关系无法唯一解析。',op='relation',refs=[],evidence=[],result='',unit='')
     info=dict(info)
     from .contextual import SCOPE
     scope=c.get('_qualifier_context','')
     if info['op']=='direction':scope=re.sub(r'超过|高于|低于|少于|多于','',scope)
-    if SCOPE.search(scope):
+    if not yearly and SCOPE.search(scope):
         info.update(status='REVIEW',reason='原文上下文或标题含假设、否定或限定，关系待人工确认。')
     if info['op'] in ('yoy','mom') or info['op']=='points' and re.search(r'同比|环比',raw):
         for i,evidence in enumerate(info.get('evidence',[])):
@@ -97,7 +101,9 @@ def evaluate(data,c):
     hint=None
     if info['status']=='MISMATCH' and role=='direction' and info.get('result') in ('>','<'):
         hint=re.sub(r'超过(?:了)?|高于|低于|少于|多于','高于' if info['result']=='>' else '低于',c['text'],count=1)
-    if info['status']=='MISMATCH' and role!='direction' and info.get('result') and not (info.get('point') or {}).get('status')=='MISMATCH':
+    if yearly:
+        hint=change_hint(c['text'],info)
+    if not yearly and info['status']=='MISMATCH' and role!='direction' and info.get('result') and not (info.get('point') or {}).get('status')=='MISMATCH':
         hits=list(claims.NUMBER.finditer(claims.CITE.sub(lambda m:' '*len(m[0]),c['text'])))
         if len(hits)==1:
             m=hits[0];hint=c['text'][:m.start(1)]+info['result']+c['text'][m.end(1):]

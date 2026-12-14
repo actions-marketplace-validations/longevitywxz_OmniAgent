@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         path=url.path
         args={k:v[0] for k,v in parse_qs(url.query).items()}
         post=self.command=='POST'
-        if not post and path in ('/classic','/desk.js','/desk.css','/desk-tools.js','/desk-review.js','/desk-space.js','/desk-next.css','/desk.html','/console','/console.js','/console.css','/console-lab.js','/desk-focus.js','/desk-focus.css','/workspace','/work.js','/shell.css','/shell.js','/home.js','/templates.json','/notebook.js','/work.css','/','/inspector','/inspect.css','/inspect.js','/traces.jsonl','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
+        if not post and path in ('/classic','/desk.js','/desk.css','/desk-tools.js','/desk-review.js','/desk-space.js','/desk-next.css','/desk.html','/console','/console.js','/console.css','/console-lab.js','/console-insights.js','/console-cases.js','/console-run.json','/desk-delivery.js','/desk-delivery.css','/desk-focus.js','/desk-focus.css','/workspace','/work.js','/shell.css','/shell.js','/home.js','/templates.json','/notebook.js','/work.css','/','/inspector','/inspect.css','/inspect.js','/traces.jsonl','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
             pages = {'/console':'console.html','/workspace':'work.html','/':'tables.html' if 'table' in args else 'desk.html','/classic':'home.html',
                      '/inspector':'inspect.html','/studio':'tables.html','/batch':'batch.html','/paper':'index.html'}
             item=STATIC/pages.get(path,path[1:])
@@ -93,6 +93,9 @@ class Handler(BaseHTTPRequestHandler):
         if post and path=='/api/desk':
             from .desk import process
             data=json.loads(raw)
+            if data.get('action')=='word_base':
+                from .revision import word_base
+                return self.send(word_base(data))
             if data.get('action')=='internal':
                 from .insights import analyze
                 return self.send(analyze({'text':data.get('text','')}))
