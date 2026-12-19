@@ -3,29 +3,58 @@ import argparse
 import asyncio
 from pathlib import Path
 
-from .bridge import Bridge, TOOLS, VERSION, loads, dumps
-from .bridge_schema import schemas
+from . import __version__
+from .bridge import Bridge, loads, dumps
+from .mcp_catalog import SCHEMA_TEMPLATE, catalog, input_schema, prompt_text, read_resource
 
 
 def create_server(bridge):
     from mcp.server.lowlevel import Server
     from mcp import types
-    server=Server('omniagent_evidence',version=VERSION)
-    descriptions={
-        'verify_claim':'Preview one claim: request={source:{name,text},record,keys:[field],value:field,unit?:field,citation?:field}. Not a final host gate.',
-        'verify_report':'Verify final records against startup host policy; request={records:[object]}. Cannot change source, scope or schema.',
-        'find_evidence':'Find support for exact keys/value/unit: request={source:{name,text},record(without ref),keys,value,unit?}. No fuzzy search.',
-        'compare_tables':'Audit two tables: request={source:{name,text},claims:{name,text},keys:[[sourceCol,claimCol]],value:[sourceCol,claimCol],unit?,citation?,overrides?}. Zero based.',
-        'explain_mismatch':'Explain supplied audit rows; request={audit:object}. This does not independently verify evidence.',
-        'export_audit_report':'Generate offline report content only; request={audit:object,format?:json|csv|markdown}. No files or messages sent.',
-    }
+    from mcp.server.lowlevel.helper_types import ReadResourceContents
+    from mcp.shared.exceptions import McpError
+    server = Server('omniagent_evidence', version=__version__)
+
+    @server.list_resources()
+    async def list_resources():
+        return [types.Resource(**entry, mimeType="application/json")
+                for entry in catalog()["resources"]]
+
+    @server.list_resource_templates()
+    async def list_templates():
+        return [types.ResourceTemplate(
+            name="tool_input_schema", uriTemplate=SCHEMA_TEMPLATE,
+            description="Replace {tool} with an exact tools/list name to read its input schema.",
+            mimeType="application/json")]
+
+    @server.read_resource()
+    async def resolve(uri):
+        try:
+            data = read_resource(str(uri))
+        except ValueError as exc:
+            raise McpError(types.ErrorData(code=-32002, message=str(exc))) from exc
+        return [ReadResourceContents(content=dumps(data), mime_type="application/json")]
+
+    @server.list_prompts()
+    async def list_prompts():
+        return [types.Prompt(**entry, arguments=[types.PromptArgument(
+            name="language", description="en (default) or zh", required=False)])
+                for entry in catalog()["prompts"]]
+
+    @server.get_prompt()
+    async def get_prompt(name, arguments):
+        try:
+            text = prompt_text(name, arguments)
+        except ValueError as exc:
+            raise McpError(types.ErrorData(code=-32602, message=str(exc))) from exc
+        return types.GetPromptResult(messages=[types.PromptMessage(
+            role="user", content=types.TextContent(type="text", text=text))])
+
     @server.list_tools()
     async def list_tools():
-        return [types.Tool(name=name,description=descriptions[name],
-                inputSchema={'type':'object','properties':{'request':schemas()[name]},
-                             'required':['request'],'additionalProperties':False},
+        return [types.Tool(**entry, inputSchema=input_schema(entry["name"]),
                 annotations=types.ToolAnnotations(readOnlyHint=True,destructiveHint=False,
-                                                 idempotentHint=True,openWorldHint=False)) for name in TOOLS]
+                                                 idempotentHint=True,openWorldHint=False)) for entry in catalog()["tools"]]
     @server.call_tool()
     async def call_tool(name,arguments):
         try:

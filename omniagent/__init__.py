@@ -3,7 +3,7 @@ from .tables import Table
 from .batch import audit
 from .report import EvidenceVerifier
 
-__version__ = '0.12.0'
+__version__ = '0.13.0'
 __all__ = ['Table', 'audit', 'EvidenceVerifier', '__version__']
 
 # Lazy exports keep the original SDK lightweight and support python -m omniagent.policy.

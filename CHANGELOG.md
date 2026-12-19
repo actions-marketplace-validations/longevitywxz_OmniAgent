@@ -1,5 +1,13 @@
 # Release history
 
+## 0.13.0 · 2026-12-19
+
+- Add the separately deployed [Team web workspace](team/README.md) for weekly reports, operations and model results. Accounts have separate tasks, feedback, documents and cache lookups. Use SQLite or PostgreSQL with optional Redis.
+- Search private text with local hybrid retrieval, compare runs and replay four public regression checks.
+- Add three read-only [MCP resources, one template and three bilingual prompts](docs/mcp-catalog.md) alongside six tools. SDK-only installations still need no Team dependencies.
+- Desktop Studio remains a separate local workflow. Unchanged third-party integration bundles remain in the 0.12.0 release.
+
+
 ## 0.12.0 · 2026-12-15
 
 - Compare monthly and quarterly changes against the same subject across calendar boundaries.
