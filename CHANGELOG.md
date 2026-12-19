@@ -1,5 +1,35 @@
 # Release history
 
+## 0.16.0 · 2026-12-19
+
+- Check the visible final files in the supported delivery templates, including PDF page rendering and short summaries.
+- Reproduce a selective external TabFact evaluation alongside the existing paired delivery checks.
+- Refresh Team Web, the public demo and the project pages. The separate Runtime retains its own release cycle.
+
+## 0.15.0 · 2026-12-19
+
+- Bind host inputs before execution. Recompute reports from both sources and verify JSON, CSV and Markdown on disk. Create a checked ZIP with a detached digest.
+- Use Team Web to check file snapshots under a personal binding. Compare model outputs with four explicit scoring modes.
+- [Delivery Pairs 1](docs/delivery-suite.md) adds six domains and 144 paired originals and edits. The verifier and the strict independent baseline both correctly classified 288/288 constructed bundles.
+- See the separate [Runtime 0.4.0](https://github.com/longevitywxz/OmniAgent-Runtime/releases/tag/v0.4.0) for cross-framework resumption.
+
+
+## 0.14.0 · 2026-12-19
+
+- Recompute means and sample deviations from seed logs, compare Markdown rows, replay model evaluations and share only selected summaries under project roles.
+- Run independent leased workers, optional CPU semantic indexing and image OCR. Similar passages and recognized numbers remain review material.
+- Add an offline feedback eligibility audit. No human labels, model weights or private inputs ship with the code.
+- See [Team operations](team/operations.md) and the separate [Runtime release](https://github.com/longevitywxz/OmniAgent-Runtime/releases/tag/v0.3.0).
+
+
+## 0.13.0 · 2026-12-19
+
+- Add the separately deployed [Team web workspace](team/README.md) for weekly reports, operations and model results. Accounts have separate tasks, feedback, documents and cache lookups. Use SQLite or PostgreSQL with optional Redis.
+- Search private text with local hybrid retrieval, compare runs and replay four public regression checks.
+- Add three read-only [MCP resources, one template and three bilingual prompts](docs/mcp-catalog.md) alongside six tools. SDK-only installations still need no Team dependencies.
+- Desktop Studio remains a separate local workflow. Unchanged third-party integration bundles remain in the 0.12.0 release.
+
+
 ## 0.12.0 · 2026-12-15
 
 - Compare monthly and quarterly changes against the same subject across calendar boundaries.

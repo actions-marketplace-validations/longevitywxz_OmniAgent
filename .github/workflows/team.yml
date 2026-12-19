@@ -1,0 +1,19 @@
+name: Team and MCP
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  team:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm --prefix team/ui ci
+      - run: npm --prefix team/ui run build
+      - run: python -m pip install -r team/requirements.txt "mcp>=1.26,<2" httpx pillow
+      - run: python -B -m unittest team.test_api team.test_workspace team.test_deliveries team.test_scoring team.test_trial tests.test_delivery tests.test_delivery_suite tests.test_verified_zip team.test_feedback team.test_semantic_index team.test_vision team.test_retrieval tests.test_mcp_catalog -v

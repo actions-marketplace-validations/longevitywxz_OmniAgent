@@ -1,0 +1,5 @@
+fastapi==0.168.3
+uvicorn==0.58.0
+argon2-cffi==25.1.0
+psycopg[binary]==3.3.10
+redis==8.2.1

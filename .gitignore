@@ -25,3 +25,5 @@ runs/
 /omniagent-evidence*.json
 
 !examples/agent_gate/inference.log
+
+/.team-env/
