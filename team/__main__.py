@@ -8,10 +8,14 @@ from .store import Store
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['create','reset','serve'])
+    parser.add_argument('action', choices=['create','reset','serve','worker'])
     parser.add_argument('account', nargs='?')
     args = parser.parse_args()
-    if args.action == 'serve':
+    if args.action == 'worker':
+        db=Store(os.getenv('OA_DATABASE','workspace-data/team.sqlite3'),os.getenv('OA_REDIS'))
+        db.recover()
+        db.run()
+    elif args.action == 'serve':
         import uvicorn
         uvicorn.run('team.api:create', factory=True, host='127.0.0.1',port=8788,
                     proxy_headers=False,access_log=False,limit_concurrency=48,timeout_keep_alive=5)

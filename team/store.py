@@ -1,4 +1,4 @@
-"""Single service, transactional queue. The cache holds pointers, never authority."""
+"""Multiple workers, transactional queue. The cache holds pointers, never authority."""
 import hashlib
 import json
 import logging
@@ -17,6 +17,7 @@ from omniagent import Table, audit, __version__
 PASSWORD = PasswordHasher(time_cost=3, memory_cost=32768, parallelism=1)
 TTL = 600
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS leases(job TEXT PRIMARY KEY, ticket TEXT NOT NULL, until_time BIGINT NOT NULL, attempts INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS accounts(owner TEXT PRIMARY KEY, pwd TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(sid TEXT PRIMARY KEY, owner TEXT NOT NULL, csrf TEXT NOT NULL, expiry BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS docs(id TEXT PRIMARY KEY, owner TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL);
@@ -108,16 +109,45 @@ class Store:
                 if not sql('INSERT INTO accounts VALUES (?,?) ON CONFLICT DO NOTHING', owner, hashed).rowcount:
                     raise ValueError('账号已存在')
 
-    def run_once(self):
-        now = int(time.time())
+    def notify(self):
+        self.wake.set()
+        if self.redis:
+            try:
+                # Opaque wake-up messages. SQL is the durable queue.
+                self.redis.pipeline().lpush('oa:wake', '1').ltrim('oa:wake', 0, 511).execute()
+            except Exception:
+                logging.warning('Queue notification skipped, polling remains enabled')
+
+    @staticmethod
+    def reclaim(sql, now):
+        sql("""UPDATE jobs SET status='failed',error='任务多次中断，请确认后重试。'
+               WHERE status='running' AND id IN (SELECT job FROM leases WHERE until_time<=? AND attempts>=3)""", now)
+        sql("""UPDATE jobs SET status='queued' WHERE status='running'
+               AND NOT EXISTS(SELECT 1 FROM leases WHERE job=jobs.id AND until_time>?)""",now)
+        sql("DELETE FROM leases WHERE NOT EXISTS (SELECT 1 FROM jobs WHERE id=leases.job AND status IN ('queued','running'))")
+
+    def claim(self):
         with self.tx() as sql:
+            now = int(time.time())
+            self.reclaim(sql, now)
             row = sql("SELECT * FROM jobs WHERE status='queued' ORDER BY created,id LIMIT 1").fetchone()
             if not row:
-                return False
+                return None
             owner, jid = row['owner'], row['id']
             payload = json.loads(row['payload'])
             key = cache_key(owner, payload)
+            ticket = secrets.token_hex(16)
             sql("UPDATE jobs SET status='running',digest=? WHERE id=?", key, jid)
+            sql("""INSERT INTO leases VALUES(?,?,?,1) ON CONFLICT(job) DO UPDATE SET
+                   ticket=excluded.ticket,until_time=excluded.until_time,attempts=leases.attempts+1""",jid,ticket,now+90)
+            return owner,jid,payload,key,ticket
+
+    def run_once(self):
+        claimed = self.claim()
+        if not claimed:
+            return False
+        owner,jid,payload,key,ticket = claimed
+        now = int(time.time())
         start = time.monotonic()
         pointer = None
         if self.redis:
@@ -143,6 +173,8 @@ class Store:
         elapsed = round((time.monotonic()-start)*1000)
         trace.append(dict(step='核验失败' if error else '逐条核验完成', ms=elapsed))
         with self.tx() as sql:
+            if not sql('DELETE FROM leases WHERE job=? AND ticket=? AND until_time>?',jid,ticket,int(time.time())).rowcount:
+                return True
             saved = sql("""UPDATE jobs SET result=?,status=?,error=?,trace=?,elapsed=?,cached=?,valid_until=?
                           WHERE id=? AND owner=? AND status='running'""",
                         result, 'failed' if error else 'done', error, encode(trace), elapsed,
@@ -166,10 +198,16 @@ class Store:
                     self.recover()
                 except Exception:
                     continue
+            if self.redis:
+                try:
+                    if self.redis.rpop('oa:wake'):
+                        continue
+                except Exception:
+                    pass
             self.wake.wait(1)
             self.wake.clear()
 
     def recover(self):
         with self.tx() as sql:
-            sql("UPDATE jobs SET status='queued' WHERE status='running'")
+            self.reclaim(sql,int(time.time()))
             sql('DELETE FROM sessions WHERE expiry<=?', int(time.time()))

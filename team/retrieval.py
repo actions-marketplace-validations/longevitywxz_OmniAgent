@@ -108,8 +108,7 @@ def _passages(source, offset, window):
         yield start, stop
 
 
-def search(docs: list[dict], query: str, *, embed=None) -> dict:
-    """Return source excerpts with Python code-point offsets [start, end)."""
+def validate(docs, query):
     if type(query) is not str or not query.strip() or len(query) > 256:
         raise ValueError("请输入 1 至 256 个字符的问题")
     if type(docs) is not list or len(docs) > 30:
@@ -121,6 +120,10 @@ def search(docs: list[dict], query: str, *, embed=None) -> dict:
             raise ValueError("文档标识、标题或正文无效，单篇上限 32000 字符")
         seen.add(row["id"])
 
+
+def search(docs: list[dict], query: str, *, embed=None) -> dict:
+    """Return source excerpts with Python code-point offsets [start, end)."""
+    validate(docs, query)
     clean = _FILLER.sub(" ", _normalize(query)).strip(" ?")
     terms = set(_terms(clean))
     # English tokens, identifiers and periods must be present verbatim. CJK

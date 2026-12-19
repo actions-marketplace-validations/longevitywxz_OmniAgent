@@ -1,4 +1,4 @@
-"""Private, same-origin Team workspace. One API process owns the durable worker."""
+"""Private, same-origin Team workspace. Durable queue with optional standalone workers."""
 import json
 import os
 import secrets
@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from .store import PASSWORD, Store, cache_key, digest, encode
-from .retrieval import search
+from .workspace import install
 
 
 class Data(BaseModel):
@@ -77,6 +77,7 @@ def job(row):
 
 
 def create(store=None, origin=None, worker=True):
+    worker = worker and os.getenv('OA_EXTERNAL_WORKERS')!='1'
     db = store or Store(os.getenv('OA_DATABASE','workspace-data/team.sqlite3'), os.getenv('OA_REDIS'))
     origin = origin or os.getenv('OA_ORIGIN','http://127.0.0.1:8788')
     url = urlsplit(origin)
@@ -111,7 +112,7 @@ def create(store=None, origin=None, worker=True):
         yield
         if worker:
             db.stop.set()
-            db.wake.set()
+            db.notify()
             runner.join(timeout=5)
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -134,6 +135,10 @@ def create(store=None, origin=None, worker=True):
             if req.headers.get('origin') != origin:
                 return reject(403)
             limit = 1100000 if req.url.path == '/api/jobs' else 200000
+            if req.url.path == '/api/research':
+                limit = 800000
+            if req.url.path == '/api/vision':
+                limit = 1450000
             if req.url.path == '/api/login':
                 limit = 2048
             length = req.headers.get('content-length','')
@@ -220,7 +225,7 @@ def create(store=None, origin=None, worker=True):
             sql("INSERT INTO jobs(id,owner,title,created,status,digest,payload) VALUES(?,?,?,?,'queued',?,?)",
                 jid,name,data['title'],int(time.time()),cache_key(name,data),encode(data))
             record = get(sql,name,jid)
-        db.wake.set()
+        db.notify()
         return record
 
     @app.post('/api/jobs')
@@ -263,6 +268,7 @@ def create(store=None, origin=None, worker=True):
                 return get(sql,name,jid)
             require(not active,'请先取消运行中的任务。',409)
             if action == 'delete':
+                sql('DELETE FROM leases WHERE job=?',jid)
                 sql('DELETE FROM jobs WHERE owner=? AND id=?',name,jid)
                 return dict(ok=True)
             require(action=='retry')
@@ -329,6 +335,8 @@ def create(store=None, origin=None, worker=True):
     def remove(doc_id:str,name=Depends(user)):
         with db.tx() as sql:
             require(sql('DELETE FROM docs WHERE owner=? AND id=?',name,doc_id).rowcount)
+        from .semantic_index import purge
+        purge(name,doc_id)
         return dict(ok=True)
 
     @app.post('/api/search')
@@ -339,10 +347,12 @@ def create(store=None, origin=None, worker=True):
         try:
             with db.tx() as sql:
                 documents = [dict(r) for r in sql('SELECT id,title,body AS text FROM docs WHERE owner=?',name)]
-            return search(documents,body.query)
+            from .semantic_index import search_indexed
+            return search_indexed(name,documents,body.query)
         finally:
             search_slots.release()
 
+    install(app,db,user,require,throttle)
     dist = Path(__file__).parent/'ui'/'dist'
     if (dist/'index.html').is_file():
         app.mount('/',StaticFiles(directory=dist,html=True))

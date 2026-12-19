@@ -1,5 +1,13 @@
 # Release history
 
+## 0.14.0 · 2026-12-19
+
+- Recompute means and sample deviations from seed logs, compare Markdown rows, replay model evaluations and share only selected summaries under project roles.
+- Run independent leased workers, optional CPU semantic indexing and image OCR. Similar passages and recognized numbers remain review material.
+- Add an offline feedback eligibility audit. No human labels, model weights or private inputs ship with the code.
+- See [Team operations](team/operations.md) and the separate [Runtime release](https://github.com/longevitywxz/OmniAgent-Runtime/releases/tag/v0.3.0).
+
+
 ## 0.13.0 · 2026-12-19
 
 - Add the separately deployed [Team web workspace](team/README.md) for weekly reports, operations and model results. Accounts have separate tasks, feedback, documents and cache lookups. Use SQLite or PostgreSQL with optional Redis.

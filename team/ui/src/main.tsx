@@ -3,6 +3,10 @@ import {createRoot} from 'react-dom/client'
 import {LogOut, Library, Network, ListChecks, Plus, ChartColumn, Search, Download, ArrowUpRight, ShieldCheck, RefreshCw} from 'lucide-react'
 import {type Session,type Document,type Job,type Answer,type Catalog,type Stats,type Submission,request,Expired,samples} from './data'
 import {Editor, FilePick} from './Editor'
+import {FlaskConical, Users, Split} from 'lucide-react'
+import {Start, Research, Vision, Reviews} from './Panels'
+import {Collaboration} from './Collaboration'
+import {Evaluate} from './Evaluate'
 import './style.css'
 
 const brand=<strong className="brand"><svg viewBox="0 0 48 48" aria-hidden><rect x="1" y="1" width="46" height="46" rx="14" fill="#5652ea"/><g strokeLinecap="round" strokeLinejoin="round" fill="none"><path stroke="#c7d2fe" strokeWidth="4" d="M12 15h9m-9 9h6m-6 9h9c9 0 5-18 14-18"/><path stroke="white" strokeWidth="4" d="m26 29 4 4 8-9"/><circle fill="#fff" cx="35" cy="15" r="3.5"/></g></svg>OmniAgent</strong>
@@ -43,11 +47,12 @@ function App(){
     <label>用户名<input required name="username" autoComplete="username"/></label>
     <label>密码<input required type="password" name="password" autoComplete="current-password"/></label>
     {notice(error)}<button disabled={busy} className="primary">{busy?"正在登录…":"登录"}</button>
-    <small><ShieldCheck/>任务与知识库按账户分开保存。</small></form>
+    <small><ShieldCheck/>任务与知识库按账户分开保存。</small>
+    <a className="demo" href="https://longevitywxz.github.io/OmniAgent/#local" target="_blank" rel="noopener noreferrer">暂无账号？试用公开 CSV 演示 <ArrowUpRight/></a></form>
   </main>
 }
-const pages=["新建核验","任务中心","知识库","评测中心","MCP 目录"]
-const icons=[Plus,ListChecks,Library,ChartColumn,Network]
+const pages=["新建核验","任务中心","知识库","评测中心","MCP 目录","科研复核","协作项目","模型对比"]
+const icons=[Plus,ListChecks,Library,ChartColumn,Network,FlaskConical,Users,Split]
 const labels={queued:"排队中",running:"核验中",done:"已完成",failed:"失败",cancelled:"已取消"}
 const date=(ts:number)=>new Date(ts*1000).toLocaleString("zh-CN",{hour12:false})
 const active=(j:Job)=>j.status==="queued"||j.status==="running"
@@ -56,19 +61,22 @@ type Detail=Job&{feedback?:Feedback}
 function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
   type Run={version:string;passed:number;rows:{label:string;claim:string;expected:string;actual:string}[]}
   const [suite,report]=useState<Run>()
+  const [guide,explain]=useState(true),[initial,share]=useState<string>()
   const [page,show]=useState(0),[jobs,list]=useState<Job[]>([]),[job,view]=useState<Detail>(),[stats,update]=useState<Stats>()
   const [draft,edit]=useState<Submission>(samples[0]),[error,warn]=useState(""),[busy,wait]=useState(false)
   const [docs,files]=useState<Document[]>([]),[answer,result]=useState<Answer>(),[catalog,tools]=useState<Catalog>()
   const [doc,write]=useState(""),[title,name]=useState(""),[query,ask]=useState("")
   const [note,comment]=useState(""),[reply,say]=useState(""),[comparison,compare]=useState("")
   const api=<T,>(url:string,data?:unknown)=>request<T>(url,user.csrf,data)
+  const actions={api,run,busy,handle}
   function handle(e:unknown){if(e instanceof Expired) reset(e.message);else warn(message(e))}
   async function run(fn:()=>Promise<void>){
     if(busy)return
     warn("");wait(true)
     try {await fn()}catch(e){handle(e)}finally{wait(false)}
   }
-  function navigate(p:number){
+  function navigate(p:number,shared?:string){
+    share(shared)
     show(p);warn("");view(undefined);say("");compare("");window.scrollTo(0,0)
   }
   async function refresh(){
@@ -113,16 +121,22 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
     })
   }
   return <div className="shell">
-    <aside>{brand}<nav aria-label="工作台">{pages.map((p,i)=>{
+    <aside>{brand}<nav aria-label="工作台">{[0,1,5,2,6,3,7,4].map(i=>{
+      const p=pages[i]
       const Icon=icons[i]
       return <button key={p} aria-current={i===page?"page":undefined} disabled={busy} onClick={()=>navigate(i)}><Icon/>{p}</button>
-    })}</nav><small>个人数据空间</small></aside>
+    })}</nav><small>Team Web · 0.14.0</small></aside>
     <main><header className="line"><span>团队工作台</span><b className="end">{user.username}</b><button disabled={busy} onClick={()=>run(async()=>{await api("logout",{});reset()})}><LogOut/>退出</button></header>
     <section className="content" aria-busy={busy}>
     <div className="line"><h1>{job?"核验详情":pages[page]}</h1>
+      {page===0&&<button className="link" onClick={()=>explain(!guide)}>{guide?"收起引导":"使用引导"}</button>}
       {(page===1||page===3)&&<button disabled={busy} onClick={()=>run(async()=>{await refresh();if(job)await open(job.id)})}><RefreshCw/>刷新</button>}
     </div>
     {notice(error)}
+    {page===0&&guide&&<Start research={()=>navigate(5)} hide={()=>explain(false)}/>}
+    {page===5&&<Research {...actions}/>}
+    {page===6&&<Collaboration {...actions} jobs={jobs} initial={initial} username={user.username}/>}
+    {page===7&&<Evaluate {...actions}/>}
     {page===0&&<Editor draft={draft} set={edit} fail={warn} busy={busy} submit={()=>run(async()=>{
       const j=await api<Job>("jobs",draft)
       await open(j.id);await refresh()
@@ -137,6 +151,7 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
       {notice(job.error||"")}
       {job.result&&<>
       <div className="line wrap"><h3>{job.result.allowed?"通过":"需复核"}　{job.result.passed} / {job.result.total} 行通过</h3>
+      <button disabled={busy} onClick={()=>navigate(6,job.id)}><Users/>共享至项目</button>
       <button onClick={()=>{
         const url=URL.createObjectURL(new Blob([JSON.stringify(job,null,2)],{type:"application/json"}))
         const a=document.createElement("a")
@@ -162,10 +177,20 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
       <div className="line wrap">{(["agree","disagree"] as const).map(v=><button key={v} aria-pressed={job.feedback?.verdict===v} onClick={()=>feedback(job,v)}>{v==="agree"?"同意":"不同意"}</button>)}<span role="status">{reply}</span></div></>}
     </article>)}
     {page===2&&<><form onSubmit={e=>{e.preventDefault();result(undefined);run(async()=>result(await api<Answer>("search",{query})))}}>
-    <label>在我的文档中检索<input required maxLength={256} placeholder="输入关键词或问题" value={query} onChange={e=>{ask(e.target.value);result(undefined)}}/></label>
+    <label>在我的文档中检索<input required disabled={busy} maxLength={256} placeholder="输入关键词或问题" value={query} onChange={e=>{ask(e.target.value);result(undefined)}}/></label>
     <button className="primary" disabled={busy}><Search/>检索</button>
     {answer&&<><p>{answer.answer||"未找到匹配内容，试试其他关键词。"}</p>{answer.hits.map((h,i)=><blockquote key={i}><b>{h.title}</b>　{h.start}–{h.end}<p>{h.text}</p></blockquote>)}</>}
+    {answer?.retrieval&&<p>{answer.retrieval.mode==="hybrid"?"混合检索":"词面检索"} · 新建索引 {answer.retrieval.indexed} · 复用 {answer.retrieval.reused}<br/>{answer.retrieval.reason}</p>}
+    {!!answer?.related?.length&&<details><summary>查看语义候选（仅供找线索，不能当作答案）</summary>{answer.related.map((h,i)=><blockquote key={i}><b>{h.title}</b>　{h.start}–{h.end}<p>{h.text}</p></blockquote>)}</details>}
     </form>
+    <Vision {...actions} insert={s=>{
+      if(doc&&!confirm("用识别结果替换当前文档草稿的正文？"))return
+      write(s)
+      const box=document.getElementById("doc")
+      const panel=box?.closest("details")
+      if(panel)panel.open=true
+      box?.focus()
+    }}/>
     <details open><summary>添加文档</summary><form onSubmit={e=>{e.preventDefault();run(async()=>{
       await api("docs",{title,text:doc});name("");write("");result(undefined);await getDocs()
     })}}>
@@ -177,6 +202,7 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
     {page===3&&<>
       <a href="https://longevitywxz.github.io/OmniAgent/benchmark.html#compare" target="_blank" rel="noopener noreferrer">打开公开评测与系统对比 <ArrowUpRight/></a>
       <p>打开外部评测页时不会发送你的任务。选择下方已完成的任务，可比较相同报告的核验结论。</p>
+      <button disabled={busy} onClick={()=>navigate(7)}><Split/>前往模型对比</button>
       <h2>本机回归 · 引用与版本</h2>
       <p>使用 MCP 公开示例调用同一个 compare_tables 核验器，检查正确引用、同值错版本、数值不符和缺失引用。仅用构造样本。</p>
       <button className="primary" disabled={busy} onClick={()=>run(async()=>report(await api<Run>("benchmark",{})))}>运行 4 条回归</button>
@@ -185,6 +211,7 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
       <tbody>{suite.rows.map(r=><tr key={r.label}><td>{r.label}</td><td>{r.claim}</td><td>{r.expected}</td><td>{r.actual}</td></tr>)}</tbody></table></div></>}
       <h2>我的运行统计</h2>
       {stats&&<dl>{Object.entries({"缓存命中":stats.hits,"缓存未命中":stats.misses,"排队中":stats.queued,"核验中":stats.running,"已完成":stats.done,"平均耗时 (ms)":stats.avg_ms}).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+      <Reviews {...actions}/>
       <h2>任务记录</h2>{history}</>}
     {page===4&&<>
       <a href="https://github.com/longevitywxz/OmniAgent/blob/main/docs/mcp-catalog.md" target="_blank" rel="noopener noreferrer">查看 MCP 接入指南 <ArrowUpRight/></a>

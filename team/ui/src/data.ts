@@ -26,7 +26,8 @@ export type Job = {
 }
 export type Stats = {hits:number; misses:number; queued:number; running:number; done:number; avg_ms:number}
 export type Document = {id:string; title:string}
-export type Answer = {answer:string; hits:(Document&{start:number; end:number; text:string; score:number})[]}
+type Hit=Document&{start:number;end:number;text:string;score:number}
+export type Answer = {answer:string; hits:Hit[];related?:Hit[];retrieval?:{mode:string;reason:string;indexed:number;reused:number}}
 export type Item = {name:string; description:string; uri?:string; preview:unknown}
 export type Catalog = {tools:Item[]; resources:Item[]; prompts:Item[]}
 
@@ -59,6 +60,16 @@ Atlas,v2,75,93,%,3`
     claims:`渠道,月份,访问量,单位,引用
 站内,2026-03,1800,次,1
 站外,2026-03,2400,万次,2`
+  },
+  {
+    title:"物流时效", keys:["路线","批次"],value:"实际用时",unit:"单位",citation:"引用",
+    source:"路线,批次,实际用时,单位\n苏州至上海,A,120,分钟\n苏州至上海,B,90,分钟",
+    claims:"路线,批次,实际用时,单位,引用\n苏州至上海,A,120,分钟,1\n苏州至上海,B,90,分钟,1"
+  },
+  {
+    title:"质量抽检", keys:["产品","批号"],value:"合格率",unit:"单位",citation:"引用",
+    source:"产品,批号,合格率,单位\n连接器,K5,97.3,%\n连接器,K6,96.8,%",
+    claims:"产品,批号,合格率,单位,引用\n连接器,K5,97.3,%,1\n连接器,K6,96.8,%,"
   }
 ]
 export const empty:Submission = {title:"",source:"",claims:"",keys:[],value:"",unit:null,citation:null}
