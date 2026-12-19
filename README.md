@@ -3,7 +3,9 @@
 <p align="center">Review weekly reports, experiment scores or monthly operations with private accounts.<br><a href="team/README.md"><b>Team Web · 团队网页部署</b></a> · <a href="docs/mcp-catalog.md">MCP tools / resources / prompts</a> · <a href="https://github.com/longevitywxz/OmniAgent-Runtime">Standalone Runtime</a></p>
 <p align="center"><strong>Find wrong numbers and citations before you send a report</strong><br>Check AI-generated reports against your original data before delivery.</p>
 
-**New in 0.14.0** · [Check a paper table, replay model outputs and publish team summaries](team/operations.md). [Connect CrewAI and AutoGen using the independent Runtime](https://github.com/longevitywxz/OmniAgent-Runtime/blob/main/docs/frameworks.md).
+**[Verify final files](docs/delivery.md) · [288 paired cases](docs/delivery-suite.md)** · [Resume workflows in Runtime](https://github.com/longevitywxz/OmniAgent-Runtime/blob/main/docs/workflow-hosts.md)
+
+**Also available** · [Check a paper table, replay model outputs and publish team summaries](team/operations.md). [Connect CrewAI and AutoGen using the independent Runtime](https://github.com/longevitywxz/OmniAgent-Runtime/blob/main/docs/frameworks.md).
 
 <p align="center">
 <a href="https://github.com/longevitywxz/OmniAgent/actions/workflows/evidence.yml"><img src="https://github.com/longevitywxz/OmniAgent/actions/workflows/evidence.yml/badge.svg" alt="Tests"></a>
@@ -46,12 +48,12 @@ A model scores 91% on two datasets. A draft cites the requested record R1. Its f
 
 ## Quick start
 
-**[Get 0.14.0 on GitHub](https://github.com/longevitywxz/OmniAgent/releases/tag/v0.14.0)** · [Cross-domain results](https://longevitywxz.github.io/OmniAgent/benchmark.html#cross) · [Compare your system locally](https://longevitywxz.github.io/OmniAgent/benchmark.html#compare)
+**[Get 0.15.0 on GitHub](https://github.com/longevitywxz/OmniAgent/releases/tag/v0.15.0)** · [Cross-domain results](https://longevitywxz.github.io/OmniAgent/benchmark.html#cross) · [Compare your system locally](https://longevitywxz.github.io/OmniAgent/benchmark.html#compare)
 
-The PyPI quick start installs the version on that channel. For 0.14.0, use the Windows installer or install the downloaded GitHub wheel from its directory.
+The PyPI quick start installs the version on that channel. For 0.15.0, use the Windows installer or install the downloaded GitHub wheel from its directory.
 
 ```sh
-python -m pip install "./omniagent_evidence-0.14.0-py3-none-any.whl[studio]"
+python -m pip install "./omniagent_evidence-0.15.0-py3-none-any.whl[studio]"
 omniagent studio
 ```
 

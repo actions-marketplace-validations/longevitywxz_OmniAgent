@@ -47,6 +47,7 @@ class Case(Form):
 
 
 class Evaluation(Form):
+    mode:Literal['exact','number','unit','json']='exact'
     models:list[str]=Field(min_length=1,max_length=3)
     cases:list[Case]=Field(min_length=1,max_length=10)
     confirmed:bool=False
@@ -174,7 +175,9 @@ def install(app,db,user,require,throttle):
         require(not external or body.confirmed,'调用模型需确认。',403)
         require(slots.acquire(False),'评测服务繁忙。',429)
         try:
-            report=evaluate(registry,body.models,body.cases)
+            report=evaluate(registry,body.models,body.cases,body.mode)
+        except ValueError as exc:
+            raise HTTPException(422,str(exc)) from exc
         finally:
             slots.release()
         with db.tx() as sql:

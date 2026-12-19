@@ -154,3 +154,11 @@ select{max-width:100%;text-overflow:ellipsis}
  nav button{font-size:12px}
  .line.wrap .end{margin-left:0}
 }
+
+.delivery .part{position:relative;display:grid;gap:9px;min-width:0;padding:16px;border-radius:10px;border:1px dashed #b2b6d3;background:#fafaff}
+.delivery .part .line{color:var(--accent);font-size:14px}
+.delivery .part input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.delivery .part:hover,.delivery .part:focus-within{outline:2px solid var(--accent)}
+.delivery .quick{padding-bottom:18px}
+.delivery details pre{max-height:280px;overflow:auto;white-space:pre-wrap}
+@media(max-width:960px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}

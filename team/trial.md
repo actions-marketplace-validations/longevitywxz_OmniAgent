@@ -15,3 +15,15 @@ participant_code,group,order,case_id,method,elapsed_s,paused_s,correct,false_acc
 ```
 
 本版本不自动招募、不回传指标，不提供虚构的真人成绩。
+
+## 跨会话试用及本地汇总
+
+办公组交错领取两份不同但结构一致的任务。手动方法核对数量、费率、联合条件、版本及引用；辅助方法预先固定可信原表，再验收三份终稿。开发组对比人工恢复与检查点恢复，核查中途换源、重复输出、错误版本和单文件改写。两种方法采用同一评判表，不允许观察上一题标签。两份平行任务共享一个 case_id 配对。order 的 AB 表示先手动，BA 表示先辅助。
+
+在获得真实授权、确认未撤回且删除可识别字段之后，按上方 CSV 表头顺序准备匿名数据，group 为 office 或 developer，method 为 manual 或 assisted。秒数和次数用非负整数，暂停须短于总时长。三个结局字段使用 0/1，至多一个为 1。voluntary_return 可留空，consent_expires 为 YYYY-MM-DD。不要把输入提交到仓库。运行：
+
+```sh
+python -m team.trial private.csv --confirmed-consent
+```
+
+过期、重复或无效数据拒绝汇总。只对双侧均正确的配对报告手动减辅助的有效用时中位数；未完成配对与各组分母另外计数。未核实的自愿复用不在此处推算。首次版本只用测试数据验收命令。

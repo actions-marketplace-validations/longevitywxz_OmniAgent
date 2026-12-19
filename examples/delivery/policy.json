@@ -1,0 +1,17 @@
+{
+  "schema": "oa-delivery/1",
+  "sources": {
+    "orders": "orders.csv",
+    "rates": "rates.csv"
+  },
+  "join": [
+    "sku",
+    "version"
+  ],
+  "group": [
+    "region"
+  ],
+  "left": "qty",
+  "right": "price",
+  "unit": "currency"
+}

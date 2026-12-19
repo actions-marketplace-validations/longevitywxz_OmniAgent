@@ -1,0 +1,4 @@
+sku,version,region,qty
+Book,v1,East,2
+Book,v2,West,3
+Pen,v1,East,1

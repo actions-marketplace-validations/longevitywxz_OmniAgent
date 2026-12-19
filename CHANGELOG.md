@@ -1,5 +1,13 @@
 # Release history
 
+## 0.15.0 · 2026-12-19
+
+- Bind host inputs before execution. Recompute reports from both sources and verify JSON, CSV and Markdown on disk. Create a checked ZIP with a detached digest.
+- Use Team Web to check file snapshots under a personal binding. Compare model outputs with four explicit scoring modes.
+- [Delivery Pairs 1](docs/delivery-suite.md) adds six domains and 144 paired originals and edits. The verifier and the strict independent baseline both correctly classified 288/288 constructed bundles.
+- See the separate [Runtime 0.4.0](https://github.com/longevitywxz/OmniAgent-Runtime/releases/tag/v0.4.0) for cross-framework resumption.
+
+
 ## 0.14.0 · 2026-12-19
 
 - Recompute means and sample deviations from seed logs, compare Markdown rows, replay model evaluations and share only selected summaries under project roles.

@@ -658,14 +658,15 @@ function init(){
  <div class="pair"><div class="panel"><h3>${t('In this browser','浏览器版')}</h3><p>${t('Compare two small CSV or TSV files here. No account or model. Use the desktop app for Excel and Word.','直接核验两张小型 CSV 或 TSV 表。免安装，不调用模型。Excel 和 Word 请使用桌面版。')}</p><a href="#local">${t('Compare two files','核验我的 CSV')} ↑</a></div>
  <div class="panel"><h3>${t('On your computer','电脑本地运行')}</h3><p>${t('Download and open Studio on Windows. In the report workspace, import the Excel source and Word draft, confirm the columns and review each edit. The browser sample exports plain TXT only.','在 Windows 下载并启动 Studio，进入报告工作台，依次导入 Excel 原表和 Word 文稿，确认列后逐项复核、导出修订稿。网页示例仅下载纯文本 TXT。')}</p><a class="btn primary" href="${gh}/releases/latest">${t('Download Studio','下载工作台')} ↗</a> <a href="${gh}/blob/main/docs/studio-guide.md">${t('Setup guide','安装说明')}</a></div></div>
  <div class="panel"><h3>${t('Private team workspace','团队网页工作台')}</h3>
- <p>${t('Compare seed logs with a paper table, share project summaries and replay model outputs. Self-host with optional semantic search and OCR. The public demo stays local to this browser.','用多次实验记录核对论文数字，邀请同事查看摘要，批量比较模型。团队自部署支持独立账号、语义检索和图片识别。当前公开演示仍只在浏览器内处理。')}</p>
+ <p>${t('Check actual JSON, CSV and Markdown deliverables, review paper tables and compare models. Self-host with optional semantic search and OCR. The public demo stays local to this browser.','先固定原表，再逐份核验 JSON、CSV、Markdown 终稿。可复算论文数据、邀请同事查看摘要并比较模型。团队自部署支持独立账号、语义检索和图片识别。当前公开演示仍只在浏览器内处理。')}</p>
  <a class="btn primary" href="${gh}/blob/main/team/README.md">${t('Preview and deploy','查看界面与部署指南')} ↗</a> <a href="${gh}/blob/main/docs/mcp-catalog.md">MCP · Tools / Resources / Prompts ↗</a></div>
+ <p><a href="${gh}/blob/main/docs/delivery.md">${t('Verify a delivery','终稿复算与打包')}</a> · <a href="${gh}/blob/main/docs/delivery-suite.md">Delivery Pairs 1 · 288</a> · <a href="${gh}-Runtime/blob/main/docs/workflow-hosts.md">${t('Resume across frameworks','跨框架续跑')}</a></p>
  <div id="dev"><h2>OmniAgent Evidence SDK</h2>
  <p>${t('A draft may pass while the final answer cites the wrong row. Inspect the failed CI check on line 7.','草稿通过后，最终输出还可能改错引用。查看示例 PR 第 7 行被拦截的错误引用。')}</p>
- <p>${t('For 0.14.0, extract the GitHub source archive for this version and run these commands in the folder containing pyproject.toml.','如需 0.14.0，请从 GitHub 解压对应版本的源码包，在包含 pyproject.toml 的项目目录运行。')}</p>
+ <p>${t('For 0.15.0, extract the GitHub source archive for this version and run these commands in the folder containing pyproject.toml.','如需 0.15.0，请从 GitHub 解压对应版本的源码包，在包含 pyproject.toml 的项目目录运行。')}</p>
  <pre>python -m pip install .\nomniagent demo</pre>
  <nav><a href="benchmark.html#compare">${t('Compare my system locally','在本机比较我的系统')}</a><a href="guide.html">${t('Developer guide','开发指南')}</a><a href="${gh}/blob/main/docs/developer-console.md">${t('Local console','本机控制台')}</a><a href="${gh}/blob/main/docs/connection-lab.md">${t('Agent integrations','Agent 接入')}</a><a href="${gh}-Action-Example/pull/1">${t('Example PR','示例 PR')} ↗</a><a href="https://github.com/marketplace/actions/omniagent-evidence-check">GitHub Actions ↗</a></nav></div>
- <footer><span>OmniAgent 0.14.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
+ <footer><span>OmniAgent 0.15.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
  interactions();
  let phase=0;
  function single(n){

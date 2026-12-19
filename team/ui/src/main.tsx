@@ -7,6 +7,8 @@ import {FlaskConical, Users, Split} from 'lucide-react'
 import {Start, Research, Vision, Reviews} from './Panels'
 import {Collaboration} from './Collaboration'
 import {Evaluate} from './Evaluate'
+import {Delivery} from './Delivery'
+import {PackageCheck} from 'lucide-react'
 import './style.css'
 
 const brand=<strong className="brand"><svg viewBox="0 0 48 48" aria-hidden><rect x="1" y="1" width="46" height="46" rx="14" fill="#5652ea"/><g strokeLinecap="round" strokeLinejoin="round" fill="none"><path stroke="#c7d2fe" strokeWidth="4" d="M12 15h9m-9 9h6m-6 9h9c9 0 5-18 14-18"/><path stroke="white" strokeWidth="4" d="m26 29 4 4 8-9"/><circle fill="#fff" cx="35" cy="15" r="3.5"/></g></svg>OmniAgent</strong>
@@ -51,8 +53,8 @@ function App(){
     <a className="demo" href="https://longevitywxz.github.io/OmniAgent/#local" target="_blank" rel="noopener noreferrer">暂无账号？试用公开 CSV 演示 <ArrowUpRight/></a></form>
   </main>
 }
-const pages=["新建核验","任务中心","知识库","评测中心","MCP 目录","科研复核","协作项目","模型对比"]
-const icons=[Plus,ListChecks,Library,ChartColumn,Network,FlaskConical,Users,Split]
+const pages=["新建核验","任务中心","知识库","评测中心","MCP 目录","科研复核","协作项目","模型对比","终稿验收"]
+const icons=[Plus,ListChecks,Library,ChartColumn,Network,FlaskConical,Users,Split,PackageCheck]
 const labels={queued:"排队中",running:"核验中",done:"已完成",failed:"失败",cancelled:"已取消"}
 const date=(ts:number)=>new Date(ts*1000).toLocaleString("zh-CN",{hour12:false})
 const active=(j:Job)=>j.status==="queued"||j.status==="running"
@@ -121,11 +123,11 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
     })
   }
   return <div className="shell">
-    <aside>{brand}<nav aria-label="工作台">{[0,1,5,2,6,3,7,4].map(i=>{
+    <aside>{brand}<nav aria-label="工作台">{[0,1,8,5,2,6,3,7,4].map(i=>{
       const p=pages[i]
       const Icon=icons[i]
       return <button key={p} aria-current={i===page?"page":undefined} disabled={busy} onClick={()=>navigate(i)}><Icon/>{p}</button>
-    })}</nav><small>Team Web · 0.14.0</small></aside>
+    })}</nav><small>Team Web · 0.15.0</small></aside>
     <main><header className="line"><span>团队工作台</span><b className="end">{user.username}</b><button disabled={busy} onClick={()=>run(async()=>{await api("logout",{});reset()})}><LogOut/>退出</button></header>
     <section className="content" aria-busy={busy}>
     <div className="line"><h1>{job?"核验详情":pages[page]}</h1>
@@ -134,6 +136,7 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
     </div>
     {notice(error)}
     {page===0&&guide&&<Start research={()=>navigate(5)} hide={()=>explain(false)}/>}
+    {page===8&&<Delivery {...actions}/>}
     {page===5&&<Research {...actions}/>}
     {page===6&&<Collaboration {...actions} jobs={jobs} initial={initial} username={user.username}/>}
     {page===7&&<Evaluate {...actions}/>}

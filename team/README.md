@@ -12,6 +12,12 @@ Run your own private CSV review service. The React client and FastAPI API share 
 | 搜索制度和说明 | 知识库 | 导入 TXT / Markdown，查看命中片段与位置。无充分证据会提示补充 |
 | 接入开发 | MCP 目录、评测中心 | 展开参数、资源和双语提示词，运行 4 个内置核验案例 |
 
+## Team 0.15.0
+
+- **终稿验收**。先用可信策略、数量表和费率表固定任务。分开提供策略原件和两份原表，点击「固定为新任务」。再交给 Agent 处理。返回时选择同一任务和同一份输入，提交 report.json、report.csv、report.md 进行独立复算。可先载入正确样例，检查通过后按「模拟终稿改值」，用原任务再次验收。错误应定位在 Markdown 第三行。
+- 浏览器向当前服务器上传所选文件，策略 ≤64 KiB，其余每份 ≤1 MiB，每个账号最多 50 个绑定，数据库仅存绑定、检查计数和最新回执摘要。服务只检查所选三份文件。若要排除多余文件或生成经核验的 ZIP，使用 [目录核验与打包](../docs/delivery.md)。文件改变后请重新选择，浏览器读取的是选择时快照。用户自行选择的资料不能代替受保护的机构政策。
+- [评分模式](scoring.md) 分开测精确文本、普通十进制、数值及单位、严格 JSON。查看 [288 份独立回归样例](../docs/delivery-suite.md) 的构造及复跑说明。
+
 ## Team 0.14.0
 
 - [协作权限、Worker 与模型配置](operations.md) · [语义检索与图像识别](knowledge.md) · [离线反馈审核](feedback.md) · [自愿试用方案](trial.md)

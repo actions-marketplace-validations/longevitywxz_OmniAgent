@@ -135,6 +135,8 @@ def create(store=None, origin=None, worker=True):
             if req.headers.get('origin') != origin:
                 return reject(403)
             limit = 1100000 if req.url.path == '/api/jobs' else 200000
+            if req.url.path in ('/api/deliveries/bind','/api/deliveries/check'):
+                limit = 8 * 1024 * 1024
             if req.url.path == '/api/research':
                 limit = 800000
             if req.url.path == '/api/vision':
@@ -353,6 +355,8 @@ def create(store=None, origin=None, worker=True):
             search_slots.release()
 
     install(app,db,user,require,throttle)
+    from .deliveries import install as install_deliveries
+    install_deliveries(app,db,user,require,throttle)
     dist = Path(__file__).parent/'ui'/'dist'
     if (dist/'index.html').is_file():
         app.mount('/',StaticFiles(directory=dist,html=True))
