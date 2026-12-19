@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OmniAgent · Evidence Lab</title>
 <style>
 *{box-sizing:border-box}html{scroll-padding:18px}body{margin:0;background:#f7f8fa;color:#172033;font:16px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
-:root{--brand:#5146e5;--line:#e5e7eb;--dim:#58667e;--good:#15803d;--bad:#c62530}
-a{color:#4338ca;text-decoration:none}a:hover{text-decoration:underline}
+:root{--brand:#00796d;--line:#e5e7eb;--dim:#58667e;--good:#15803d;--bad:#c62530}
+a{color:#006b63;text-decoration:none}a:hover{text-decoration:underline}
 h1,h2,h3,p{margin:0}h2{font-size:clamp(23px,2.4vw,31px);line-height:1.32;letter-spacing:-.035em;margin-bottom:20px}
 h3{font-size:18px;margin-bottom:8px}p,small{color:var(--dim)}small{font-size:14px}main,header{width:min(1160px,92%);margin:auto}
 header,nav,.tools,.topline,.actions,.brand,.rowlink{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -13,26 +13,26 @@ header a{color:#42506a}.brand{gap:10px;font-weight:750;font-size:21px;color:#172
 .brand svg{width:35px}.brand small{padding-left:12px;border-left:1px solid var(--line);font-weight:500;letter-spacing:0}
 button,select,.btn{font:inherit;font-size:14px;line-height:1.3;color:#3730a3;border:1px solid #ccd1e3;background:white;padding:10px 15px;min-height:41px;border-radius:9px;cursor:pointer;font-weight:600;max-width:100%}
 button.primary,.btn.primary{color:white;background:var(--brand);border-color:var(--brand)}
-button:hover,.btn:hover{background:#eef2ff;text-decoration:none}button.primary:hover,.btn.primary:hover{background:#352cb4}button:disabled{opacity:.55;cursor:default}
+button:hover,.btn:hover{background:#eef2ff;text-decoration:none}button.primary:hover,.btn.primary:hover{background:#034941}button:disabled{opacity:.55;cursor:default}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
 #lang{min-height:34px;padding:6px 13px}section{margin-top:58px}
 .hero{display:grid;grid-template-columns:1fr 1.03fr;align-items:center;gap:6%;padding:60px 0 56px;margin:0}
 h1{font-size:clamp(43px,4.35vw,63px);line-height:1.09;letter-spacing:-.055em;font-weight:740;text-wrap:balance;margin-bottom:24px}
-h1 em{display:block;font-style:normal;color:#4438ca}
+h1 em{display:block;font-style:normal;color:#006a63}
 :lang(zh) h1{font-size:clamp(35px,3.75vw,52px);line-height:1.28;letter-spacing:-.035em}
 .copy>p{font-size:18px;line-height:1.72;max-width:47ch}
 .actions{margin:26px 0 12px}.actions>*{padding:13px 18px;font-size:16px;display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
 .copy .rowlink{font-size:14px;margin-top:20px;gap:20px}
 .sheet{background:white;border:1px solid #dde1ef;box-shadow:0 9px 32px #2438780d;border-radius:16px;overflow:hidden}
 .sheet .topline{border-bottom:1px solid var(--line);padding:15px 22px;background:#eff0ff;color:#35309d;font-size:15px}
-.sheet .topline small{color:#5146e5}
+.sheet .topline small{color:#00796d}
 .icon{width:21px;height:21px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sheet .body{padding:14px 24px 20px}
 table{border-collapse:collapse;text-align:left;width:100%;font-size:14px}td,th{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font-weight:550;color:#64748b}td:last-child,th:last-child{text-align:right}
 .sales td:first-child{color:#64748b}.sales td:last-child{font-weight:650}.sales tr.point{background:#f0fdf4}
 .report{padding:15px 0 0}.report p{text-wrap:pretty;font-size:17px;color:#172033;margin:6px 0 12px}
-.report b{font-weight:650}.report sup{color:#5146e5;font-size:12px;font-weight:650}.report .err{color:#b91c1c;background:#fee2e2;border-radius:4px}
+.report b{font-weight:650}.report sup{color:#00796d;font-size:12px;font-weight:650}.report .err{color:#b91c1c;background:#fee2e2;border-radius:4px}
 .report ins{color:var(--good);font-weight:650;text-decoration:none}.report del{color:#991b1b}
 #saleOutcome p{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:4px;padding:4px 0}#saleOutcome b{color:var(--bad)}#saleOutcome b.right{color:var(--good)}
 #saleOutcome{margin:0 0 10px}.sheet button{min-height:40px}
@@ -200,7 +200,7 @@ body.own #local{margin-bottom:38px}
 }
 .scenes{display:flex;gap:4px;margin:0 0 14px;padding:4px;background:#e7ecf7;border-radius:12px}
 .scenes button{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;background:none;border-color:transparent;color:#475672;min-height:40px;padding:7px 4px}
-.scenes button:hover{background:#f4f6ff;color:#352cb4}
+.scenes button:hover{background:#f4f6ff;color:#034941}
 .scenes button[aria-pressed=true]{background:#fff;border-color:#d2d6fb;color:#4033c7;box-shadow:0 2px 4px #25337813}
 .scenes .icon{width:19px;height:19px}
 #changeSale,#saleOutcome .item32,.toolCheck,#whySale{overflow-wrap:anywhere}
@@ -268,7 +268,27 @@ header nav{gap:20px}
  #saleOutcome .item32{font-size:12px}
  #salesText .item32{line-height:1.48;padding-block:5px}
 }
-</style></head><body><div class="bar"><header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#4f46e5"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="#c7d2fe" stroke-width="4" d="M12 15h9m-9 9h6m-6 9h9c9 0 5-18 14-18"/><path stroke="white" stroke-width="4" d="m26 29 4 4 8-9"/><circle fill="#fff" cx="35" cy="15" r="3.5"/></g></svg>OmniAgent<small id="brandLabel"></small></div>
+body{background:#f4f8f9;color:#102a40}
+.bar{background:#fff}
+.brand svg{filter:drop-shadow(0 3px 5px #174a5322)}
+main .intro32{position:relative;isolation:isolate;background:linear-gradient(120deg,#0b192e,#073948);border-radius:20px;padding:36px 38px;margin-top:22px;color:white;overflow:hidden;gap:24px}
+.intro32:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.24;background:repeating-linear-gradient(119deg,transparent 0 37px,#83daca66 38px,transparent 39px 52px);mask-image:linear-gradient(90deg,transparent 23%,black)}
+main .intro32 h1,main:lang(zh) .intro32 h1{font-size:clamp(29px,3.15vw,44px);letter-spacing:-.035em;line-height:1.2;margin-bottom:12px}
+main .intro32 h1 em{color:#68edd1}
+main .intro32 p{color:#c4d7e2;font-size:15px;max-width:54ch}
+.intro32 .actions .primary{color:#062a31;background:#68edd1;border-color:#68edd1;font-weight:700}
+.intro32 .actions .primary:hover{background:#a6ffe9}
+.intro32 .actions .btn{border-color:#8cafbb;background:#133b4c;color:white}
+.intro32 .rowlink{margin-top:14px}
+.intro32 .rowlink>*{color:#deeff6}
+.intro32 .benchCompare{background:transparent}
+.intro32 #share{background:transparent;color:white;border-color:#aacbd066}
+.intro32 #shareNote{color:white}
+main #sales{margin-top:24px}
+.intro32 button:focus-visible,.intro32 a:focus-visible{outline-color:#fbd68e}
+@media(max-width:1000px){main .intro32{flex-wrap:wrap;padding:24px;gap:16px}.intro32 .rowlink{justify-content:flex-start}}
+@media(max-width:640px){main .intro32{margin-top:10px;padding:20px 16px;border-radius:14px}main .intro32 h1,main:lang(zh) .intro32 h1{font-size:clamp(23px,6.8vw,32px)}main .intro32 p{font-size:14px}.intro32 .actions{flex-wrap:wrap}.intro32 .rowlink{gap:6px;margin-top:8px}main #sales{margin-top:14px}}
+</style></head><body><div class="bar"><header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#087c72"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="#c7d2fe" stroke-width="4" d="M12 15h9m-9 9h6m-6 9h9c9 0 5-18 14-18"/><path stroke="white" stroke-width="4" d="m26 29 4 4 8-9"/><circle fill="#fff" cx="35" cy="15" r="3.5"/></g></svg>OmniAgent<small id="brandLabel"></small></div>
 <nav><a href="#sales" id="casesLink"></a><a href="#install" id="getApp"></a><a href="#dev" id="devLink"></a><a href="benchmark.html" id="benchLink"></a><a href="guide.html" id="docs"></a><button id="lang">中文</button></nav></header></div><main>
 <div id="demo"></div><section id="local"></section><section id="install"></section></main>
 <script src="oa-browser.js"></script><script>
@@ -294,11 +314,12 @@ function landing(){
  $('casesLink').textContent=t('Examples','示例');$('benchLink').textContent=t('Benchmarks','公开评测');
  document.title='OmniAgent · '+$('brandLabel').textContent;
  return `<section class="intro32"><div>
- <h1>${t('Catch wrong numbers <em>and misquoted rows.</em>','交报告前，找出<em>写错的数字和引错的行。</em>')}</h1>
+ <h1>${t('Catch wrong numbers <em>and misquoted rows.</em>','交报告前，找出<em>错值和错引。</em>')}</h1>
  <p>${t('Compare your report with its source. Review edits and flag statements that need more evidence.','拿原表对照 AI 写的报告。逐句查看依据，确认修订，单独标记无法核实的内容。')}</p></div>
  <div><div class="actions"><button class="primary" id="trySale">${t('Try 5 examples','试用五个场景')} →</button><a class="btn" href="#local">${t('Compare two CSVs','对照两张 CSV')}</a></div>
  <div class="rowlink"><a href="#install">${t('Check my Word file locally','在本机核对我的 Word')}</a><a class="benchCompare" href="benchmark.html#compare">${icon('check')} ${t('Compare locally','本地评测我的系统')}</a><button id="share">${icon('share')} ${t('Share','分享')}</button></div><small id="shareNote" role="status"></small></div></section>
  <section id="sales"></section>
+<p style="margin:22px 0"><a href="https://github.com/longevitywxz/OmniAgent/blob/main/docs/final-files.md">${t("Check exported Word, Excel and PDF files","核对导出的 Word、Excel 和 PDF 文件")}</a>　·　<a href="https://github.com/longevitywxz/OmniAgent/blob/main/docs/external60.md">${t("TabFact evaluation","TabFact 外部评测")}</a></p>
  <section class="band"><h2>${t('What can slip through a read-through?','报告里容易漏掉哪些错误？')}</h2><div class="four">
  ${[['number',t('Incorrect values','数值写错'),t('The summary says 90. The workbook says 80.','报告写了 90 万元，原表只有 80 万元。')],['ref',t('Wrong references','引用错行'),t('Two rows share a value. Only one supports this claim.','两行销售额相同，只有一行属于华东一季度。')],['check',t('Mixed conditions','条件混用'),t('A Q2 result appears in a Q1 report.','第一季度的报告里，混入了第二季度的数据。')],['conflict',t('Conflicting records','原始记录冲突'),t('Two values for the same period need review.','同一地区同一季度出现两个金额，交给你复核。')]].map(([ic,k,v])=>`<article class="panel">${icon(ic)}<h3>${k}</h3><p>${v}</p></article>`).join('')}</div></section>
  <section id="cases"><h2>${t('Choose your workflow','从你的工作开始')}</h2><div class="three">
@@ -663,10 +684,10 @@ function init(){
  <p><a href="${gh}/blob/main/docs/delivery.md">${t('Verify a delivery','终稿复算与打包')}</a> · <a href="${gh}/blob/main/docs/delivery-suite.md">Delivery Pairs 1 · 288</a> · <a href="${gh}-Runtime/blob/main/docs/workflow-hosts.md">${t('Resume across frameworks','跨框架续跑')}</a></p>
  <div id="dev"><h2>OmniAgent Evidence SDK</h2>
  <p>${t('A draft may pass while the final answer cites the wrong row. Inspect the failed CI check on line 7.','草稿通过后，最终输出还可能改错引用。查看示例 PR 第 7 行被拦截的错误引用。')}</p>
- <p>${t('For 0.15.0, extract the GitHub source archive for this version and run these commands in the folder containing pyproject.toml.','如需 0.15.0，请从 GitHub 解压对应版本的源码包，在包含 pyproject.toml 的项目目录运行。')}</p>
+ <p>${t('For 0.16.0, extract the GitHub source archive for this version and run these commands in the folder containing pyproject.toml.','如需 0.16.0，请从 GitHub 解压对应版本的源码包，在包含 pyproject.toml 的项目目录运行。')}</p>
  <pre>python -m pip install .\nomniagent demo</pre>
  <nav><a href="benchmark.html#compare">${t('Compare my system locally','在本机比较我的系统')}</a><a href="guide.html">${t('Developer guide','开发指南')}</a><a href="${gh}/blob/main/docs/developer-console.md">${t('Local console','本机控制台')}</a><a href="${gh}/blob/main/docs/connection-lab.md">${t('Agent integrations','Agent 接入')}</a><a href="${gh}-Action-Example/pull/1">${t('Example PR','示例 PR')} ↗</a><a href="https://github.com/marketplace/actions/omniagent-evidence-check">GitHub Actions ↗</a></nav></div>
- <footer><span>OmniAgent 0.15.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
+ <footer><span>OmniAgent 0.16.0 · Apache-2.0</span><nav><a href="${gh}">GitHub</a><a href="${gh}/issues">${t('Feedback','反馈')}</a></nav></footer>`;
  interactions();
  let phase=0;
  function single(n){

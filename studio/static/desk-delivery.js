@@ -1,7 +1,7 @@
 'use strict';
 // Project Word files are kept in IndexedDB. Only edited body text is carried forward.
 // Never carry the approval footer, reviewer identity or previous verification into a new check.
-const deskBuild='0.15.0';
+const deskBuild='0.16.0';
 async function encodeWord(file){
  const bytes=new Uint8Array(await file.arrayBuffer());
  let s='';

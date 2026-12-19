@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="440" viewBox="0 0 1240 440" role="img" aria-labelledby="title">
+<title id="title">OmniAgent Evidence · Verify reports against source data</title>
+<defs>
+<linearGradient id="night" x2="1" y2=".35"><stop stop-color="#0a142b"/><stop offset="1" stop-color="#073e50"/></linearGradient>
+<pattern id="mesh" width="96" height="54" patternUnits="userSpaceOnUse"><path d="M0 0L96 54M96 0L0 54" stroke="#59efce" stroke-opacity=".14" fill="none"/></pattern>
+</defs>
+<rect width="1240" height="440" rx="22" fill="url(#night)"/>
+<path d="M810 0H1240V440H590Z" fill="url(#mesh)"/>
+<g transform="translate(64 60)" fill="none" stroke="#59efce" stroke-width="5" stroke-linecap="round">
+<path d="M3 4H16M3 16H12M3 28H16C26 28 22 4 36 4M22 23L29 30 42 17"/></g>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="128" y="85" fill="#59efce" font-weight="700" font-size="21" letter-spacing="5">EVIDENCE</text>
+<text x="58" y="202" fill="white" font-weight="700" font-size="101" letter-spacing="-5">OmniAgent</text>
+<text x="65" y="265" fill="#dceaf6" font-size="32">Check the report against its source.</text>
+<path d="M66 314H561" stroke="#fff" stroke-opacity=".23"/>
+<text x="66" y="366" font-size="20" fill="#59efce" font-family="Consolas,monospace" letter-spacing="1">Studio    /    Team Web    /    SDK</text>
+</g>
+<g transform="translate(918 137) matrix(.87 .48 -.87 .48 0 0)">
+<g transform="translate(120 120)">
+<rect x="-124" y="-124" width="295" height="295" rx="28" fill="#19777a" stroke="#76edda" stroke-width="2"/>
+<rect x="-131" y="-131" width="295" height="295" rx="28" fill="#095965" stroke="#b7fff2" stroke-width="2"/></g><g transform="translate(60 60)">
+<rect x="-124" y="-124" width="295" height="295" rx="28" fill="#208e92" stroke="#76edda" stroke-width="2"/>
+<rect x="-131" y="-131" width="295" height="295" rx="28" fill="#19c6ab" stroke="#b7fff2" stroke-width="2"/></g><g transform="translate(0 0)">
+<rect x="-124" y="-124" width="295" height="295" rx="28" fill="#85c6cb" stroke="#76edda" stroke-width="2"/>
+<rect x="-131" y="-131" width="295" height="295" rx="28" fill="#effffb" stroke="#b7fff2" stroke-width="2"/></g>
+<rect x="-101" y="-99" width="235" height="27" rx="6" fill="#19354c"/>
+<path d="M-100 -40H133M-100 -1H133M-100 38H133M-100 77H133M-100 116H133M-18 -70V117M58 -70V117" stroke-width="3" stroke="#a4c9c9"/>
+<rect x="-99" y="4" width="229" height="29" rx="4" fill="#4be6bc"/>
+<path d="M-89 18H-34M-3 18H39M74 18H119" stroke="#116161" stroke-width="7" stroke-linecap="round"/>
+</g><circle cx="1040" cy="161" r="63" fill="#005458" stroke="#0e323f" stroke-width="5"/><circle cx="1040" cy="153" r="60" fill="#5ef1c7" stroke="#cefff3" stroke-width="3"/><path d="M1015 154L1033 172 1066 135" fill="none" stroke="#083448" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>

@@ -1,5 +1,11 @@
 # Release history
 
+## 0.16.0 · 2026-12-19
+
+- Check the visible final files in the supported delivery templates, including PDF page rendering and short summaries.
+- Reproduce a selective external TabFact evaluation alongside the existing paired delivery checks.
+- Refresh Team Web, the public demo and the project pages. The separate Runtime retains its own release cycle.
+
 ## 0.15.0 · 2026-12-19
 
 - Bind host inputs before execution. Recompute reports from both sources and verify JSON, CSV and Markdown on disk. Create a checked ZIP with a detached digest.

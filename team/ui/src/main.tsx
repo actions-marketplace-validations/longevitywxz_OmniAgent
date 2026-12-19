@@ -11,16 +11,18 @@ import {Delivery} from './Delivery'
 import {PackageCheck} from 'lucide-react'
 import './style.css'
 
-const brand=<strong className="brand"><svg viewBox="0 0 48 48" aria-hidden><rect x="1" y="1" width="46" height="46" rx="14" fill="#5652ea"/><g strokeLinecap="round" strokeLinejoin="round" fill="none"><path stroke="#c7d2fe" strokeWidth="4" d="M12 15h9m-9 9h6m-6 9h9c9 0 5-18 14-18"/><path stroke="white" strokeWidth="4" d="m26 29 4 4 8-9"/><circle fill="#fff" cx="35" cy="15" r="3.5"/></g></svg>OmniAgent</strong>
+import {brand,Proof} from './Identity'
+import {Eye,EyeOff,PanelLeft,BookOpen,UserRound,CircleAlert,CircleCheck} from 'lucide-react'
 const channel=typeof BroadcastChannel==="function"?new BroadcastChannel("oa-team-session"):null
 const message=(e:unknown)=>e instanceof TypeError?"服务暂时无法连接，请检查网络后重试。":String(e instanceof Error?e.message:e)
 const notice=(msg:string)=>msg && <p role="alert">{msg}</p>
 
 function App(){
   const [user,setUser]=useState<Session|null>(),[error,warn]=useState(""),[busy,wait]=useState(false)
+  const [visible,reveal]=useState(false)
   const revision=useRef(0)
   function reset(msg=""){
-    revision.current++;setUser(null);warn(msg);wait(false)
+    revision.current++;reveal(false);setUser(null);warn(msg);wait(false)
   }
   useEffect(()=>{
     const stamp=revision.current
@@ -30,12 +32,12 @@ function App(){
   },[])
   if(user===undefined)return <p>正在连接工作台…</p>
   if(user)return <Workspace key={user.csrf} user={user} reset={msg=>{if(!msg)channel?.postMessage("logout");reset(msg)}}/>
-  return <main className="login"><section>{brand}<h1>从报告的一行数字，<br/>回到原始证据。</h1>
-    <div className="example"><b>销售周报核验示例</b>
-    <table><thead><tr><th>门店</th><th>原始数据</th><th>报告</th><th>判定</th></tr></thead><tbody>
-    <tr><td>徐汇</td><td>92 万元</td><td>92 万元</td><td>一致</td></tr>
-    <tr><td>静安</td><td>68 万元</td><td><mark>86 万元</mark></td><td>需复核</td></tr>
-    </tbody></table></div></section>
+  return <main className="login">
+    <section className="cover"><div className="story">
+      {brand}
+      <h1>从报告的一行数字，<br/>回到原始证据。</h1>
+      <Proof/>
+    </div></section>
     <form onSubmit={async e=>{
       e.preventDefault();wait(true);warn("")
       const form=new FormData(e.currentTarget)
@@ -47,7 +49,9 @@ function App(){
     }}>
     <h2>登录团队工作台</h2><p>使用管理员为你开通的账户。</p>
     <label>用户名<input required name="username" autoComplete="username"/></label>
-    <label>密码<input required type="password" name="password" autoComplete="current-password"/></label>
+    <label htmlFor="password">密码</label>
+    <div className="password"><input required id="password" type={visible?"text":"password"} name="password" autoComplete="current-password"/>
+    <button className="link" type="button" aria-label={visible?"隐藏密码":"显示密码"} onClick={()=>reveal(!visible)}>{visible?<EyeOff/>:<Eye/>}</button></div>
     {notice(error)}<button disabled={busy} className="primary">{busy?"正在登录…":"登录"}</button>
     <small><ShieldCheck/>任务与知识库按账户分开保存。</small>
     <a className="demo" href="https://longevitywxz.github.io/OmniAgent/#local" target="_blank" rel="noopener noreferrer">暂无账号？试用公开 CSV 演示 <ArrowUpRight/></a></form>
@@ -113,7 +117,7 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
     if(verb==="delete"&&!confirm("确定删除此任务及其历史记录？"))return
     run(async()=>{await api("jobs/"+j.id+"/"+verb,{});navigate(1);await refresh()})
   }
-  const history=<div>{!jobs.length?<p>还没有任务。打开「新建核验」即可试用销售周报示例。</p>:jobs.map(j=>
+  const history=<div>{!jobs.length?<article className="empty"><ListChecks/><p>还没有任务。试试用销售周报核对金额与引用。</p><button disabled={busy} onClick={()=>navigate(0)}><Plus/>前往新建核验</button></article>:jobs.map(j=>
     <button key={j.id} disabled={busy} className="task" onClick={()=>run(()=>open(j.id))}><b>{j.title}</b><small>{date(j.created)}</small><span>{labels[j.status]}</span></button>)}</div>
   function feedback(j:Job,verdict:Feedback["verdict"]){
     run(async()=>{
@@ -127,15 +131,15 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
       const p=pages[i]
       const Icon=icons[i]
       return <button key={p} aria-current={i===page?"page":undefined} disabled={busy} onClick={()=>navigate(i)}><Icon/>{p}</button>
-    })}</nav><small>Team Web · 0.15.0</small></aside>
-    <main><header className="line"><span>团队工作台</span><b className="end">{user.username}</b><button disabled={busy} onClick={()=>run(async()=>{await api("logout",{});reset()})}><LogOut/>退出</button></header>
+    })}</nav><small>Team Web · 0.16.0</small></aside>
+    <main><header className="line"><span><PanelLeft/> 团队工作台</span><b className="end"><UserRound/>{user.username}</b><button disabled={busy} onClick={()=>run(async()=>{await api("logout",{});reset()})}><LogOut/>退出</button></header>
     <section className="content" aria-busy={busy}>
     <div className="line"><h1>{job?"核验详情":pages[page]}</h1>
-      {page===0&&<button className="link" onClick={()=>explain(!guide)}>{guide?"收起引导":"使用引导"}</button>}
+      {page===0&&<button className="link" aria-expanded={guide} onClick={()=>explain(!guide)}><BookOpen/>{guide?"收起引导":"使用引导"}</button>}
       {(page===1||page===3)&&<button disabled={busy} onClick={()=>run(async()=>{await refresh();if(job)await open(job.id)})}><RefreshCw/>刷新</button>}
     </div>
     {notice(error)}
-    {page===0&&guide&&<Start research={()=>navigate(5)} hide={()=>explain(false)}/>}
+    {page===0&&guide&&<Start research={()=>navigate(5)} hide={()=>explain(false)} sample={samples.includes(draft)} busy={busy}/>}
     {page===8&&<Delivery {...actions}/>}
     {page===5&&<Research {...actions}/>}
     {page===6&&<Collaboration {...actions} jobs={jobs} initial={initial} username={user.username}/>}
@@ -153,7 +157,7 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
       <h2>{job.title}</h2><small>{date(job.created)}　{labels[job.status]}　{job.cached?"命中缓存":""}</small>
       {notice(job.error||"")}
       {job.result&&<>
-      <div className="line wrap"><h3>{job.result.allowed?"通过":"需复核"}　{job.result.passed} / {job.result.total} 行通过</h3>
+      <div className="line wrap"><h3 className={job.result.allowed?"verdict":"verdict review"}>{job.result.allowed?<CircleCheck/>:<CircleAlert/>}{job.result.allowed?"通过":"需复核"}　{job.result.passed} / {job.result.total} 行通过</h3>
       <button disabled={busy} onClick={()=>navigate(6,job.id)}><Users/>共享至项目</button>
       <button onClick={()=>{
         const url=URL.createObjectURL(new Blob([JSON.stringify(job,null,2)],{type:"application/json"}))
@@ -161,8 +165,8 @@ function Workspace({user,reset}:{user:Session;reset:(s?:string)=>void}){
         a.download="review-"+job.id+".json";a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
       }}><Download/>导出完整记录</button></div>
       <small>记录包含两份输入表及反馈，请按需分享。</small>
-      <div className="scroll"><table><thead><tr><th>报告行</th><th>原表行</th><th>判定</th><th>依据</th></tr></thead><tbody>
-      {job.result.rows.map((r,i)=><tr key={i}><td>{i+1}</td><td>{r.source==null?"—":r.source+1}</td><td>{r.status==="COMPLETE"?"通过":<mark>复核</mark>}</td><td>{r.reason}{r.suggestion!=null&&r.suggestion!==r.source&&<b> 建议引用第 {r.suggestion+1} 条</b>}</td></tr>)}
+      <div className="scroll"><table className="receipt"><thead><tr><th>报告行</th><th>原表行</th><th>判定</th><th>依据</th></tr></thead><tbody>
+      {job.result.rows.map((r,i)=><tr key={i}><td>{i+1}</td><td>{r.source==null?"—":r.source+1}</td><td>{r.status==="COMPLETE"?<span className="ok">通过</span>:<mark>复核</mark>}</td><td>{r.reason}{r.suggestion!=null&&r.suggestion!==r.source&&<b> 建议引用第 {r.suggestion+1} 条</b>}</td></tr>)}
       </tbody></table></div></>}
       <details><summary>原始证据与待核报告</summary><div className="pair"><pre>{job.input.source}</pre><pre>{job.input.claims}</pre></div></details>
       <details open><summary>执行轨迹</summary>{job.trace?.map((s,i)=><p key={i}>{s.step}　{s.ms} ms</p>)}</details>

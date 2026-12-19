@@ -11,15 +11,17 @@ export type Actions={
 const exampleCSV="model,version,seed,score\nAtlas,v1,10,90\nAtlas,v1,20,92\nAtlas,v1,30,94\nAtlas,v2,10,91\nAtlas,v2,20,93\nAtlas,v2,30,95"
 const exampleMD="|model|version|mean|std|\n|---|---|---|---|\n|Atlas|v1|92.00|2.00|\n|Atlas|v2|93.00|1.00|"
 
-export function Start({research,hide}:{research:()=>void;hide:()=>void}){
-  return <div className="quick">
-    <div className="line"><b>第一次核验</b><button className="link" onClick={hide} aria-label="收起使用引导"><X/></button></div>
-    <div className="steps">
-      <span><i>1</i>载入示例或导入两张 CSV</span>
-      <span><i>2</i>选择指标与匹配条件</span>
-      <span><i>3</i>提交后查看差异与证据行</span>
+export function Start({research,hide,sample,busy}:{research:()=>void;hide:()=>void;sample:boolean;busy:boolean}){
+  return <div className="quick intro">
+    <div className="line wrap">
+      <div className="grow">
+        <b>{sample?"已载入示例，可直接核验":"从两张 CSV 开始"}</b>
+        <p>{sample?"运行后可查看差异与引用行，结果会保存在任务中心。":"导入原表和报告，选好核验指标与匹配条件，再提交核验。"}</p>
+      </div>
+      {sample&&<button className="trial" disabled={busy} type="submit" form="verify"><Play/>运行示例</button>}
+      <button className="link dismiss" onClick={hide} aria-label="收起使用引导"><X/></button>
     </div>
-    <small>要从多次实验复算论文表格？</small> <button className="link" onClick={research}>前往科研复核 →</button>
+    <small>复算多次实验的均值与标准差？</small><button className="link" onClick={research}>前往科研复核</button>
   </div>
 }
 
